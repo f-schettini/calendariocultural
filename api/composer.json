@@ -1,0 +1,30 @@
+{
+    "name": "calendariocultural/api",
+    "description": "API REST para gestión de eventos culturales",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "MKT viral",
+            "email": "info@mkt-viral.com"
+        }
+    ],
+    "require": {
+        "php": ">=8.0",
+        "ext-pdo": "*",
+        "ext-json": "*",
+        "ext-fileinfo": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "CalendarioCultural\\": "src/"
+        }
+    },
+    "scripts": {
+        "install-db": "php install.php",
+        "test": "echo 'No tests configured yet'"
+    },
+    "config": {
+        "optimize-autoloader": true
+    }
+}

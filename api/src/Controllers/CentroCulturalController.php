@@ -1,0 +1,196 @@
+<?php
+
+class CentroCulturalController {
+    private $db;
+    
+    public function __construct() {
+        require_once __DIR__ . '/../../config/database.php';
+        $database = new Database();
+        $this->db = $database->getConnection();
+    }
+    
+    public function index() {
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+        $ciudad_id = isset($_GET['ciudad_id']) ? (int)$_GET['ciudad_id'] : null;
+        
+        $offset = ($page - 1) * $limit;
+        
+        $where = "WHERE cc.estado = 1";
+        $params = [];
+        
+        if ($ciudad_id) {
+            $where .= " AND cc.ciudad_id = ?";
+            $params[] = $ciudad_id;
+        }
+        
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                $where
+                ORDER BY cc.nombre
+                LIMIT ? OFFSET ?";
+        
+        $params[] = $limit;
+        $params[] = $offset;
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // Contar total
+        $countSql = "SELECT COUNT(*) FROM centros_culturales cc $where";
+        $countStmt = $this->db->prepare($countSql);
+        $countStmt->execute(array_slice($params, 0, -2));
+        $total = $countStmt->fetchColumn();
+        
+        Response::success($centros, [
+            'current_page' => $page,
+            'total_pages' => ceil($total / $limit),
+            'total_items' => $total,
+            'items_per_page' => $limit
+        ]);
+    }
+    
+    public function show($id) {
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                WHERE cc.id = ? AND cc.estado = 1";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id]);
+        $centro = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$centro) {
+            Response::error('Centro cultural no encontrado', 404);
+        }
+        
+        Response::success($centro);
+    }
+    
+    public function destacados() {
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+        $cacheKey = "centros_destacados_{$limit}";
+        $centros = Cache::get($cacheKey);
+        
+        if ($centros === null) {
+            $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                           pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                    FROM centros_culturales cc
+                    LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                    LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                    LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                    LEFT JOIN paises p ON cc.pais_id = p.id
+                    WHERE cc.destacado = 1 AND cc.estado = 1
+                    ORDER BY cc.nombre
+                    LIMIT ?";
+            
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$limit]);
+            $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            Cache::set($cacheKey, $centros, CACHE_TTL_MEDIUM);
+        }
+        
+        Response::success($centros);
+    }
+    
+    public function destacadosPorPais($paisId) {
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
+        
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                WHERE cc.destacado = 1 AND cc.estado = 1 AND cc.pais_id = ?
+                ORDER BY cc.nombre
+                LIMIT ?";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$paisId, $limit]);
+        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        Response::success($centros);
+    }
+    
+    public function porPais($paisId) {
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+        $offset = ($page - 1) * $limit;
+        
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                WHERE cc.pais_id = ? AND cc.estado = 1
+                ORDER BY cc.nombre
+                LIMIT ? OFFSET ?";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$paisId, $limit, $offset]);
+        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        Response::success($centros);
+    }
+    
+    public function porProvincia($provinciaId) {
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+        $offset = ($page - 1) * $limit;
+        
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                WHERE cc.provincia_id = ? AND cc.estado = 1
+                ORDER BY cc.nombre
+                LIMIT ? OFFSET ?";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$provinciaId, $limit, $offset]);
+        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        Response::success($centros);
+    }
+    
+    public function porCiudad($ciudadId) {
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+        $offset = ($page - 1) * $limit;
+        
+        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                FROM centros_culturales cc
+                LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
+                LEFT JOIN ciudades c ON cc.ciudad_id = c.id
+                LEFT JOIN provincias pr ON cc.provincia_id = pr.id
+                LEFT JOIN paises p ON cc.pais_id = p.id
+                WHERE cc.ciudad_id = ? AND cc.estado = 1
+                ORDER BY cc.nombre
+                LIMIT ? OFFSET ?";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$ciudadId, $limit, $offset]);
+        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        Response::success($centros);
+    }
+}
