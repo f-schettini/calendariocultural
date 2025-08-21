@@ -49,50 +49,50 @@ chmod 755 logs
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| POST | `/calendariocultural/api/auth/login` | Iniciar sesión |
-| POST | `/calendariocultural/api/auth/logout` | Cerrar sesión |
-| POST | `/calendariocultural/api/auth/refresh` | Renovar token |
-| GET | `/calendariocultural/api/auth/me` | Información del usuario |
+| POST | `/calendario-cultural/api/auth/login` | Iniciar sesión |
+| POST | `/calendario-cultural/api/auth/logout` | Cerrar sesión |
+| POST | `/calendario-cultural/api/auth/refresh` | Renovar token |
+| GET | `/calendario-cultural/api/auth/me` | Información del usuario |
 
 ### Eventos
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| GET | `/calendariocultural/api/eventos` | Listar todos los eventos |
-| GET | `/calendariocultural/api/eventos/destacados` | Eventos destacados |
-| GET | `/calendariocultural/api/eventos/search?q=término` | Buscar eventos |
-| GET | `/calendariocultural/api/eventos/ciudad/{id}` | Eventos por ciudad |
-| GET | `/calendariocultural/api/eventos/pais/{id}` | Eventos por país |
-| GET | `/calendariocultural/api/eventos/{id}` | Detalle de evento |
-| POST | `/calendariocultural/api/eventos` | Crear evento |
-| PUT | `/calendariocultural/api/eventos/{id}` | Actualizar evento |
-| DELETE | `/calendariocultural/api/eventos/{id}` | Eliminar evento |
+| GET | `/calendario-cultural/api/eventos` | Listar todos los eventos |
+| GET | `/calendario-cultural/api/eventos/destacados` | Eventos destacados |
+| GET | `/calendario-cultural/api/eventos/search?q=término` | Buscar eventos |
+| GET | `/calendario-cultural/api/eventos/ciudad/{id}` | Eventos por ciudad |
+| GET | `/calendario-cultural/api/eventos/pais/{id}` | Eventos por país |
+| GET | `/calendario-cultural/api/eventos/{id}` | Detalle de evento |
+| POST | `/calendario-cultural/api/eventos` | Crear evento |
+| PUT | `/calendario-cultural/api/eventos/{id}` | Actualizar evento |
+| DELETE | `/calendario-cultural/api/eventos/{id}` | Eliminar evento |
 
 ### Noticias
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| GET | `/calendariocultural/api/noticias` | Listar noticias |
-| GET | `/calendariocultural/api/noticias/destacadas` | Noticias destacadas |
-| GET | `/calendariocultural/api/noticias/{id}` | Detalle de noticia |
-| POST | `/calendariocultural/api/noticias` | Crear noticia |
-| PUT | `/calendariocultural/api/noticias/{id}` | Actualizar noticia |
-| DELETE | `/calendariocultural/api/noticias/{id}` | Eliminar noticia |
+| GET | `/calendario-cultural/api/noticias` | Listar noticias |
+| GET | `/calendario-cultural/api/noticias/destacadas` | Noticias destacadas |
+| GET | `/calendario-cultural/api/noticias/{id}` | Detalle de noticia |
+| POST | `/calendario-cultural/api/noticias` | Crear noticia |
+| PUT | `/calendario-cultural/api/noticias/{id}` | Actualizar noticia |
+| DELETE | `/calendario-cultural/api/noticias/{id}` | Eliminar noticia |
 
 ### Geografía
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| GET | `/calendariocultural/api/paises` | Listar países |
-| GET | `/calendariocultural/api/provincias/{pais_id}` | Provincias por país |
-| GET | `/calendariocultural/api/ciudades/{provincia_id}` | Ciudades por provincia |
+| GET | `/calendario-cultural/api/paises` | Listar países |
+| GET | `/calendario-cultural/api/provincias/{pais_id}` | Provincias por país |
+| GET | `/calendario-cultural/api/ciudades/{provincia_id}` | Ciudades por provincia |
 
 ### Categorías
 
 | Método | Endpoint | Descripción |
 |--------|----------|-------------|
-| GET | `/calendariocultural/api/categorias-eventos` | Categorías de eventos |
-| GET | `/calendariocultural/api/categorias-noticias` | Categorías de noticias |
+| GET | `/calendario-cultural/api/categorias-eventos` | Categorías de eventos |
+| GET | `/calendario-cultural/api/categorias-noticias` | Categorías de noticias |
 
 ## Estructura de Respuesta
 
@@ -115,7 +115,7 @@ chmod 755 logs
 ### Login
 
 ```bash
-curl -X POST http://localhost/calendariocultural/api/auth/login \
+curl -X POST http://localhost/calendario-cultural/api/auth/login \
   -H "Content-Type: application/json" \
   -d '{
     "email": "admin@calendariocultural.org",
@@ -126,7 +126,7 @@ curl -X POST http://localhost/calendariocultural/api/auth/login \
 ### Usar Token
 
 ```bash
-curl -X GET http://localhost/calendariocultural/api/eventos \
+curl -X GET http://localhost/calendario-cultural/api/eventos \
   -H "Authorization: Bearer YOUR_ACCESS_TOKEN"
 ```
 
@@ -169,12 +169,12 @@ Editar `config/config.php` para personalizar:
 La API incluye documentación interactiva con Swagger UI:
 
 ```
-http://localhost/calendariocultural/api/public/swagger-ui.html
+http://localhost/calendario-cultural/api/public/swagger-ui.html
 ```
 
 O accede directamente:
 ```
-http://localhost/calendariocultural/api/docs
+http://localhost/calendario-cultural/api/docs
 ```
 
 ## Redis Cache
@@ -198,7 +198,7 @@ http://localhost/calendariocultural/api/docs
 ## Health Check
 
 ```bash
-curl http://localhost/calendariocultural/api/health
+curl http://localhost/calendario-cultural/api/health
 ```
 
 Verifica:

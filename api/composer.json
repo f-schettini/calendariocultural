@@ -1,5 +1,5 @@
 {
-    "name": "calendariocultural/api",
+    "name": "calendario-cultural/api",
     "description": "API REST para gestión de eventos culturales",
     "type": "project",
     "license": "MIT",

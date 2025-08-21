@@ -3,13 +3,13 @@ session_start();
 
 // Configuración de base de datos
 define('DB_HOST', 'localhost');
-define('DB_NAME', 'calendariocultural');
+define('DB_NAME', 'calendario-cultural');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
 // Configuración de la aplicación
-define('BASE_URL', 'http://localhost/calendariocultural/admin/');
-define('ASSETS_URL', 'http://localhost/calendariocultural/admin/');
+define('BASE_URL', 'http://localhost/calendario-cultural/admin/');
+define('ASSETS_URL', 'http://localhost/calendario-cultural/admin/');
 define('SITE_NAME', 'Administrador Calendario Cultural');
 
 // Timezone

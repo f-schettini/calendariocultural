@@ -10,7 +10,7 @@
   },
   "servers": [
     {
-      "url": "/calendariocultural/api",
+      "url": "/calendario-cultural/api",
       "description": "API Server"
     }
   ],

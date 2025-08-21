@@ -2,9 +2,9 @@
 -- Creado para PHP 8+ y MySQL 8.0
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP DATABASE IF EXISTS calendariocultural;
-CREATE DATABASE calendariocultural CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE calendariocultural;
+DROP DATABASE IF EXISTS `calendariocultural`;
+CREATE DATABASE `calendariocultural` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `calendariocultural`;
 
 -- Tabla de roles de usuarios
 CREATE TABLE usuarios_roles (

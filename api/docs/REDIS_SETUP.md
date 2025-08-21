@@ -45,7 +45,7 @@ php -m | grep redis
 
 ### Verificar en la API:
 ```bash
-curl http://localhost/calendariocultural/api/public/cache/status
+curl http://localhost/calendario-cultural/api/public/cache/status
 ```
 
 ## Configuración

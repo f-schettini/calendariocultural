@@ -55,9 +55,9 @@ class Router {
             $requestUri = $_SERVER['PATH_INFO'];
         } else {
             // Limpiar la URI para obtener solo la ruta del endpoint
-            $requestUri = str_replace('/calendariocultural/api/public/index.php', '', $requestUri);
-            $requestUri = str_replace('/calendariocultural/api/public', '', $requestUri);
-            $requestUri = str_replace('/calendariocultural/api', '', $requestUri);
+            $requestUri = str_replace('/calendario-cultural/api/public/index.php', '', $requestUri);
+            $requestUri = str_replace('/calendario-cultural/api/public', '', $requestUri);
+            $requestUri = str_replace('/calendario-cultural/api', '', $requestUri);
             
             // Si la URI está vacía, establecer como raíz
             if (empty($requestUri) || $requestUri === '/') {
