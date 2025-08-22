@@ -241,6 +241,82 @@ switch ($request) {
         }
         break;
         
+    case 'eventos-recurrencia':
+        require_once 'controllers/EventoRecurrenciaController.php';
+        $controller = new EventoRecurrenciaController();
+        
+        switch ($action) {
+            case 'create':
+                $controller->create();
+                break;
+            case 'edit':
+                $controller->edit();
+                break;
+            case 'delete':
+                $controller->delete();
+                break;
+            default:
+                $controller->index();
+        }
+        break;
+        
+    case 'imagenes':
+        require_once 'controllers/ImagenController.php';
+        $controller = new ImagenController();
+        
+        switch ($action) {
+            case 'create':
+                $controller->create();
+                break;
+            case 'edit':
+                $controller->edit();
+                break;
+            case 'delete':
+                $controller->delete();
+                break;
+            default:
+                $controller->index();
+        }
+        break;
+        
+    case 'categorias-noticias':
+        require_once 'controllers/CategoriaNoticiaController.php';
+        $controller = new CategoriaNoticiaController();
+        
+        switch ($action) {
+            case 'create':
+                $controller->create();
+                break;
+            case 'edit':
+                $controller->edit();
+                break;
+            case 'delete':
+                $controller->delete();
+                break;
+            default:
+                $controller->index();
+        }
+        break;
+        
+    case 'tags':
+        require_once 'controllers/TagController.php';
+        $controller = new TagController();
+        
+        switch ($action) {
+            case 'create':
+                $controller->create();
+                break;
+            case 'edit':
+                $controller->edit();
+                break;
+            case 'delete':
+                $controller->delete();
+                break;
+            default:
+                $controller->index();
+        }
+        break;
+        
     default:
         include 'views/404.php';
 }

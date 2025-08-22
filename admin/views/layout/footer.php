@@ -105,6 +105,20 @@
     }
     
     document.addEventListener('DOMContentLoaded', initCascadeSelects);
+    
+    // Toggle sidebar
+    document.getElementById('sidebarToggle').addEventListener('click', function() {
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('main-content');
+        
+        if (sidebar.style.transform === 'translateX(-100%)') {
+            sidebar.style.transform = 'translateX(0)';
+            mainContent.style.marginLeft = '16.666667%';
+        } else {
+            sidebar.style.transform = 'translateX(-100%)';
+            mainContent.style.marginLeft = '0';
+        }
+    });
     </script>
 </body>
 </html>

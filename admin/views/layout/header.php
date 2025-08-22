@@ -10,6 +10,9 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
+            <button class="btn btn-outline-light me-3" type="button" id="sidebarToggle">
+                <i class="bi bi-list"></i>
+            </button>
             <a class="navbar-brand" href="<?= BASE_URL ?>dashboard">
                 <img src="<?= ASSETS_URL ?>img/logo-260.png" alt="Logo" height="30" class="me-2">
                 <?= SITE_NAME ?>
@@ -30,30 +33,43 @@
         </div>
     </nav>
     
-    <div class="container-fluid">
-        <div class="row">
-            <nav class="col-md-3 col-lg-2 d-md-block bg-light sidebar">
-                <div class="position-sticky pt-3">
+    <!-- Sidebar colapsable -->
+    <nav class="col-md-3 col-lg-2 bg-light sidebar position-fixed" id="sidebar" style="top: 56px; height: calc(100vh - 56px); overflow-y: auto; transition: transform 0.3s ease;">
+        <div class="position-sticky pt-3">
                     <ul class="nav flex-column">
                         <li class="nav-item">
                             <a class="nav-link" href="<?= BASE_URL ?>dashboard">
                                 <i class="bi bi-house"></i> Dashboard
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>eventos">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-calendar-event"></i> Eventos
                             </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>eventos">Eventos</a></li>
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>categorias-eventos">Categorías Eventos</a></li>
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>eventos-recurrencia">Recurrencia Eventos</a></li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>noticias">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-newspaper"></i> Noticias
                             </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>noticias">Noticias</a></li>
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>categorias-noticias">Categorías Noticias</a></li>
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>tags">Tags</a></li>
+                            </ul>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>centros">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
                                 <i class="bi bi-building"></i> Centros Culturales
                             </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>centros">Centros Culturales</a></li>
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>tipos-centros">Tipos Centros</a></li>
+                            </ul>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" href="<?= BASE_URL ?>organizadores">
@@ -61,8 +77,8 @@
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="<?= BASE_URL ?>usuarios">
-                                <i class="bi bi-person-gear"></i> Usuarios
+                            <a class="nav-link" href="<?= BASE_URL ?>imagenes">
+                                <i class="bi bi-image"></i> Imágenes
                             </a>
                         </li>
                         <li class="nav-item dropdown">
@@ -77,19 +93,21 @@
                         </li>
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                                <i class="bi bi-gear"></i> Configuración
+                                <i class="bi bi-person-gear"></i> Usuarios y Roles
                             </a>
                             <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="<?= BASE_URL ?>usuarios">Usuarios</a></li>
                                 <li><a class="dropdown-item" href="<?= BASE_URL ?>roles">Roles</a></li>
-                                <li><a class="dropdown-item" href="<?= BASE_URL ?>categorias-eventos">Categorías Eventos</a></li>
-                                <li><a class="dropdown-item" href="<?= BASE_URL ?>tipos-centros">Tipos Centros</a></li>
                             </ul>
                         </li>
+
                     </ul>
-                </div>
-            </nav>
-            
-            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+        </div>
+    </nav>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <main class="col-12 px-md-4" id="main-content" style="margin-left: 16.666667%; transition: margin-left 0.3s ease;">
                 <div class="pt-3 pb-2 mb-3">
                     <?php if (isset($_GET['success'])): ?>
                         <div class="alert alert-success alert-dismissible fade show">

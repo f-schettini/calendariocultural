@@ -9,7 +9,7 @@ class CategoriaEventoController {
     }
     
     public function index() {
-        $categorias = $this->categoria->findAll();
+        $categorias = $this->categoria->findAllHierarchical();
         include __DIR__ . '/../views/categorias-eventos/index.php';
     }
     
