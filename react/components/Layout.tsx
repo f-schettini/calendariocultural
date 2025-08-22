@@ -29,13 +29,23 @@ export default function Layout({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex justify-between items-center h-16">
               <div className="flex items-center">
-                <h1 className="text-2xl font-bold text-cultural-600">
+                <img 
+                  src="/logo-rectangular.png" 
+                  alt="Calendario Cultural" 
+                  className="h-8 mr-3"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.nextElementSibling.style.display = 'block';
+                  }}
+                />
+                <h1 className="text-2xl font-bold text-cultural-600 hidden">
                   Calendario Cultural
                 </h1>
               </div>
               <nav className="hidden md:flex space-x-8">
                 <a href="/" className="text-gray-700 hover:text-cultural-600">Inicio</a>
                 <a href="/eventos" className="text-gray-700 hover:text-cultural-600">Eventos</a>
+                <a href="/explorar" className="text-gray-700 hover:text-cultural-600">Explorar</a>
                 <a href="/centros" className="text-gray-700 hover:text-cultural-600">Centros</a>
                 <a href="/noticias" className="text-gray-700 hover:text-cultural-600">Noticias</a>
               </nav>
