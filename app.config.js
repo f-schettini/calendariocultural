@@ -1,9 +1,14 @@
-// Configuración Global - Calendario Cultural
+// ========================================
+// 🌍 CONFIGURACIÓN GLOBAL - CALENDARIO CULTURAL
+// ========================================
+// ⚠️  SOLO CAMBIAR UNA LÍNEA PARA TODO EL SISTEMA
+// ========================================
+
 const APP_CONFIG = {
-  // ========== AMBIENTE ==========
-  production: false, // Cambiar a true para producción
+  // 🔧 AMBIENTE (Solo cambiar esta línea)
+  production: false, // ⚠️ Cambiar a true para producción
   
-  // ========== URLs POR AMBIENTE ==========
+  // 🌐 URLs POR AMBIENTE
   urls: {
     development: {
       base: "http://localhost/calendario-cultural",
@@ -21,7 +26,7 @@ const APP_CONFIG = {
     }
   },
   
-  // ========== BASE DE DATOS ==========
+  // 🗄️ BASE DE DATOS
   database: {
     development: {
       host: "localhost",
@@ -37,7 +42,7 @@ const APP_CONFIG = {
     }
   },
   
-  // ========== LOGS ==========
+  // 📝 LOGS
   logs: {
     development: {
       enabled: true,
@@ -55,13 +60,13 @@ const APP_CONFIG = {
     }
   },
   
-  // ========== CORS ==========
+  // 🔒 CORS
   cors: {
     development: ["http://localhost:3000", "http://127.0.0.1:3000"],
     production: ["https://calendariocultural.org", "https://calendariocultural.org/admin"]
   },
   
-  // ========== CACHE ==========
+  // ⚡ CACHE
   cache: {
     development: {
       enabled: false,
@@ -73,7 +78,7 @@ const APP_CONFIG = {
     }
   },
   
-  // ========== GETTERS ==========
+  // 🎯 GETTERS DINÁMICOS
   get current() {
     return this.production ? 'production' : 'development';
   },
