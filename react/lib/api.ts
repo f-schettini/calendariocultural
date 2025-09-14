@@ -1,13 +1,24 @@
 import axios from 'axios';
+import CONFIG from './config';
 
-const API_BASE_URL = process.env.API_BASE_URL || 'http://localhost/calendario-cultural/api';
+const API_BASE_URL = CONFIG.apiUrl;
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000,
 });
+
+// Interceptor para manejar errores
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    console.error('API Error:', error.response?.data || error.message);
+    return Promise.reject(error);
+  }
+);
 
 export interface Evento {
   id: number;
@@ -42,34 +53,76 @@ export interface CategoriaEvento {
 
 // API Functions
 export const getEventosDestacados = async (paisId?: number): Promise<Evento[]> => {
-  const params = paisId ? { pais_id: paisId, destacado: 1 } : { destacado: 1 };
-  const response = await api.get('/eventos', { params });
-  return response.data.data || [];
+  try {
+    const params = paisId ? { pais_id: paisId, destacado: 1 } : { destacado: 1 };
+    const response = await api.get('/eventos/destacados', { params });
+    return response.data.data || [];
+  } catch (error) {
+    console.error('Error fetching featured events:', error);
+    return [];
+  }
 };
 
 export const getEventosPorPais = async (paisId: number): Promise<Evento[]> => {
-  const response = await api.get('/eventos', { 
-    params: { 
-      pais_id: paisId,
-      fecha_desde: new Date().toISOString().split('T')[0]
-    } 
-  });
-  return response.data.data || [];
+  try {
+    const response = await api.get(`/eventos/pais/${paisId}`);
+    return response.data.data || [];
+  } catch (error) {
+    console.error('Error fetching events by country:', error);
+    return [];
+  }
 };
 
-export const getEvento = async (id: number): Promise<Evento> => {
-  const response = await api.get(`/eventos/${id}`);
-  return response.data.data;
+export const getEventos = async (params?: any): Promise<Evento[]> => {
+  try {
+    const response = await api.get('/eventos', { params });
+    return response.data.data || [];
+  } catch (error) {
+    console.error('Error fetching events:', error);
+    return [];
+  }
+};
+
+export const getEvento = async (id: number): Promise<Evento | null> => {
+  try {
+    const response = await api.get(`/eventos/${id}`);
+    return response.data.data;
+  } catch (error) {
+    console.error('Error fetching event:', error);
+    return null;
+  }
 };
 
 export const getPaises = async (): Promise<Pais[]> => {
-  const response = await api.get('/paises');
-  return response.data.data || [];
+  try {
+    const response = await api.get('/paises');
+    return response.data.data || [];
+  } catch (error) {
+    console.error('Error fetching countries:', error);
+    return [];
+  }
 };
 
 export const getCategorias = async (): Promise<CategoriaEvento[]> => {
-  const response = await api.get('/categorias-eventos');
-  return response.data.data || [];
+  try {
+    const response = await api.get('/categorias-eventos');
+    return response.data.data || [];
+  } catch (error) {
+    console.error('Error fetching categories:', error);
+    return [];
+  }
 };
 
+// Función de prueba de conectividad
+export const testConnection = async (): Promise<boolean> => {
+  try {
+    const response = await api.get('/health');
+    return response.status === 200;
+  } catch (error) {
+    console.error('API connection test failed:', error);
+    return false;
+  }
+};
+
+export { API_BASE_URL, CONFIG };
 export default api;

@@ -1,0 +1,273 @@
+actúa como un experto en sitios web y genera un prompt profesional y detallado para indicar a la IA que me cree un sitio web responsive 
+que también tenga un administrador de contenido en php con mysql y bootstrap, para una guia de moteles, modelos, nightclubs, y cuentas de redes sociales.
+detalla un titulo, un resumen, una descripción, una o varias imágenes en tipo carrusel, el organizador(gestor cultural), el centro cultural con dirección, teléfono y mapa. Los eventos tendrán un administrador de categorías, país, ciudad, provincia. También además de los eventos culturales, poner un listado por ciudad y país de centros culturales como son: museos, teatros, cafeslibros, etc, Además crear una sección de noticias culturales tipo blog
+actúa como un experto desarrollo web y genera un prompt profesional y detallado para indicar a la IA que me cree una un api CRUD en php con mysql y jwt 
+para una agenda cultural, la cual controla eventos los mismos  se mostraran por ciudad, por país y por destacados, estos eventos se guardan en una fecha 
+especifica, esta fecha puede ser recurrente y esta fecha puede variar por día, el evento detalla un titulo, un resumen, una descripción completa, 
+una o varias imágenes en galeria, el organizador(gestor cultural), el centro cultural con dirección, teléfono, email, mapa, logo. 
+Los eventos tendrán un administrador de categorías(arte, cine, teatro, música, etc), país, ciudad, provincia. 
+Además de los eventos culturales, poner un listado por ciudad y país de centros culturales como son: museos, teatros, cafeslibros, etc, 
+Crear una sección de noticias culturales tipo blog con categorias y que se filtren por país y ciudad.
+
+actúa como un experto en diseño de sitios web y genera un prompt profesional y detallado para indicar a la IA que me cree una un administrador de contenido en php con mysql y bootstrap, para una agenda cultural, la cual controla eventos los mismos que son en una fecha especifica, esta fecha puede ser recurrente y esta fecha puede variar por día, el evento detalla un titulo, un resumen, una descripción, una o varias imágenes en tipo carrusel, el organizador(gestor cultural), el centro cultural con dirección, teléfono y mapa. Los eventos tendrán un administrador de categorías, país, ciudad, provincia. También además de los eventos culturales, poner un listado por ciudad y país de centros culturales como son: museos, teatros, cafeslibros, etc, Además crear una sección de noticias culturales tipo blog
+
+
+
+
+fs.rock.7
+dp9515PKM--
+
+
+que también tenga un administrador de contenido en php con mysql y bootstrap, para una guia de moteles, modelos, nightclubs, y cuentas de redes sociales.
+detalla un titulo, un resumen, una descripción, una o varias imágenes en tipo carrusel, el organizador(gestor cultural), el centro cultural con dirección, teléfono y mapa. Los eventos tendrán un administrador de categorías, país, ciudad, provincia. También además de los eventos culturales, poner un listado por ciudad y país de centros culturales como son: museos, teatros, cafeslibros, etc, Además crear una sección de noticias culturales tipo blog
+actúa como un experto desarrollo web y genera un prompt profesional y detallado para indicar a la IA que me cree una un api CRUD en php con mysql y jwt 
+para una agenda cultural, la cual controla eventos los mismos  se mostraran por ciudad, por país y por destacados, estos eventos se guardan en una fecha 
+especifica, esta fecha puede ser recurrente y esta fecha puede variar por día, el evento detalla un titulo, un resumen, una descripción completa, 
+una o varias imágenes en galeria, el organizador(gestor cultural), el centro cultural con dirección, teléfono, email, mapa, logo. 
+Los eventos tendrán un administrador de categorías(arte, cine, teatro, música, etc), país, ciudad, provincia. 
+Además de los eventos culturales, poner un listado por ciudad y país de centros culturales como son: museos, teatros, cafeslibros, etc, 
+Crear una sección de noticias culturales tipo blog con categorias y que se filtren por país y ciudad.
+
+-------------
+Actúa como un desarrollador web senior especializado en PHP y MySQL. Necesito que crees una API REST completa con las siguientes especificaciones técnicas:
+
+ARQUITECTURA TÉCNICA
+Backend: PHP 8+ con arquitectura MVC
+Base de datos: MySQL 8.0
+Autenticación: JWT (JSON Web Tokens)
+Documentación: Endpoints documentados
+Estructura: Código modular y escalable
+Nombre del proyecto: Calendario Cultural
+
+FUNCIONALIDADES PRINCIPALES
+
+
+
+1. ROLES DE USUARIOS
+Tabla: usuarios_roles
+id, nombre, descripcion, permisos(permisos en formato json como lo siguiente {"create": true, "read": true, "update": true, "delete": true, "manage_users": true}), fecha_creacion del tipo current_timestamp()	
+
+2. USUARIOS
+Tabla: usuarios
+ID, usuario, email, password, Estado (activo/inactivo), fecha_creacion del tipo current_timestamp()
+Relaciones: usuarios_roles_id
+
+1. EVENTOS
+Tabla: eventos
+ID, título, resumen, descripción completa
+Fecha específica con soporte para eventos recurrentes via tabla, permitir variación de horarios por días especificos (lunes, martes, etc.)
+Estado (activo/inactivo), destacado (sí/no)
+Relaciones: organizador_id, centro_cultural_id, categoria_id, ciudad_id, pais_id
+
+1. SISTEMA DE EVENTOS CULTURALES
+Tabla: eventos
+ID, título, resumen, descripción completa
+Fecha específica con soporte para eventos recurrentes via tabla, permitir variación de horarios por días especificos (lunes, martes, etc.)
+Estado (activo/inactivo), destacado (sí/no)
+Relaciones: organizador_id, centro_cultural_id, categoria_id, ciudad_id, pais_id
+
+6. CATEGORÍAS de eventos
+Tabla: categorias_eventos
+Arte, cine, teatro, música, danza, literatura, etc.
+Sistema jerárquico (categorías padre/hijo)
+
+2. GALERÍA DE IMÁGENES
+Tabla: imagenes
+Múltiples imágenes
+Orden para carrusel
+Upload y gestión de archivos en una carpeta especifica
+
+3. GESTIÓN DE ORGANIZADORES
+Tabla: organizadores
+Nombre, descripción, contacto, ciudad, provincia, pais
+Imagen/logo del organizador
+
+4. CENTROS CULTURALES
+Tabla: centros_culturales
+Nombre, descripcion, dirección completa, teléfono, email
+Coordenadas para mapa (latitud, longitud)
+Logo del centro
+Tipo de eventos en una tabla (museo, teatro, café-libro, etc.)
+
+5. SISTEMA GEOGRÁFICO
+Tablas: paises, ciudades, provincias
+Estructura jerárquica completa
+Filtros por ubicación
+
+7. BLOG DE NOTICIAS CULTURALES
+Tabla: noticias
+Título, resumen, contenido completo
+Imagen destacada, galería opcional
+Categorías específicas para noticias
+Filtros por país y ciudad
+Sistema de tags
+
+REQUERIMIENTOS TÉCNICOS ESPECÍFICOS
+Autenticación JWT:
+- Login/logout de administradores
+- Middleware de autenticación
+- Refresh tokens
+- Roles y permisos
+
+
+Endpoints requeridos:
+GET /api/eventos - Listar todos
+GET /api/eventos/destacados - Eventos destacados
+GET /api/eventos/ciudad/{id} - Por ciudad
+GET /api/eventos/pais/{id} - Por país
+GET /api/eventos/{id} - Detalle específico
+POST /api/eventos - Crear evento
+PUT /api/eventos/{id} - Actualizar
+DELETE /api/eventos/{id} - Eliminar
+
+
+php
+Estructura de respuesta JSON:
+{
+  "success": true,
+  "data": {},
+  "message": "Operación exitosa",
+  "pagination": {
+    "current_page": 1,
+    "total_pages": 10,
+    "total_items": 100
+  }
+}
+
+
+
+Validaciones requeridas:
+Validación de datos de entrada
+Validación de imágenes (tamaño, formato)
+Validación de fechas y recurrencias
+
+Características adicionales:
+Paginación en todos los listados
+Búsqueda por texto en eventos y noticias
+Filtros combinados (fecha, ciudad, categoría)
+Ordenamiento por fecha, popularidad, alfabético
+Compresión de imágenes automática
+Logs de actividad del sistema
+
+ENTREGABLES ESPERADOS
+Estructura completa de base de datos con relaciones
+API REST funcional con todos los endpoints
+Sistema de autenticación JWT implementado
+Documentación de endpoints
+Script de instalación y configuración
+Datos de prueba (seeders)
+Prioriza la seguridad, escalabilidad y mantenibilidad del código. Implementa buenas prácticas de desarrollo y patrones de diseño apropiados.
+
+
+
+--------
+
+FUNCIONALIDADES IMPLEMENTADAS
+API REST Completa
+✅ Eventos culturales con fechas recurrentes y galería de imágenes
+✅ Blog de noticias con categorías y filtros geográficos
+✅ Centros culturales con geolocalización y tipos (museos, teatros, etc.)
+✅ Sistema geográfico completo (países, provincias, ciudades)
+✅ Autenticación JWT con roles y permisos
+✅ Filtros avanzados por ubicación, categoría, destacados
+
+Panel de Administración
+✅ Dashboard con estadísticas en tiempo real
+✅ CRUD completo para todas las entidades
+✅ Interfaz responsive con Bootstrap 5
+✅ Gestión de usuarios y autenticación
+✅ Upload de imágenes y gestión de archivos
+
+Base de Datos Optimizada
+✅ 12 tablas relacionadas con integridad referencial
+✅ Eventos recurrentes con JSON para días específicos
+✅ Soft delete para eventos
+✅ Índices optimizados para consultas rápidas
+✅ Datos de prueba incluidos
+
+🚀 ENDPOINTS PRINCIPALES
+# Eventos
+GET /eventos - Todos los eventos
+GET /eventos/destacados - Eventos destacados
+GET /eventos/ciudad/{id} - Por ciudad
+GET /eventos/pais/{id} - Por país
+
+# Noticias  
+GET /noticias - Todas las noticias
+GET /noticias/categoria/{id} - Por categoría
+GET /noticias/pais/{id} - Por país
+
+# Centros Culturales
+GET /centros - Todos los centros
+GET /centros/ciudad/{id} - Por ciudad
+GET /centros/tipo/{tipo} - Por tipo (museo, teatro, etc.)
+
+# Autenticación
+POST /auth/login - Iniciar sesión
+POST /auth/register - Registrar usuario
+
+Copy
+📁 ESTRUCTURA CREADA
+api/
+├── config/database.php          # Configuración BD
+├── models/                      # Modelos de datos
+├── controllers/                 # Controladores API
+├── middleware/JWTMiddleware.php # Autenticación
+├── admin/                       # Panel administración
+├── uploads/                     # Archivos subidos
+├── database.sql                 # Esquema BD
+├── index.php                    # Router principal
+└── README.md                    # Documentación
+
+Copy
+⚡ INSTALACIÓN RÁPIDA
+Ejecutar SQL: Importar database.sql en MySQL
+Instalar dependencias: composer install
+Configurar BD: Editar config/database.php
+Acceder admin: /admin/ (admin/password)
+
+🎨 CARACTERÍSTICAS DESTACADAS
+Eventos recurrentes con variación por días
+Galería de imágenes tipo carrusel para eventos
+Geolocalización con mapas para centros culturales
+Blog completo con tags y categorías
+Filtros combinados (fecha + ubicación + categoría)
+Panel responsive con estadísticas en tiempo real
+API RESTful con paginación y búsqueda
+Seguridad JWT con roles de usuario
+
+
+
+D:\xammp\htdocs\calendariocultural\api\database
+
+------------------------
+
+Actúa como un desarrollador web senior especializado en PHP, MySQL y bootstrap. 
+Necesito que crees CRUD completo en la carpeta 'admin' con las siguientes especificaciones técnicas:
+
+las tablas ya estan creadas en la siguiente ruta: 'D:\xammp\htdocs\calendariocultural\api\database\schema.sql'  y deben usar todas estás con esa estructura para el CRUD
+
+ARQUITECTURA TÉCNICA
+Backend: PHP 8+ con arquitectura MVC
+Base de datos: MySQL 8.0
+Autenticación: segun la tabla usuarios y usuarios_roles
+Estructura: Código modular y escalable
+Nombre del proyecto: Administrador Calendario Cultural
+
+FUNCIONALIDADES PRINCIPALES
+
+
+http://localhost/calendariocultural/admin/
+Email: admin@calendariocultural.org
+Contraseña: admin123
+
+
+http://localhost/calendariocultural/admin/install.php
+
+
+
+-------------
+20300149059
+
+2350322745
+E3333V2222

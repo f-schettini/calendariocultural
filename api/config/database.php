@@ -1,11 +1,21 @@
 <?php
 
+require_once __DIR__ . '/environment.php';
+
 class Database {
-    private $host = 'localhost';
-    private $db_name = 'calendariocultural';
-    private $username = 'root';
-    private $password = '';
+    private $host;
+    private $db_name;
+    private $username;
+    private $password;
     private $conn;
+    
+    public function __construct() {
+        $dbConfig = Environment::db();
+        $this->host = $dbConfig['host'];
+        $this->db_name = $dbConfig['name'];
+        $this->username = $dbConfig['username'];
+        $this->password = $dbConfig['password'];
+    }
 
     public function getConnection() {
         $this->conn = null;

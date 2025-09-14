@@ -1,5 +1,6 @@
 import Head from 'next/head';
 import { ReactNode } from 'react';
+import ApiDebug from './ApiDebug';
 
 interface LayoutProps {
   children: ReactNode;
@@ -64,6 +65,9 @@ export default function Layout({
             </div>
           </div>
         </footer>
+        
+        {/* API Debug Component */}
+        <ApiDebug />
       </div>
     </>
   );

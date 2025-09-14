@@ -1,19 +1,15 @@
 <?php
 // Archivo dedicado para manejar CORS
+require_once __DIR__ . '/config/environment.php';
+
 function handleCORS() {
-    // Permitir orígenes específicos para desarrollo
-    $allowed_origins = [
-        'http://localhost:3000',
-        'http://127.0.0.1:3000',
-        'http://localhost',
-        'http://127.0.0.1'
-    ];
+    $allowed_origins = Environment::corsOrigins();
     
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if (in_array($origin, $allowed_origins)) {
         header("Access-Control-Allow-Origin: $origin");
     } else {
-        header("Access-Control-Allow-Origin: http://localhost:3000");
+        header("Access-Control-Allow-Origin: " . $allowed_origins[0]);
     }
     
     header("Access-Control-Allow-Credentials: true");

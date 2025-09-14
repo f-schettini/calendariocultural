@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import Layout from '../../components/Layout';
 import BannerAd from '../../components/BannerAd';
 import EventCard from '../../components/EventCard';
-import { Evento, getEventosPorPais, getPaises, getCategorias, Pais, CategoriaEvento } from '../../lib/api';
+import { Evento, getEventos, getPaises, getCategorias, Pais, CategoriaEvento } from '../../lib/api';
 
 export default function EventosPage() {
   const [eventos, setEventos] = useState<Evento[]>([]);
@@ -20,8 +20,9 @@ export default function EventosPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const params = selectedCountry ? { pais_id: selectedCountry } : {};
         const [eventosData, paisesData, categoriasData] = await Promise.all([
-          getEventosPorPais(selectedCountry || 0),
+          getEventos(params),
           getPaises(),
           getCategorias()
         ]);
