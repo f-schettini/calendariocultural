@@ -1,18 +1,37 @@
 <?php $title = 'Categorías de Eventos'; include __DIR__ . '/../layout/header.php'; ?>
 
-<div class="d-flex justify-content-between align-items-center">
-    <h1>Categorías de Eventos</h1>
-    <a href="<?= BASE_URL ?>?page=categorias-eventos&action=create" class="btn btn-primary">
-        <i class="bi bi-plus"></i> Nueva Categoría
-    </a>
+<!-- Toolbar -->
+<div class="kt-toolbar">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="kt-toolbar-title">Categorías de Eventos</h1>
+            <div class="kt-breadcrumb">
+                <a href="<?= BASE_URL ?>dashboard">Inicio</a> / Categorías de Eventos
+            </div>
+        </div>
+        <div>
+            <a href="<?= BASE_URL ?>?page=categorias-eventos&action=create" class="btn btn-primary kt-btn">
+                <i class="bi bi-plus-circle me-2"></i>Nueva Categoría
+            </a>
+        </div>
+    </div>
 </div>
 
-<div class="card mt-3">
-    <div class="card-body">
+<div class="kt-card">
+    <div class="kt-card-header">
+        <h3 class="kt-card-title">
+            <i class="bi bi-tags me-2"></i>Lista de Categorías
+            <span class="badge badge-secondary ms-2"><?= count($items) ?></span>
+        </h3>
+    </div>
+    <div class="kt-card-body">
         <!-- Controles -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <input type="text" id="searchInput" class="form-control" placeholder="Buscar categorías...">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar categorías...">
+                </div>
             </div>
             <div class="col-md-3">
                 <select id="limitSelect" class="form-select">
@@ -23,61 +42,93 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <div id="recordInfo" class="text-muted mt-2"></div>
+                <select class="form-select">
+                    <option>Todos los estados</option>
+                    <option>Activos</option>
+                    <option>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-light w-100">
+                    <i class="bi bi-funnel"></i> Filtros
+                </button>
             </div>
         </div>
         
-        <!-- Tabla responsive -->
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div id="recordInfo" class="text-muted"></div>
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar Excel">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </button>
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar PDF">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </button>
+            </div>
+        </div>
+        
         <div class="table-responsive">
-            <table class="table table-striped table-hover" id="dataTable">
-                <thead class="table-dark">
+            <table class="table kt-table align-middle" id="dataTable">
+                <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
+                        <th class="w-50px">
+                            <input type="checkbox" class="form-check-input">
+                        </th>
+                        <th>Categoría</th>
                         <th>Color</th>
                         <th>Icono</th>
                         <th>Estado</th>
                         <th>Fecha</th>
-                        <th>Acciones</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <?php foreach ($categorias as $categoria): ?>
-                    <tr class="<?= $categoria['categoria_padre_id'] ? 'table-light' : '' ?>">
-                        <td><?= $categoria['id'] ?></td>
+                    <?php foreach ($items as $categoria): ?>
+                    <tr>
                         <td>
-                            <?php if ($categoria['categoria_padre_id']): ?>
-                                <span class="text-muted ms-3">└─</span> <?= htmlspecialchars($categoria['nombre']) ?>
-                            <?php else: ?>
-                                <strong><?= htmlspecialchars($categoria['nombre']) ?></strong>
-                            <?php endif; ?>
+                            <input type="checkbox" class="form-check-input" value="<?= $categoria['id'] ?>">
                         </td>
                         <td>
-                            <span class="badge" style="background-color: <?= $categoria['color'] ?>; color: white;">
-                                <?= $categoria['color'] ?>
+                            <div class="d-flex align-items-center">
+                                <div class="symbol symbol-50px me-3">
+                                    <div class="symbol-label" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>">
+                                        <i class="bi bi-<?= $categoria['icono'] ?? 'tag' ?> text-white fs-2"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($categoria['nombre']) ?></div>
+                                    <div class="text-muted fs-7">#<?= $categoria['id'] ?></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge badge-light" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>; color: white;">
+                                <?= $categoria['color'] ?? '#007bff' ?>
                             </span>
                         </td>
                         <td class="text-center">
-                            <?php if ($categoria['icono']): ?>
-                                <i class="bi bi-<?= $categoria['icono'] ?>"></i>
+                            <?php if ($categoria['icono'] ?? null): ?>
+                                <i class="bi bi-<?= $categoria['icono'] ?> fs-4"></i>
                             <?php else: ?>
-                                -
+                                <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
                         <td>
-                            <span class="badge <?= $categoria['estado'] ? 'bg-success' : 'bg-danger' ?>">
-                                <?= $categoria['estado'] ? 'Activo' : 'Inactivo' ?>
+                            <span class="kt-badge <?= ($categoria['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
+                                <?= ($categoria['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
                             </span>
                         </td>
-                        <td><?= date('d/m/Y', strtotime($categoria['fecha_creacion'])) ?></td>
                         <td>
+                            <div class="fw-semibold"><?= date('d/m/Y', strtotime($categoria['fecha_creacion'] ?? 'now')) ?></div>
+                        </td>
+                        <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>?page=categorias-eventos&action=edit&id=<?= $categoria['id'] ?>" 
-                                   class="btn btn-outline-primary" title="Editar">
+                                   class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 <a href="<?= BASE_URL ?>?page=categorias-eventos&action=delete&id=<?= $categoria['id'] ?>" 
-                                   class="btn btn-outline-danger" title="Eliminar"
+                                   class="btn btn-light btn-sm text-danger" data-bs-toggle="tooltip" title="Eliminar"
                                    onclick="return confirm('¿Está seguro de eliminar esta categoría?')">
                                     <i class="bi bi-trash"></i>
                                 </a>
@@ -90,11 +141,14 @@
         </div>
         
         <!-- Paginación -->
-        <nav id="pagination" class="mt-3">
-            <ul class="pagination justify-content-center" id="paginationList">
-                <!-- Paginación generada por JS -->
-            </ul>
-        </nav>
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="text-muted fs-7" id="paginationInfo"></div>
+            <nav id="pagination">
+                <ul class="pagination pagination-sm" id="paginationList">
+                    <!-- Paginación generada por JS -->
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>
 

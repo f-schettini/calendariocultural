@@ -1,117 +1,187 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/Evento.php';
+require_once __DIR__ . '/../models/CategoriaEvento.php';
+require_once __DIR__ . '/../models/Ciudad.php';
+require_once __DIR__ . '/../models/CentroCultural.php';
+require_once __DIR__ . '/../models/Organizador.php';
 
-class EventoController {
-    private $evento;
+class EventoController extends BaseController {
+    private $categoriaModel;
+    private $ciudadModel;
+    private $centroModel;
+    private $organizadorModel;
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->evento = new Evento();
+        parent::__construct('Evento', 'eventos');
+        $this->categoriaModel = new CategoriaEvento();
+        $this->ciudadModel = new Ciudad();
+        $this->centroModel = new CentroCultural();
+        $this->organizadorModel = new Organizador();
     }
     
     public function index() {
         try {
-            $eventos = $this->evento->findAllWithDetails();
+            $eventos = $this->model->getAllWithRelations();
+            $this->render('index', compact('eventos'));
         } catch (Exception $e) {
-            $eventos = $this->evento->findAll();
+            $this->handleError($e);
         }
-        
-        include __DIR__ . '/../views/eventos/index.php';
     }
     
     public function create() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'titulo' => $_POST['titulo'],
-                'resumen' => $_POST['resumen'],
-                'descripcion' => $_POST['descripcion'],
-                'fecha_inicio' => $_POST['fecha_inicio'],
-                'fecha_fin' => $_POST['fecha_fin'] ?: null,
-                'precio' => $_POST['precio'] ?: 0,
-                'capacidad_maxima' => $_POST['capacidad_maxima'] ?: null,
-                'categoria_id' => $_POST['categoria_id'],
-                'ciudad_id' => $_POST['ciudad_id'],
-                'pais_id' => $_POST['pais_id'],
-                'organizador_id' => $_POST['organizador_id'] ?: null,
-                'centro_cultural_id' => $_POST['centro_cultural_id'] ?: null,
-                'destacado' => isset($_POST['destacado']) ? 1 : 0,
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->evento->create($data)) {
-                header('Location: ' . BASE_URL . 'eventos?success=created');
-                exit;
+            try {
+                $data = $this->validateInput($_POST);
+                
+                // Manejar subida de imagen
+                if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] === 0) {
+                    $data['imagen_url'] = $this->uploadImage($_FILES['imagen']);
+                }
+                
+                $id = $this->model->create($data);
+                logMessage("Created evento with ID: $id");
+                $this->redirect('?success=created');
+            } catch (Exception $e) {
+                $this->handleError($e);
+                $this->renderCreateForm(['error' => $e->getMessage(), 'data' => $_POST]);
+                return;
             }
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/eventos/create.php';
+        $this->renderCreateForm();
     }
     
     public function edit($id) {
-        $evento = $this->evento->findById($id);
-        if (!$evento) {
-            header('Location: ' . BASE_URL . 'eventos?error=not_found');
-            exit;
+        if (!$id) {
+            $this->redirect('?error=missing_id');
+            return;
         }
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'titulo' => $_POST['titulo'],
-                'resumen' => $_POST['resumen'],
-                'descripcion' => $_POST['descripcion'],
-                'fecha_inicio' => $_POST['fecha_inicio'],
-                'fecha_fin' => $_POST['fecha_fin'] ?: null,
-                'precio' => $_POST['precio'] ?: 0,
-                'capacidad_maxima' => $_POST['capacidad_maxima'] ?: null,
-                'categoria_id' => $_POST['categoria_id'],
-                'ciudad_id' => $_POST['ciudad_id'],
-                'pais_id' => $_POST['pais_id'],
-                'organizador_id' => $_POST['organizador_id'] ?: null,
-                'centro_cultural_id' => $_POST['centro_cultural_id'] ?: null,
-                'destacado' => isset($_POST['destacado']) ? 1 : 0,
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->evento->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'eventos?success=updated');
-                exit;
+            try {
+                $data = $this->validateInput($_POST);
+                
+                // Manejar subida de imagen
+                if (isset($_FILES['imagen']) && $_FILES['imagen']['error'] === 0) {
+                    $data['imagen_url'] = $this->uploadImage($_FILES['imagen']);
+                }
+                
+                $this->model->update($id, $data);
+                logMessage("Updated evento with ID: $id");
+                $this->redirect('?success=updated');
+            } catch (Exception $e) {
+                $this->handleError($e);
+                $evento = $this->model->getById($id);
+                $this->renderEditForm(['error' => $e->getMessage(), 'evento' => $evento]);
+                return;
             }
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/eventos/edit.php';
-    }
-    
-    public function delete($id) {
-        if ($this->evento->delete($id)) {
-            header('Location: ' . BASE_URL . 'eventos?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'eventos?error=delete_failed');
+        try {
+            $evento = $this->model->getById($id);
+            if (!$evento) {
+                $this->redirect('?error=not_found');
+                return;
+            }
+            $this->renderEditForm(compact('evento'));
+        } catch (Exception $e) {
+            $this->handleError($e);
         }
-        exit;
     }
     
-    private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
+    private function renderCreateForm($data = []) {
+        $categorias = $this->categoriaModel->getAll();
+        $ciudades = $this->ciudadModel->getAll();
+        $centros = $this->centroModel->getAll();
+        $organizadores = $this->organizadorModel->getAll();
         
-        // Cargar categorías
-        $stmt = $db->query("SELECT * FROM categorias_eventos WHERE estado = 1 ORDER BY nombre");
-        $this->categorias = $stmt->fetchAll();
+        $this->render('create', array_merge(compact('categorias', 'ciudades', 'centros', 'organizadores'), $data));
+    }
+    
+    private function renderEditForm($data = []) {
+        $categorias = $this->categoriaModel->getAll();
+        $ciudades = $this->ciudadModel->getAll();
+        $centros = $this->centroModel->getAll();
+        $organizadores = $this->organizadorModel->getAll();
         
-        // Cargar países
-        $stmt = $db->query("SELECT * FROM paises ORDER BY nombre");
-        $this->paises = $stmt->fetchAll();
+        $this->render('edit', array_merge(compact('categorias', 'ciudades', 'centros', 'organizadores'), $data));
+    }
+    
+    private function uploadImage($file) {
+        $uploadDir = __DIR__ . '/../../uploads/eventos/';
+        if (!file_exists($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
         
-        // Cargar ciudades
-        $stmt = $db->query("SELECT * FROM ciudades ORDER BY nombre");
-        $this->ciudades = $stmt->fetchAll();
+        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!in_array($file['type'], $allowedTypes)) {
+            throw new Exception('Tipo de archivo no permitido');
+        }
         
-        // Cargar organizadores
-        $stmt = $db->query("SELECT * FROM organizadores WHERE estado = 1 ORDER BY nombre");
-        $this->organizadores = $stmt->fetchAll();
+        $maxSize = 5 * 1024 * 1024; // 5MB
+        if ($file['size'] > $maxSize) {
+            throw new Exception('El archivo es demasiado grande');
+        }
         
-        // Cargar centros culturales
-        $stmt = $db->query("SELECT * FROM centros_culturales WHERE estado = 1 ORDER BY nombre");
-        $this->centros_culturales = $stmt->fetchAll();
+        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+        $filename = uniqid('evento_') . '.' . $extension;
+        $filepath = $uploadDir . $filename;
+        
+        if (!move_uploaded_file($file['tmp_name'], $filepath)) {
+            throw new Exception('Error al subir el archivo');
+        }
+        
+        return 'uploads/eventos/' . $filename;
+    }
+    
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['titulo'])) {
+            $errors[] = 'El título es requerido';
+        }
+        
+        if (empty($data['descripcion'])) {
+            $errors[] = 'La descripción es requerida';
+        }
+        
+        if (empty($data['fecha_inicio'])) {
+            $errors[] = 'La fecha de inicio es requerida';
+        }
+        
+        if (empty($data['categoria_evento_id'])) {
+            $errors[] = 'La categoría es requerida';
+        }
+        
+        if (empty($data['ciudad_id'])) {
+            $errors[] = 'La ciudad es requerida';
+        }
+        
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
+        }
+        
+        return [
+            'titulo' => trim($data['titulo']),
+            'descripcion' => trim($data['descripcion']),
+            'fecha_inicio' => $data['fecha_inicio'],
+            'fecha_fin' => $data['fecha_fin'] ?: null,
+            'hora_inicio' => $data['hora_inicio'] ?: null,
+            'hora_fin' => $data['hora_fin'] ?: null,
+            'categoria_evento_id' => (int)$data['categoria_evento_id'],
+            'ciudad_id' => (int)$data['ciudad_id'],
+            'centro_cultural_id' => !empty($data['centro_cultural_id']) ? (int)$data['centro_cultural_id'] : null,
+            'organizador_id' => !empty($data['organizador_id']) ? (int)$data['organizador_id'] : null,
+            'direccion' => trim($data['direccion'] ?? ''),
+            'precio' => !empty($data['precio']) ? (float)$data['precio'] : null,
+            'capacidad_maxima' => !empty($data['capacidad_maxima']) ? (int)$data['capacidad_maxima'] : null,
+            'estado' => isset($data['estado']) ? 1 : 0,
+            'destacado' => isset($data['destacado']) ? 1 : 0,
+            'tags' => $data['tags'] ?? '',
+            'url_externa' => $data['url_externa'] ?? '',
+            'contacto_email' => $data['contacto_email'] ?? '',
+            'contacto_telefono' => $data['contacto_telefono'] ?? ''
+        ];
     }
 }

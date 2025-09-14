@@ -1,8 +1,21 @@
-            </main>
-        </div>
     </div>
     
+    <!-- Footer -->
+    <footer class="text-center py-3 mt-4 border-top">
+        <small class="text-muted"><?= SITE_NAME ?> &copy; <?= date('Y') ?></small>
+    </footer>
+    
+    <!-- Debug Panel -->
+    <?php 
+    $debugPanelPath = __DIR__ . '/../../debug-panel.php';
+    if (file_exists($debugPanelPath)) {
+        include $debugPanelPath;
+    }
+    ?>
+    
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?= BASE_URL ?>assets/js/metronic-admin.js"></script>
+    <script src="<?= BASE_URL ?>assets/js/notifications.js"></script>
     <script>
     function searchTable(inputId, tableId) {
         const input = document.getElementById(inputId);
@@ -106,18 +119,18 @@
     
     document.addEventListener('DOMContentLoaded', initCascadeSelects);
     
-    // Toggle sidebar
-    document.getElementById('sidebarToggle').addEventListener('click', function() {
-        const sidebar = document.getElementById('sidebar');
-        const mainContent = document.getElementById('main-content');
-        
-        if (sidebar.style.transform === 'translateX(-100%)') {
-            sidebar.style.transform = 'translateX(0)';
-            mainContent.style.marginLeft = '16.666667%';
-        } else {
-            sidebar.style.transform = 'translateX(-100%)';
-            mainContent.style.marginLeft = '0';
-        }
+    // Additional admin functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        // Auto-hide alerts after 5 seconds
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            setTimeout(() => {
+                if (alert.parentNode) {
+                    alert.classList.remove('show');
+                    setTimeout(() => alert.remove(), 150);
+                }
+            }, 5000);
+        });
     });
     </script>
 </body>

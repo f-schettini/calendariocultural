@@ -5,7 +5,7 @@
 class AdminEnvironment {
     private static $config = null;
     
-    private static function loadConfig() {
+    public static function loadConfig() {
         if (self::$config === null) {
             $configFile = __DIR__ . '/../../app.config.js';
             

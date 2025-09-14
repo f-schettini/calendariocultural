@@ -1,64 +1,30 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/Pais.php';
 
-class PaisController {
-    private $pais;
+class PaisController extends BaseController {
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->pais = new Pais();
+        parent::__construct('Pais', 'paises');
     }
     
-    public function index() {
-        $paises = $this->pais->findAll();
-        include __DIR__ . '/../views/paises/index.php';
-    }
-    
-    public function create() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'codigo_iso' => $_POST['codigo_iso'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->pais->create($data)) {
-                header('Location: ' . BASE_URL . 'paises?success=created');
-                exit;
-            }
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['nombre'])) {
+            $errors[] = 'El nombre es requerido';
         }
         
-        include __DIR__ . '/../views/paises/create.php';
-    }
-    
-    public function edit($id) {
-        $pais = $this->pais->findById($id);
-        if (!$pais) {
-            header('Location: ' . BASE_URL . 'paises?error=not_found');
-            exit;
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
         }
         
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'codigo_iso' => $_POST['codigo_iso'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->pais->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'paises?success=updated');
-                exit;
-            }
-        }
-        
-        include __DIR__ . '/../views/paises/edit.php';
-    }
-    
-    public function delete($id) {
-        if ($this->pais->delete($id)) {
-            header('Location: ' . BASE_URL . 'paises?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'paises?error=delete_failed');
-        }
-        exit;
+        return [
+            'nombre' => trim($data['nombre']),
+            'codigo' => strtoupper(trim($data['codigo'] ?? '')),
+            'continente' => trim($data['continente'] ?? ''),
+            'moneda' => trim($data['moneda'] ?? ''),
+            'idioma' => trim($data['idioma'] ?? '')
+        ];
     }
 }

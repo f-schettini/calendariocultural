@@ -1,18 +1,37 @@
 <?php $title = 'Eventos'; include __DIR__ . '/../layout/header.php'; ?>
 
-<div class="d-flex justify-content-between align-items-center">
-    <h1>Eventos (<?= count($eventos) ?> registros)</h1>
-    <a href="<?= BASE_URL ?>?page=eventos&action=create" class="btn btn-primary">
-        <i class="bi bi-plus"></i> Nuevo Evento
-    </a>
+<!-- Toolbar -->
+<div class="kt-toolbar">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="kt-toolbar-title">Eventos</h1>
+            <div class="kt-breadcrumb">
+                <a href="<?= BASE_URL ?>dashboard">Inicio</a> / <a href="<?= BASE_URL ?>eventos">Eventos</a> / Lista
+            </div>
+        </div>
+        <div>
+            <a href="<?= BASE_URL ?>?page=eventos&action=create" class="btn btn-primary kt-btn">
+                <i class="bi bi-plus-circle me-2"></i>Nuevo Evento
+            </a>
+        </div>
+    </div>
 </div>
 
-<div class="card mt-3">
-    <div class="card-body">
+<div class="kt-card">
+    <div class="kt-card-header">
+        <h3 class="kt-card-title">
+            <i class="bi bi-calendar-event me-2"></i>Lista de Eventos
+            <span class="badge badge-secondary ms-2"><?= count($items ?? []) ?></span>
+        </h3>
+    </div>
+    <div class="kt-card-body">
         <!-- Controles -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <input type="text" id="searchInput" class="form-control" placeholder="Buscar eventos...">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar eventos...">
+                </div>
             </div>
             <div class="col-md-3">
                 <select id="limitSelect" class="form-select">
@@ -23,51 +42,97 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <div id="recordInfo" class="text-muted mt-2"></div>
+                <select class="form-select">
+                    <option>Todos los estados</option>
+                    <option>Activos</option>
+                    <option>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-light w-100">
+                    <i class="bi bi-funnel"></i> Filtros
+                </button>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div id="recordInfo" class="text-muted"></div>
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar Excel">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </button>
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar PDF">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </button>
             </div>
         </div>
         
         <div class="table-responsive">
-            <table class="table table-striped" id="dataTable">
+            <table class="table kt-table align-middle" id="dataTable">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Título</th>
-                        <th>Fecha Inicio</th>
-                        <th>Ciudad</th>
+                        <th class="w-50px">
+                            <input type="checkbox" class="form-check-input">
+                        </th>
+                        <th>Evento</th>
+                        <th>Fecha</th>
+                        <th>Ubicación</th>
                         <th>Categoría</th>
                         <th>Estado</th>
-                        <th>Destacado</th>
-                        <th>Acciones</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <?php foreach ($eventos as $evento): ?>
+                    <?php foreach ($items as $evento): ?>
                     <tr>
-                        <td><?= $evento['id'] ?></td>
-                        <td><?= htmlspecialchars($evento['titulo']) ?></td>
-                        <td><?= date('d/m/Y H:i', strtotime($evento['fecha_inicio'])) ?></td>
-                        <td><?= htmlspecialchars($evento['ciudad_nombre']) ?></td>
-                        <td><?= htmlspecialchars($evento['categoria_nombre']) ?></td>
                         <td>
-                            <span class="badge <?= $evento['estado'] ? 'bg-success' : 'bg-danger' ?>">
+                            <input type="checkbox" class="form-check-input" value="<?= $evento['id'] ?>">
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="symbol symbol-50px me-3">
+                                    <div class="symbol-label bg-light-primary">
+                                        <i class="bi bi-calendar-event text-primary fs-2"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($evento['titulo']) ?></div>
+                                    <div class="text-muted fs-7">#<?= $evento['id'] ?></div>
+                                    <?php if ($evento['destacado']): ?>
+                                        <span class="badge badge-warning badge-sm mt-1">
+                                            <i class="bi bi-star-fill"></i> Destacado
+                                        </span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold"><?= date('d/m/Y', strtotime($evento['fecha_inicio'])) ?></div>
+                            <div class="text-muted fs-7"><?= date('H:i', strtotime($evento['fecha_inicio'])) ?></div>
+                        </td>
+                        <td>
+                            <span class="badge badge-light"><?= htmlspecialchars($evento['ciudad_nombre'] ?? '-') ?></span>
+                        </td>
+                        <td>
+                            <span class="badge badge-info"><?= htmlspecialchars($evento['categoria_nombre'] ?? '-') ?></span>
+                        </td>
+                        <td>
+                            <span class="kt-badge <?= $evento['estado'] ? 'kt-badge-success' : 'kt-badge-danger' ?>">
                                 <?= $evento['estado'] ? 'Activo' : 'Inactivo' ?>
                             </span>
                         </td>
-                        <td>
-                            <?php if ($evento['destacado']): ?>
-                                <i class="bi bi-star-fill text-warning"></i>
-                            <?php endif; ?>
-                        </td>
-                        <td>
+                        <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>?page=eventos&action=edit&id=<?= $evento['id'] ?>" 
-                                   class="btn btn-outline-primary">
+                                   class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                <a href="#" class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Ver">
+                                    <i class="bi bi-eye"></i>
+                                </a>
                                 <a href="<?= BASE_URL ?>?page=eventos&action=delete&id=<?= $evento['id'] ?>" 
-                                   class="btn btn-outline-danger"
-                                   onclick="return confirm('¿Está seguro de eliminar este evento?')">
+                                   class="btn btn-light btn-sm text-danger" data-bs-toggle="tooltip" title="Eliminar"
+                                   onclick="return confirmDelete(this.href, '¿Está seguro de eliminar este evento?')">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
@@ -79,11 +144,14 @@
         </div>
         
         <!-- Paginación -->
-        <nav id="pagination" class="mt-3">
-            <ul class="pagination justify-content-center" id="paginationList">
-                <!-- Paginación generada por JS -->
-            </ul>
-        </nav>
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <div class="text-muted fs-7" id="paginationInfo"></div>
+            <nav id="pagination">
+                <ul class="pagination pagination-sm" id="paginationList">
+                    <!-- Paginación generada por JS -->
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>
 

@@ -1,18 +1,37 @@
 <?php $title = 'Centros Culturales'; include __DIR__ . '/../layout/header.php'; ?>
 
-<div class="d-flex justify-content-between align-items-center">
-    <h1>Centros Culturales</h1>
-    <a href="<?= BASE_URL ?>?page=centros&action=create" class="btn btn-primary">
-        <i class="bi bi-plus"></i> Nuevo Centro
-    </a>
+<!-- Toolbar -->
+<div class="kt-toolbar">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="kt-toolbar-title">Centros Culturales</h1>
+            <div class="kt-breadcrumb">
+                <a href="<?= BASE_URL ?>dashboard">Inicio</a> / Centros Culturales
+            </div>
+        </div>
+        <div>
+            <a href="<?= BASE_URL ?>?page=centros&action=create" class="btn btn-primary kt-btn">
+                <i class="bi bi-plus-circle me-2"></i>Nuevo Centro
+            </a>
+        </div>
+    </div>
 </div>
 
-<div class="card mt-3">
-    <div class="card-body">
+<div class="kt-card">
+    <div class="kt-card-header">
+        <h3 class="kt-card-title">
+            <i class="bi bi-building me-2"></i>Lista de Centros
+            <span class="badge badge-secondary ms-2"><?= count($items) ?></span>
+        </h3>
+    </div>
+    <div class="kt-card-body">
         <!-- Controles -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <input type="text" id="searchInput" class="form-control" placeholder="Buscar centros...">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Buscar centros...">
+                </div>
             </div>
             <div class="col-md-3">
                 <select id="limitSelect" class="form-select">
@@ -23,7 +42,28 @@
                 </select>
             </div>
             <div class="col-md-3">
-                <div id="recordInfo" class="text-muted mt-2"></div>
+                <select class="form-select">
+                    <option>Todos los estados</option>
+                    <option>Activos</option>
+                    <option>Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-light w-100">
+                    <i class="bi bi-funnel"></i> Filtros
+                </button>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div id="recordInfo" class="text-muted"></div>
+            <div class="btn-group btn-group-sm">
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar Excel">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </button>
+                <button class="btn btn-light" data-bs-toggle="tooltip" title="Exportar PDF">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                </button>
             </div>
         </div>
         <div class="table-responsive">
@@ -41,13 +81,13 @@
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <?php foreach ($centros as $centro): ?>
+                    <?php foreach ($items as $centro): ?>
                     <tr>
                         <td><?= $centro['id'] ?></td>
                         <td><?= htmlspecialchars($centro['nombre']) ?></td>
-                        <td><?= htmlspecialchars($centro['tipo_centro_nombre']) ?></td>
-                        <td><?= htmlspecialchars($centro['ciudad_nombre']) ?></td>
-                        <td><?= htmlspecialchars($centro['pais_nombre']) ?></td>
+                        <td><?= htmlspecialchars($centro['tipo_centro_nombre'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($centro['ciudad_nombre'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($centro['pais_nombre'] ?? '-') ?></td>
                         <td>
                             <span class="badge <?= $centro['estado'] ? 'bg-success' : 'bg-danger' ?>">
                                 <?= $centro['estado'] ? 'Activo' : 'Inactivo' ?>

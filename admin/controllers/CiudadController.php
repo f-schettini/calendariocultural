@@ -1,78 +1,91 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/Ciudad.php';
+require_once __DIR__ . '/../models/Pais.php';
 
-class CiudadController {
-    private $ciudad;
+class CiudadController extends BaseController {
+    private $paisModel;
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->ciudad = new Ciudad();
-    }
-    
-    public function index() {
-        $ciudades = $this->ciudad->findAllWithDetails();
-        include __DIR__ . '/../views/ciudades/index.php';
+        parent::__construct('Ciudad', 'ciudades');
+        $this->paisModel = new Pais();
     }
     
     public function create() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'provincia_id' => $_POST['provincia_id'],
-                'pais_id' => $_POST['pais_id'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->ciudad->create($data)) {
-                header('Location: ' . BASE_URL . 'ciudades?success=created');
-                exit;
+            try {
+                $data = $this->validateInput($_POST);
+                $id = $this->model->create($data);
+                logMessage("Created ciudad with ID: $id");
+                $this->redirect('?success=created');
+            } catch (Exception $e) {
+                $this->handleError($e);
+                $this->renderForm('create', ['error' => $e->getMessage(), 'data' => $_POST]);
+                return;
             }
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/ciudades/create.php';
+        $this->renderForm('create');
     }
     
     public function edit($id) {
-        $ciudad = $this->ciudad->findById($id);
-        if (!$ciudad) {
-            header('Location: ' . BASE_URL . 'ciudades?error=not_found');
-            exit;
+        if (!$id) {
+            $this->redirect('?error=missing_id');
+            return;
         }
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'provincia_id' => $_POST['provincia_id'],
-                'pais_id' => $_POST['pais_id'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->ciudad->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'ciudades?success=updated');
-                exit;
+            try {
+                $data = $this->validateInput($_POST);
+                $this->model->update($id, $data);
+                logMessage("Updated ciudad with ID: $id");
+                $this->redirect('?success=updated');
+            } catch (Exception $e) {
+                $this->handleError($e);
+                $ciudad = $this->model->getById($id);
+                $this->renderForm('edit', ['error' => $e->getMessage(), 'ciudad' => $ciudad]);
+                return;
             }
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/ciudades/edit.php';
-    }
-    
-    public function delete($id) {
-        if ($this->ciudad->delete($id)) {
-            header('Location: ' . BASE_URL . 'ciudades?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'ciudades?error=delete_failed');
+        try {
+            $ciudad = $this->model->getById($id);
+            if (!$ciudad) {
+                $this->redirect('?error=not_found');
+                return;
+            }
+            $this->renderForm('edit', compact('ciudad'));
+        } catch (Exception $e) {
+            $this->handleError($e);
         }
-        exit;
     }
     
-    private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
+    private function renderForm($view, $data = []) {
+        $paises = $this->paisModel->getAll();
+        $this->render($view, array_merge(compact('paises'), $data));
+    }
+    
+    protected function validateInput($data) {
+        $errors = [];
         
-        $stmt = $db->query("SELECT * FROM paises ORDER BY nombre");
-        $this->paises = $stmt->fetchAll();
+        if (empty($data['nombre'])) {
+            $errors[] = 'El nombre es requerido';
+        }
         
-        $stmt = $db->query("SELECT * FROM provincias ORDER BY nombre");
-        $this->provincias = $stmt->fetchAll();
+        if (empty($data['pais_id'])) {
+            $errors[] = 'El país es requerido';
+        }
+        
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
+        }
+        
+        return [
+            'nombre' => trim($data['nombre']),
+            'pais_id' => (int)$data['pais_id'],
+            'codigo_postal' => $data['codigo_postal'] ?? '',
+            'latitud' => !empty($data['latitud']) ? (float)$data['latitud'] : null,
+            'longitud' => !empty($data['longitud']) ? (float)$data['longitud'] : null
+        ];
     }
 }

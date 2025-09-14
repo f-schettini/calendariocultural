@@ -3,17 +3,15 @@
 class Evento extends BaseModel {
     protected $table = 'eventos';
     
-    public function findAllWithDetails() {
+    public function getAllWithRelations() {
         $sql = "SELECT e.*, ce.nombre as categoria_nombre, c.nombre as ciudad_nombre, 
-                       p.nombre as pais_nombre, o.nombre as organizador_nombre,
-                       cc.nombre as centro_cultural_nombre
+                       o.nombre as organizador_nombre, cc.nombre as centro_cultural_nombre
                 FROM eventos e
                 LEFT JOIN categorias_eventos ce ON e.categoria_id = ce.id
                 LEFT JOIN ciudades c ON e.ciudad_id = c.id
-                LEFT JOIN paises p ON e.pais_id = p.id
                 LEFT JOIN organizadores o ON e.organizador_id = o.id
                 LEFT JOIN centros_culturales cc ON e.centro_cultural_id = cc.id
-                ORDER BY e.fecha_inicio DESC";
+                ORDER BY e.fecha_creacion DESC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute();
         return $stmt->fetchAll();

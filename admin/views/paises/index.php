@@ -1,58 +1,68 @@
 <?php $title = 'Países'; include __DIR__ . '/../layout/header.php'; ?>
 
-<div class="d-flex justify-content-between align-items-center">
-    <h1>Países</h1>
-    <a href="<?= BASE_URL ?>?page=paises&action=create" class="btn btn-primary">
-        <i class="bi bi-plus"></i> Nuevo País
-    </a>
-</div>
-
-<div class="card mt-3">
-    <div class="card-body">
-        <!-- Controles -->
-        <div class="row mb-3">
-            <div class="col-md-6">
-                <input type="text" id="searchInput" class="form-control" placeholder="Buscar países...">
-            </div>
-            <div class="col-md-3">
-                <select id="limitSelect" class="form-select">
-                    <option value="5">5 por página</option>
-                    <option value="10" selected>10 por página</option>
-                    <option value="25">25 por página</option>
-                    <option value="50">50 por página</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <div id="recordInfo" class="text-muted mt-2"></div>
+<!-- Toolbar -->
+<div class="kt-toolbar">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="kt-toolbar-title">Países</h1>
+            <div class="kt-breadcrumb">
+                <a href="<?= BASE_URL ?>dashboard">Inicio</a> / Países
             </div>
         </div>
-        
+        <div>
+            <a href="<?= BASE_URL ?>?page=paises&action=create" class="btn btn-primary kt-btn">
+                <i class="bi bi-plus-circle me-2"></i>Nuevo País
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="kt-card">
+    <div class="kt-card-header">
+        <h3 class="kt-card-title">
+            <i class="bi bi-globe me-2"></i>Lista de Países
+            <span class="badge badge-secondary ms-2"><?= count($items) ?></span>
+        </h3>
+    </div>
+    <div class="kt-card-body">
         <div class="table-responsive">
-            <table class="table table-striped" id="dataTable">
+            <table class="table kt-table align-middle">
                 <thead>
                     <tr>
-                        <th>ID</th>
-                        <th>Nombre</th>
-                        <th>Código ISO</th>
-                        <th>Fecha Creación</th>
-                        <th>Acciones</th>
+                        <th>País</th>
+                        <th>Continente</th>
+                        <th>Moneda</th>
+                        <th>Idioma</th>
+                        <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
-                <tbody id="tableBody">
-                    <?php foreach ($paises as $pais): ?>
+                <tbody>
+                    <?php foreach ($items as $pais): ?>
                     <tr>
-                        <td><?= $pais['id'] ?></td>
-                        <td><?= htmlspecialchars($pais['nombre']) ?></td>
-                        <td><?= htmlspecialchars($pais['codigo_iso']) ?></td>
-                        <td><?= date('d/m/Y', strtotime($pais['fecha_creacion'])) ?></td>
                         <td>
+                            <div class="d-flex align-items-center">
+                                <div class="symbol symbol-50px me-3">
+                                    <div class="symbol-label bg-light-primary">
+                                        <i class="bi bi-flag text-primary fs-2"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($pais['nombre']) ?></div>
+                                    <div class="text-muted fs-7">#<?= $pais['id'] ?></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><?= htmlspecialchars($pais['continente'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($pais['moneda'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($pais['idioma'] ?? '-') ?></td>
+                        <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>?page=paises&action=edit&id=<?= $pais['id'] ?>" 
-                                   class="btn btn-outline-primary">
+                                   class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
                                 <a href="<?= BASE_URL ?>?page=paises&action=delete&id=<?= $pais['id'] ?>" 
-                                   class="btn btn-outline-danger"
+                                   class="btn btn-light btn-sm text-danger" data-bs-toggle="tooltip" title="Eliminar"
                                    onclick="return confirm('¿Está seguro de eliminar este país?')">
                                     <i class="bi bi-trash"></i>
                                 </a>
@@ -63,144 +73,7 @@
                 </tbody>
             </table>
         </div>
-        
-        <!-- Paginación -->
-        <nav id="pagination" class="mt-3">
-            <ul class="pagination justify-content-center" id="paginationList">
-                <!-- Paginación generada por JS -->
-            </ul>
-        </nav>
     </div>
 </div>
-
-<script>
-class PaisTable {
-    constructor() {
-        this.allRows = Array.from(document.querySelectorAll('#tableBody tr'));
-        this.filteredRows = [...this.allRows];
-        this.currentPage = 1;
-        this.limit = 10;
-        this.init();
-    }
-    
-    init() {
-        this.bindEvents();
-        this.updateDisplay();
-    }
-    
-    bindEvents() {
-        document.getElementById('searchInput').addEventListener('input', (e) => {
-            this.search(e.target.value);
-        });
-        
-        document.getElementById('limitSelect').addEventListener('change', (e) => {
-            this.limit = parseInt(e.target.value);
-            this.currentPage = 1;
-            this.updateDisplay();
-        });
-    }
-    
-    search(query) {
-        const searchTerm = query.toLowerCase();
-        
-        this.filteredRows = this.allRows.filter(row => {
-            const text = row.textContent.toLowerCase();
-            return text.includes(searchTerm);
-        });
-        
-        this.currentPage = 1;
-        this.updateDisplay();
-    }
-    
-    updateDisplay() {
-        this.hideAllRows();
-        this.showCurrentPageRows();
-        this.updatePagination();
-        this.updateInfo();
-    }
-    
-    hideAllRows() {
-        this.allRows.forEach(row => row.style.display = 'none');
-    }
-    
-    showCurrentPageRows() {
-        const start = (this.currentPage - 1) * this.limit;
-        const end = start + this.limit;
-        
-        this.filteredRows.slice(start, end).forEach(row => {
-            row.style.display = '';
-        });
-        
-        if (this.filteredRows.length === 0) {
-            const tbody = document.getElementById('tableBody');
-            const noResultsRow = document.createElement('tr');
-            noResultsRow.innerHTML = `
-                <td colspan="5" class="text-center py-4">
-                    <div class="text-muted">
-                        <i class="bi bi-search fs-1 d-block mb-2"></i>
-                        No se encontraron países
-                    </div>
-                </td>
-            `;
-            noResultsRow.id = 'noResultsRow';
-            tbody.appendChild(noResultsRow);
-        } else {
-            const existingNoResults = document.getElementById('noResultsRow');
-            if (existingNoResults) {
-                existingNoResults.remove();
-            }
-        }
-    }
-    
-    updatePagination() {
-        const totalPages = Math.ceil(this.filteredRows.length / this.limit);
-        const paginationList = document.getElementById('paginationList');
-        paginationList.innerHTML = '';
-        
-        if (totalPages <= 1) return;
-        
-        if (this.currentPage > 1) {
-            paginationList.innerHTML += `<li class="page-item"><a class="page-link" href="#" onclick="paisTable.goToPage(${this.currentPage - 1})">Anterior</a></li>`;
-        }
-        
-        for (let i = Math.max(1, this.currentPage - 2); i <= Math.min(totalPages, this.currentPage + 2); i++) {
-            const active = i === this.currentPage ? 'active' : '';
-            paginationList.innerHTML += `<li class="page-item ${active}"><a class="page-link" href="#" onclick="paisTable.goToPage(${i})">${i}</a></li>`;
-        }
-        
-        if (this.currentPage < totalPages) {
-            paginationList.innerHTML += `<li class="page-item"><a class="page-link" href="#" onclick="paisTable.goToPage(${this.currentPage + 1})">Siguiente</a></li>`;
-        }
-    }
-    
-    updateInfo() {
-        const infoElement = document.getElementById('recordInfo');
-        const total = this.filteredRows.length;
-        
-        if (total === 0) {
-            infoElement.innerHTML = '<small class="text-muted">No hay registros</small>';
-            return;
-        }
-        
-        const start = (this.currentPage - 1) * this.limit + 1;
-        const end = Math.min(this.currentPage * this.limit, total);
-        
-        infoElement.innerHTML = `
-            <small class="text-muted">
-                Mostrando <strong>${start}-${end}</strong> de <strong>${total}</strong> registros
-            </small>
-        `;
-    }
-    
-    goToPage(page) {
-        this.currentPage = page;
-        this.updateDisplay();
-    }
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    window.paisTable = new PaisTable();
-});
-</script>
 
 <?php include __DIR__ . '/../layout/footer.php'; ?>

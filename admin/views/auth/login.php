@@ -52,7 +52,7 @@
                     <div class="form-subtitle">Accede al panel administrativo</div>
                 </div>
                 
-                <?php if (isset($error)): ?>
+                <?php if (isset($error) && !empty($error)): ?>
                     <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
                 <?php endif; ?>
                 

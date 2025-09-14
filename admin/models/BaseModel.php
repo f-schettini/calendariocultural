@@ -8,7 +8,7 @@ class BaseModel {
         $this->db = Database::getInstance()->getConnection();
     }
     
-    public function findAll($limit = null, $offset = 0) {
+    public function getAll($limit = null, $offset = 0) {
         $orderBy = in_array($this->table, ['paises', 'provincias', 'ciudades']) ? 'nombre' : 'id DESC';
         $sql = "SELECT * FROM {$this->table} ORDER BY {$orderBy}";
         if ($limit) {
@@ -20,6 +20,13 @@ class BaseModel {
             $stmt->execute();
         }
         return $stmt->fetchAll();
+    }
+    
+    public function getById($id) {
+        $sql = "SELECT * FROM {$this->table} WHERE id = ?";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$id]);
+        return $stmt->fetch();
     }
     
     public function count($search = '') {
@@ -63,14 +70,23 @@ class BaseModel {
     }
     
     public function create($data) {
+        $data['fecha_creacion'] = date('Y-m-d H:i:s');
+        $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        
         $fields = array_keys($data);
         $placeholders = ':' . implode(', :', $fields);
         $sql = "INSERT INTO {$this->table} (" . implode(', ', $fields) . ") VALUES ($placeholders)";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute($data);
+        
+        if ($stmt->execute($data)) {
+            return $this->db->lastInsertId();
+        }
+        return false;
     }
     
     public function update($id, $data) {
+        $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        
         $fields = array_keys($data);
         $set = implode(' = ?, ', $fields) . ' = ?';
         $sql = "UPDATE {$this->table} SET $set WHERE id = ?";

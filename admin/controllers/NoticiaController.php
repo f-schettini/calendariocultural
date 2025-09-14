@@ -1,92 +1,41 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/Noticia.php';
+require_once __DIR__ . '/../models/CategoriaNoticia.php';
 
-class NoticiaController {
-    private $noticia;
+class NoticiaController extends BaseController {
+    protected $modelName = 'Noticia';
+    protected $viewPath = 'noticias';
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->noticia = new Noticia();
+        parent::__construct('Noticia', 'noticias');
     }
     
-    public function index() {
-        $noticias = $this->noticia->findAllWithDetails();
-        include __DIR__ . '/../views/noticias/index.php';
+    protected function getValidationRules() {
+        return [
+            'titulo' => ['required', 'max:255'],
+            'contenido' => ['required']
+        ];
     }
     
-    public function create() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'titulo' => $_POST['titulo'],
-                'resumen' => $_POST['resumen'],
-                'contenido' => $_POST['contenido'],
-                'categoria_id' => $_POST['categoria_id'] ?: null,
-                'ciudad_id' => $_POST['ciudad_id'] ?: null,
-                'pais_id' => $_POST['pais_id'] ?: null,
-                'destacado' => isset($_POST['destacado']) ? 1 : 0,
-                'autor_id' => $_SESSION['user_id'],
-                'fecha_publicacion' => $_POST['fecha_publicacion'] ?: date('Y-m-d H:i:s'),
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->noticia->create($data)) {
-                header('Location: ' . BASE_URL . 'noticias?success=created');
-                exit;
-            }
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['titulo'])) {
+            $errors[] = 'El título es requerido';
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/noticias/create.php';
-    }
-    
-    public function edit($id) {
-        $noticia = $this->noticia->findById($id);
-        if (!$noticia) {
-            header('Location: ' . BASE_URL . 'noticias?error=not_found');
-            exit;
+        if (empty($data['contenido'])) {
+            $errors[] = 'El contenido es requerido';
         }
         
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'titulo' => $_POST['titulo'],
-                'resumen' => $_POST['resumen'],
-                'contenido' => $_POST['contenido'],
-                'categoria_id' => $_POST['categoria_id'] ?: null,
-                'ciudad_id' => $_POST['ciudad_id'] ?: null,
-                'pais_id' => $_POST['pais_id'] ?: null,
-                'destacado' => isset($_POST['destacado']) ? 1 : 0,
-                'fecha_publicacion' => $_POST['fecha_publicacion'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->noticia->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'noticias?success=updated');
-                exit;
-            }
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
         }
         
-        $this->loadFormData();
-        include __DIR__ . '/../views/noticias/edit.php';
+        return $data;
     }
     
-    public function delete($id) {
-        if ($this->noticia->delete($id)) {
-            header('Location: ' . BASE_URL . 'noticias?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'noticias?error=delete_failed');
-        }
-        exit;
-    }
-    
-    private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
-        
-        $stmt = $db->query("SELECT * FROM categorias_noticias ORDER BY nombre");
-        $this->categorias = $stmt->fetchAll();
-        
-        $stmt = $db->query("SELECT * FROM paises ORDER BY nombre");
-        $this->paises = $stmt->fetchAll();
-        
-        $stmt = $db->query("SELECT * FROM ciudades ORDER BY nombre");
-        $this->ciudades = $stmt->fetchAll();
-    }
+
+
 }

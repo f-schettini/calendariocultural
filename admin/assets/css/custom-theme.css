@@ -1,0 +1,177 @@
+/* Custom Theme - Calendario Cultural Admin */
+
+/* Brand Colors */
+:root {
+    --brand-primary: #1e40af;
+    --brand-secondary: #64748b;
+    --brand-success: #059669;
+    --brand-info: #0ea5e9;
+    --brand-warning: #d97706;
+    --brand-danger: #dc2626;
+}
+
+/* Override Metronic Colors */
+.kt-stats-card {
+    background: linear-gradient(135deg, var(--brand-primary) 0%, #1d4ed8 100%);
+}
+
+.kt-stats-card.success {
+    background: linear-gradient(135deg, var(--brand-success) 0%, #047857 100%);
+}
+
+.kt-stats-card.info {
+    background: linear-gradient(135deg, var(--brand-info) 0%, #0284c7 100%);
+}
+
+.kt-stats-card.warning {
+    background: linear-gradient(135deg, var(--brand-warning) 0%, #b45309 100%);
+}
+
+/* Custom Components */
+.symbol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.475rem;
+}
+
+.symbol-35px {
+    width: 35px;
+    height: 35px;
+}
+
+.symbol-50px {
+    width: 50px;
+    height: 50px;
+}
+
+.symbol-label {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: inherit;
+}
+
+.bg-light-primary {
+    background-color: rgba(30, 64, 175, 0.1) !important;
+}
+
+/* Badge Variants */
+.badge-light {
+    background-color: var(--kt-gray-200);
+    color: var(--kt-gray-700);
+}
+
+.badge-info {
+    background-color: var(--brand-info);
+    color: white;
+}
+
+.badge-warning {
+    background-color: var(--brand-warning);
+    color: white;
+}
+
+.badge-secondary {
+    background-color: var(--brand-secondary);
+    color: white;
+}
+
+/* Toolbar Enhancements */
+.kt-card-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Table Enhancements */
+.kt-table tbody tr:hover {
+    background-color: var(--kt-gray-100);
+}
+
+/* Button Enhancements */
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    background: transparent;
+}
+
+.btn-icon:hover {
+    background-color: var(--kt-gray-200);
+    border-radius: 0.475rem;
+}
+
+/* Responsive Enhancements */
+@media (max-width: 768px) {
+    .kt-toolbar {
+        padding: 1rem;
+    }
+    
+    .kt-toolbar-title {
+        font-size: 1.25rem;
+    }
+    
+    .kt-content {
+        padding: 1rem;
+    }
+    
+    .kt-card-body {
+        padding: 1rem;
+    }
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--kt-primary);
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --kt-gray-100: #1f2937;
+        --kt-gray-200: #374151;
+        --kt-gray-300: #4b5563;
+        --kt-gray-700: #d1d5db;
+        --kt-gray-900: #f9fafb;
+    }
+    
+    body {
+        background-color: var(--kt-gray-100);
+        color: var(--kt-gray-700);
+    }
+    
+    .kt-header,
+    .kt-sidebar,
+    .kt-card {
+        background-color: var(--kt-gray-200);
+        border-color: var(--kt-gray-300);
+    }
+}
