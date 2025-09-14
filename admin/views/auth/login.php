@@ -3,38 +3,96 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - <?= SITE_NAME ?></title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Admin Login - Calendario Cultural</title>
+    <link rel="stylesheet" href="<?= ASSETS_URL ?>css/login.css">
+    <link rel="icon" href="<?= LOGO_URL ?>favicon.ico">
+    <style>
+        /* CSS inline como fallback */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .auth-container { display: flex; width: 100%; max-width: 1200px; min-height: 600px; background: white; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.1); }
+        .auth-aside { flex: 1; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 60px 40px; color: white; text-align: center; }
+        .auth-logo-img { width: 120px; height: auto; margin-bottom: 30px; filter: brightness(0) invert(1); }
+        .auth-title { font-size: 28px; font-weight: 400; line-height: 1.4; margin: 0; }
+        .auth-form-container { flex: 1; display: flex; align-items: center; justify-content: center; padding: 60px 40px; }
+        .auth-form { width: 100%; max-width: 400px; }
+        .form-header { text-align: center; margin-bottom: 40px; }
+        .form-title { font-size: 32px; font-weight: 700; color: #1e2129; margin-bottom: 10px; }
+        .form-subtitle { color: #7e8299; font-size: 16px; font-weight: 500; }
+        .form-group { margin-bottom: 20px; }
+        .form-input { width: 100%; padding: 16px 20px; border: 1px solid #e1e3ea; border-radius: 10px; font-size: 16px; font-weight: 500; background: transparent; transition: all 0.3s ease; }
+        .form-input:focus { outline: none; border-color: #3699ff; box-shadow: 0 0 0 3px rgba(54, 153, 255, 0.1); }
+        .form-input::placeholder { color: #b5b5c3; }
+        .form-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .forgot-link { color: #3699ff; text-decoration: none; font-weight: 500; font-size: 14px; }
+        .btn-primary { width: 100%; padding: 16px; background: #3699ff; color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+        .btn-primary:hover { background: #2884ef; transform: translateY(-1px); box-shadow: 0 8px 25px rgba(54, 153, 255, 0.3); }
+        .btn-loading { display: none; align-items: center; justify-content: center; gap: 10px; }
+        .spinner { width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top: 2px solid white; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500; }
+        .alert-error { background: #ffe2e5; color: #f1416c; border: 1px solid #f7c8ce; }
+        @media (max-width: 768px) { .auth-container { flex-direction: column; margin: 20px; min-height: auto; } .auth-aside { padding: 40px 20px; } .auth-form-container { padding: 40px 20px; } .form-title { font-size: 28px; } }
+    </style>
 </head>
-<body class="bg-light">
-    <div class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-4">
-                <div class="card mt-5">
-                    <div class="card-header text-center">
-                        <img src="<?= ASSETS_URL ?>img/logo-260.png" alt="Logo" height="60" class="mb-3">
-                        <h4><?= SITE_NAME ?></h4>
-                    </div>
-                    <div class="card-body">
-                        <?php if (isset($error)): ?>
-                            <div class="alert alert-danger"><?= $error ?></div>
-                        <?php endif; ?>
-                        
-                        <form method="POST">
-                            <div class="mb-3">
-                                <label for="email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Contraseña</label>
-                                <input type="password" class="form-control" id="password" name="password" required>
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100">Iniciar Sesión</button>
-                        </form>
-                    </div>
+<body>
+    <div class="auth-container">
+        <!-- Aside izquierdo -->
+        <div class="auth-aside">
+            <img src="<?= LOGO_URL ?>logo-260.png" alt="Logo" class="auth-logo-img">
+            <h2 class="auth-title">Panel de Administración<br>Calendario Cultural</h2>
+        </div>
+        
+        <!-- Formulario de login -->
+        <div class="auth-form-container">
+            <form method="POST" id="loginForm" class="auth-form">
+                <div class="form-header">
+                    <h1 class="form-title">Iniciar Sesión</h1>
+                    <div class="form-subtitle">Accede al panel administrativo</div>
                 </div>
-            </div>
+                
+                <?php if (isset($error)): ?>
+                    <div class="alert alert-error"><?php echo htmlspecialchars($error); ?></div>
+                <?php endif; ?>
+                
+                <div class="form-group">
+                    <input 
+                        type="email" 
+                        id="email"
+                        name="email" 
+                        class="form-input" 
+                        placeholder="Email"
+                        value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+                
+                <div class="form-group">
+                    <input 
+                        type="password" 
+                        id="password"
+                        name="password" 
+                        class="form-input" 
+                        placeholder="Contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+                
+                <div class="form-actions">
+                    <div></div>
+                    <a href="#" class="forgot-link">¿Olvidaste tu contraseña?</a>
+                </div>
+                
+                <button type="submit" class="btn-primary">
+                    Iniciar Sesión
+                </button>
+            </form>
         </div>
     </div>
+    
+    <!-- <script src="<?= ASSETS_URL ?>js/login.js"></script> -->
 </body>
 </html>

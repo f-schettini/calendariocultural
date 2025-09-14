@@ -3,9 +3,23 @@ require_once 'config/config.php';
 require_once 'config/database.php';
 
 // Router simple
-$request = $_GET['page'] ?? 'dashboard';
+$request = $_GET['page'] ?? null;
 $action = $_GET['action'] ?? 'index';
 $id = $_GET['id'] ?? null;
+
+// Verificar si hay sesión activa
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+$isLoggedIn = isset($_SESSION['user_id']);
+
+// Si no hay sesión y no es logout, mostrar login
+if (!$isLoggedIn && $request !== 'logout') {
+    require_once 'controllers/AuthController.php';
+    $controller = new AuthController();
+    $controller->login();
+    exit;
+}
 
 // Rutas públicas
 if ($request === 'login') {
@@ -22,9 +36,10 @@ if ($request === 'logout') {
     exit;
 }
 
-// Verificar autenticación para rutas protegidas
-require_once 'controllers/AuthController.php';
-AuthController::requireAuth();
+// Si está logueado y no hay página específica, ir al dashboard
+if ($isLoggedIn && !$request) {
+    $request = 'dashboard';
+}
 
 // Rutas protegidas
 switch ($request) {
@@ -318,6 +333,12 @@ switch ($request) {
         break;
         
     default:
-        include 'views/404.php';
+        if ($isLoggedIn) {
+            include 'views/dashboard.php';
+        } else {
+            require_once 'controllers/AuthController.php';
+            $controller = new AuthController();
+            $controller->login();
+        }
 }
 ?>

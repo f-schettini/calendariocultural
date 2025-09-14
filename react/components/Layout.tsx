@@ -19,7 +19,7 @@ export default function Layout({
         <title>{title}</title>
         <meta name="description" content={description} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="http://localhost/calendario-cultural/imgs/favicon.ico" />
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#3b82f6" />
       </Head>
@@ -31,7 +31,7 @@ export default function Layout({
             <div className="flex justify-between items-center h-16">
               <div className="flex items-center">
                 <img 
-                  src="/logo-rectangular.png" 
+                  src="http://localhost/calendario-cultural/imgs/logo-rectangular.png" 
                   alt="Calendario Cultural" 
                   className="h-8 mr-3"
                   onError={(e) => {

@@ -24,7 +24,7 @@
                         <i class="bi bi-person-circle"></i> <?= $_SESSION['user_name'] ?>
                     </a>
                     <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="<?= BASE_URL ?>logout">
+                        <li><a class="dropdown-item" href="<?= BASE_URL ?>?page=logout">
                             <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
                         </a></li>
                     </ul>

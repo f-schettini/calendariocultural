@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // Configuración de base de datos
 define('DB_HOST', 'localhost');
@@ -9,7 +11,8 @@ define('DB_PASS', '');
 
 // Configuración de la aplicación
 define('BASE_URL', 'http://localhost/calendario-cultural/admin/');
-define('ASSETS_URL', 'http://localhost/calendario-cultural/admin/');
+define('ASSETS_URL', 'http://localhost/calendario-cultural/admin/assets/');
+define('LOGO_URL', 'http://localhost/calendario-cultural/imgs/');
 define('SITE_NAME', 'Administrador Calendario Cultural');
 
 // Timezone
