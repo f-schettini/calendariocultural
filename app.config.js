@@ -47,9 +47,9 @@ const APP_CONFIG = {
   // 📝 LOGS
   logs: {
     development: {
-      enabled: true,
-      file_logging: true,
-      console_logging: true,
+      enabled: false,
+      file_logging: false,
+      console_logging: false,
       level: "debug", // debug, info, warning, error
       path: "./logs/"
     },
