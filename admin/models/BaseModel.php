@@ -74,19 +74,19 @@ class BaseModel {
         if ($this->hasColumn('fecha_creacion')) {
             $data['fecha_creacion'] = date('Y-m-d H:i:s');
         }
-        if ($this->hasColumn('fecha_modificacion')) {
-            $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        if ($this->hasColumn('fecha_actualizacion')) {
+            $data['fecha_actualizacion'] = date('Y-m-d H:i:s');
         }
         
         // Filter only existing columns
         $data = $this->filterExistingColumns($data);
         
         $fields = array_keys($data);
-        $placeholders = ':' . implode(', :', $fields);
+        $placeholders = implode(', ', array_fill(0, count($fields), '?'));
         $sql = "INSERT INTO {$this->table} (" . implode(', ', $fields) . ") VALUES ($placeholders)";
         $stmt = $this->db->prepare($sql);
         
-        if ($stmt->execute($data)) {
+        if ($stmt->execute(array_values($data))) {
             return $this->db->lastInsertId();
         }
         return false;
@@ -94,15 +94,24 @@ class BaseModel {
     
     public function update($id, $data) {
         // Only add timestamp field if it exists in the table
-        if ($this->hasColumn('fecha_modificacion')) {
-            $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        if ($this->hasColumn('fecha_actualizacion')) {
+            $data['fecha_actualizacion'] = date('Y-m-d H:i:s');
         }
         
         // Filter only existing columns
         $data = $this->filterExistingColumns($data);
         
+        // Check if we have data to update
+        if (empty($data)) {
+            throw new Exception('No valid fields to update');
+        }
+        
         $fields = array_keys($data);
-        $set = implode(' = ?, ', $fields) . ' = ?';
+        $setParts = [];
+        foreach ($fields as $field) {
+            $setParts[] = "$field = ?";
+        }
+        $set = implode(', ', $setParts);
         $sql = "UPDATE {$this->table} SET $set WHERE id = ?";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([...array_values($data), $id]);

@@ -17,7 +17,8 @@ class CiudadController extends BaseController {
                 $data = $this->validateInput($_POST);
                 $id = $this->model->create($data);
                 logMessage("Created ciudad with ID: $id");
-                $this->redirect('?success=created');
+                header('Location: ' . BASE_URL . '?page=ciudades&success=created');
+                exit;
             } catch (Exception $e) {
                 $this->handleError($e);
                 $this->renderForm('create', ['error' => $e->getMessage(), 'data' => $_POST]);
@@ -30,8 +31,8 @@ class CiudadController extends BaseController {
     
     public function edit($id) {
         if (!$id) {
-            $this->redirect('?error=missing_id');
-            return;
+            header('Location: ' . BASE_URL . '?page=ciudades&error=missing_id');
+            exit;
         }
         
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -39,7 +40,8 @@ class CiudadController extends BaseController {
                 $data = $this->validateInput($_POST);
                 $this->model->update($id, $data);
                 logMessage("Updated ciudad with ID: $id");
-                $this->redirect('?success=updated');
+                header('Location: ' . BASE_URL . '?page=ciudades&success=updated');
+                exit;
             } catch (Exception $e) {
                 $this->handleError($e);
                 $ciudad = $this->model->getById($id);
@@ -51,8 +53,8 @@ class CiudadController extends BaseController {
         try {
             $ciudad = $this->model->getById($id);
             if (!$ciudad) {
-                $this->redirect('?error=not_found');
-                return;
+                header('Location: ' . BASE_URL . '?page=ciudades&error=not_found');
+                exit;
             }
             $this->renderForm('edit', compact('ciudad'));
         } catch (Exception $e) {
@@ -62,7 +64,97 @@ class CiudadController extends BaseController {
     
     private function renderForm($view, $data = []) {
         $paises = $this->paisModel->getAll();
-        $this->render($view, array_merge(compact('paises'), $data));
+        $db = Database::getInstance()->getConnection();
+        $stmt = $db->query("SELECT * FROM provincias ORDER BY nombre");
+        $provincias = $stmt->fetchAll();
+        $this->render($view, array_merge(compact('paises', 'provincias'), $data));
+    }
+    
+    public function index() {
+        try {
+            // Get cities with province and country info, ordered hierarchically
+            $db = Database::getInstance()->getConnection();
+            $sql = "SELECT c.*, p.nombre as provincia_nombre, pa.nombre as pais_nombre 
+                    FROM ciudades c 
+                    LEFT JOIN provincias p ON c.provincia_id = p.id 
+                    LEFT JOIN paises pa ON c.pais_id = pa.id 
+                    ORDER BY pa.nombre ASC, p.nombre ASC, c.nombre ASC";
+            $stmt = $db->prepare($sql);
+            $stmt->execute();
+            $items = $stmt->fetchAll();
+            
+            $this->render('index', compact('items'));
+        } catch (Exception $e) {
+            $this->handleError($e);
+        }
+    }
+    
+    public function delete($id) {
+        if (!$id) {
+            header('Location: ' . BASE_URL . '?page=ciudades&error=missing_id');
+            exit;
+        }
+        
+        try {
+            $this->model->delete($id);
+            header('Location: ' . BASE_URL . '?page=ciudades&success=deleted');
+            exit;
+        } catch (Exception $e) {
+            header('Location: ' . BASE_URL . '?page=ciudades&error=delete_failed');
+            exit;
+        }
+    }
+    
+    public function getProvinciasByPais() {
+        try {
+            $paisId = $_GET['pais_id'] ?? null;
+            
+            if (!$paisId) {
+                header('Content-Type: application/json');
+                echo json_encode(['error' => 'No country ID provided']);
+                exit;
+            }
+            
+            $db = Database::getInstance()->getConnection();
+            $stmt = $db->prepare("SELECT id, nombre FROM provincias WHERE pais_id = ? ORDER BY nombre");
+            $stmt->execute([$paisId]);
+            $provincias = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            
+            header('Content-Type: application/json');
+            echo json_encode($provincias);
+            exit;
+        } catch (Exception $e) {
+            header('Content-Type: application/json');
+            echo json_encode(['error' => $e->getMessage()]);
+            exit;
+        }
+    }
+    
+    public function search() {
+        $search = $_GET['search'] ?? '';
+        $page = (int)($_GET['page'] ?? 1);
+        $limit = (int)($_GET['limit'] ?? 10);
+        $offset = ($page - 1) * $limit;
+        
+        if (method_exists($this->model, 'getAllWithRelations')) {
+            $items = $this->model->getAllWithRelations($search, $limit, $offset);
+        } else {
+            if ($search) {
+                $items = $this->model->search($search, $limit, $offset);
+            } else {
+                $items = $this->model->getAll($limit, $offset);
+            }
+        }
+        
+        $total = $this->model->count($search);
+        
+        header('Content-Type: application/json');
+        echo json_encode([
+            'data' => $items,
+            'total' => $total,
+            'page' => $page,
+            'pages' => ceil($total / $limit)
+        ]);
     }
     
     protected function validateInput($data) {
@@ -82,10 +174,8 @@ class CiudadController extends BaseController {
         
         return [
             'nombre' => trim($data['nombre']),
-            'pais_id' => (int)$data['pais_id'],
-            'codigo_postal' => $data['codigo_postal'] ?? '',
-            'latitud' => !empty($data['latitud']) ? (float)$data['latitud'] : null,
-            'longitud' => !empty($data['longitud']) ? (float)$data['longitud'] : null
+            'provincia_id' => !empty($data['provincia_id']) ? (int)$data['provincia_id'] : null,
+            'pais_id' => (int)$data['pais_id']
         ];
     }
 }

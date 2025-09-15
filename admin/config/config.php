@@ -14,6 +14,7 @@ define('API_URL', 'http://localhost/calendario-cultural/api');
 define('WEB_URL', 'http://localhost/calendario-cultural');
 define('REACT_URL', 'http://localhost:3000');
 define('LOGO_URL', 'http://localhost/calendario-cultural/imgs/');
+define('UPLOADS_URL', 'http://localhost/calendario-cultural');
 define('SITE_NAME', 'Administrador Calendario Cultural');
 define('LOG_ENABLED', true);
 define('LOG_LEVEL', 'debug');

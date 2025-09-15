@@ -75,10 +75,10 @@
                             <input type="checkbox" class="form-check-input">
                         </th>
                         <th>Categoría</th>
+                        <th>Categoría Padre</th>
                         <th>Color</th>
                         <th>Icono</th>
                         <th>Estado</th>
-                        <th>Fecha</th>
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -92,6 +92,7 @@
                             <div class="fw-bold text-gray-800"><?= htmlspecialchars($categoria['nombre']) ?></div>
                             <div class="text-muted fs-7">#<?= $categoria['id'] ?></div>
                         </td>
+                        <td><?= htmlspecialchars($categoria['categoria_padre_nombre'] ?? '-') ?></td>
                         <td>
                             <span class="badge badge-light" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>; color: white;">
                                 <?= $categoria['color'] ?? '#007bff' ?>
@@ -108,9 +109,6 @@
                             <span class="kt-badge <?= ($categoria['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
                                 <?= ($categoria['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
                             </span>
-                        </td>
-                        <td>
-                            <div class="fw-semibold"><?= date('d/m/Y', strtotime($categoria['fecha_creacion'] ?? 'now')) ?></div>
                         </td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">

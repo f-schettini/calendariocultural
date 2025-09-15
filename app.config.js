@@ -15,14 +15,16 @@ const APP_CONFIG = {
       web: "http://localhost/calendario-cultural",
       admin: "http://localhost/calendario-cultural/admin",
       api: "http://localhost/calendario-cultural/api",
-      react: "http://localhost:3000"
+      react: "http://localhost:3000",
+      uploads: "http://localhost/calendario-cultural"
     },
     production: {
       base: "https://calendariocultural.org",
       web: "https://calendariocultural.org",
       admin: "https://calendariocultural.org/admin",
       api: "https://calendariocultural.org/api",
-      react: "https://calendariocultural.org"
+      react: "https://calendariocultural.org",
+      uploads: "https://calendariocultural.org"
     }
   },
   
@@ -117,6 +119,10 @@ const APP_CONFIG = {
   
   get cacheConfig() {
     return this.cache[this.current];
+  },
+  
+  get uploadsUrl() {
+    return this.urls[this.current].uploads;
   }
 };
 

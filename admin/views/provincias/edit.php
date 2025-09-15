@@ -34,12 +34,7 @@
                     </div>
                 </div>
                 
-                <div class="col-md-6">
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="estado" name="estado" <?= ($item['estado'] ?? 1) ? 'checked' : '' ?>>
-                        <label class="form-check-label" for="estado">Provincia Activa</label>
-                    </div>
-                </div>
+
             </div>
             
             <div class="d-flex justify-content-end">

@@ -33,9 +33,11 @@
                         <label for="usuarios_roles_id" class="form-label">Rol *</label>
                         <select class="form-select" id="usuarios_roles_id" name="usuarios_roles_id" required>
                             <option value="">Seleccionar...</option>
-                            <?php foreach ($this->roles as $rol): ?>
+                            <?php if (isset($roles)): ?>
+                                <?php foreach ($roles as $rol): ?>
                                 <option value="<?= $rol['id'] ?>"><?= htmlspecialchars($rol['nombre']) ?></option>
-                            <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </select>
                     </div>
                     

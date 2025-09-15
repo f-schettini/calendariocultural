@@ -35,44 +35,13 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-4">
-                                <label for="codigo" class="form-label fw-semibold">Código ISO</label>
-                                <input type="text" class="form-control" id="codigo" name="codigo" 
-                                       value="<?= htmlspecialchars($data['codigo'] ?? '') ?>" 
-                                       placeholder="EC, CO, PE" maxlength="3">
+                                <label for="codigo_iso" class="form-label fw-semibold">Código ISO</label>
+                                <input type="text" class="form-control" id="codigo_iso" name="codigo_iso" 
+                                       value="<?= htmlspecialchars($data['codigo_iso'] ?? '') ?>" 
+                                       placeholder="AR, CL, BO" maxlength="2">
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="continente" class="form-label fw-semibold">Continente</label>
-                                <select class="form-select" id="continente" name="continente">
-                                    <option value="">Seleccionar...</option>
-                                    <option value="América" <?= ($data['continente'] ?? '') == 'América' ? 'selected' : '' ?>>América</option>
-                                    <option value="Europa" <?= ($data['continente'] ?? '') == 'Europa' ? 'selected' : '' ?>>Europa</option>
-                                    <option value="Asia" <?= ($data['continente'] ?? '') == 'Asia' ? 'selected' : '' ?>>Asia</option>
-                                    <option value="África" <?= ($data['continente'] ?? '') == 'África' ? 'selected' : '' ?>>África</option>
-                                    <option value="Oceanía" <?= ($data['continente'] ?? '') == 'Oceanía' ? 'selected' : '' ?>>Oceanía</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="moneda" class="form-label fw-semibold">Moneda</label>
-                                <input type="text" class="form-control" id="moneda" name="moneda" 
-                                       value="<?= htmlspecialchars($data['moneda'] ?? '') ?>" 
-                                       placeholder="Dólar, Euro, Peso">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="idioma" class="form-label fw-semibold">Idioma Principal</label>
-                                <input type="text" class="form-control" id="idioma" name="idioma" 
-                                       value="<?= htmlspecialchars($data['idioma'] ?? '') ?>" 
-                                       placeholder="Español, Inglés, Francés">
-                            </div>
-                        </div>
+
                     </div>
                 </div>
             </div>

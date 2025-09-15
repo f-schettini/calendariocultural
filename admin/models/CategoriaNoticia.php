@@ -3,39 +3,28 @@
 class CategoriaNoticia extends BaseModel {
     protected $table = 'categorias_noticias';
     
-    public function getAll($page = 1, $limit = 20) {
-        $offset = ($page - 1) * $limit;
-        return $this->findAll($limit, $offset);
-    }
-    
-    public function getById($id) {
-        return $this->findById($id);
-    }
-    
     public function create($data) {
-        $stmt = $this->db->prepare("
-            INSERT INTO {$this->table} (nombre, descripcion, color, usuario_modifica) 
-            VALUES (?, ?, ?, ?)
-        ");
-        return $stmt->execute([
-            $data['nombre'],
-            $data['descripcion'] ?? null,
-            $data['color'] ?? '#000000',
-            $_SESSION['user_id'] ?? null
+        $sql = "INSERT INTO categorias_noticias (nombre, descripcion, color) VALUES (?, ?, ?)";
+        $stmt = $this->db->prepare($sql);
+        $result = $stmt->execute([
+            $data['nombre'] ?? '',
+            $data['descripcion'] ?? '',
+            $data['color'] ?? '#007bff'
         ]);
+        
+        if ($result) {
+            return $this->db->lastInsertId();
+        }
+        return false;
     }
     
     public function update($id, $data) {
-        $stmt = $this->db->prepare("
-            UPDATE {$this->table} 
-            SET nombre = ?, descripcion = ?, color = ?, usuario_modifica = ?
-            WHERE id = ?
-        ");
+        $sql = "UPDATE categorias_noticias SET nombre = ?, descripcion = ?, color = ? WHERE id = ?";
+        $stmt = $this->db->prepare($sql);
         return $stmt->execute([
-            $data['nombre'],
-            $data['descripcion'] ?? null,
-            $data['color'] ?? '#000000',
-            $_SESSION['user_id'] ?? null,
+            $data['nombre'] ?? '',
+            $data['descripcion'] ?? '',
+            $data['color'] ?? '#007bff',
             $id
         ]);
     }

@@ -8,29 +8,52 @@ class UsuarioController extends BaseController {
         parent::__construct('Usuario', 'usuarios');
     }
     
-    public function edit($id) {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = $this->validateInput($_POST);
-            $this->model->update($id, $data);
-            header('Location: ' . BASE_URL . '?page=usuarios&success=updated');
-            exit;
-        }
-        
-        $item = $this->model->findById($id);
-        $roles = $this->getRoles();
-        include __DIR__ . '/../views/usuarios/edit.php';
-    }
-    
     public function create() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = $this->validateInput($_POST);
-            $this->model->create($data);
-            header('Location: ' . BASE_URL . '?page=usuarios&success=created');
+            try {
+                $data = $this->validateInput($_POST);
+                $id = $this->model->create($data);
+                header('Location: ' . BASE_URL . '?page=usuarios&success=created');
+                exit;
+            } catch (Exception $e) {
+                $roles = $this->getRoles();
+                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST, 'roles' => $roles]);
+                return;
+            }
+        }
+        
+        $roles = $this->getRoles();
+        $this->render('create', compact('roles'));
+    }
+    
+    public function edit($id) {
+        if (!$id) {
+            header('Location: ' . BASE_URL . '?page=usuarios&error=missing_id');
+            exit;
+        }
+        
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $data = $this->validateInput($_POST);
+                $this->model->update($id, $data);
+                header('Location: ' . BASE_URL . '?page=usuarios&success=updated');
+                exit;
+            } catch (Exception $e) {
+                $item = $this->model->getById($id);
+                $roles = $this->getRoles();
+                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item, 'roles' => $roles]);
+                return;
+            }
+        }
+        
+        $item = $this->model->getById($id);
+        if (!$item) {
+            header('Location: ' . BASE_URL . '?page=usuarios&error=not_found');
             exit;
         }
         
         $roles = $this->getRoles();
-        include __DIR__ . '/../views/usuarios/create.php';
+        $this->render('edit', compact('item', 'roles'));
     }
     
     private function getRoles() {
@@ -52,6 +75,11 @@ class UsuarioController extends BaseController {
         
         if (!filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'El email no es válido';
+        }
+        
+        // Validar contraseña solo en creación
+        if (empty($data['clave']) && !isset($_GET['id'])) {
+            $errors[] = 'La contraseña es requerida';
         }
         
         if (!empty($errors)) {

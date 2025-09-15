@@ -32,47 +32,11 @@
                                value="<?= htmlspecialchars($item['nombre'] ?? '') ?>" required>
                     </div>
                     
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="codigo" class="form-label fw-semibold">Código ISO</label>
-                                <input type="text" class="form-control" id="codigo" name="codigo" 
-                                       value="<?= htmlspecialchars($item['codigo'] ?? '') ?>" 
-                                       placeholder="EC, CO, PE" maxlength="3">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="continente" class="form-label fw-semibold">Continente</label>
-                                <select class="form-select" id="continente" name="continente">
-                                    <option value="">Seleccionar...</option>
-                                    <option value="América" <?= ($item['continente'] ?? '') == 'América' ? 'selected' : '' ?>>América</option>
-                                    <option value="Europa" <?= ($item['continente'] ?? '') == 'Europa' ? 'selected' : '' ?>>Europa</option>
-                                    <option value="Asia" <?= ($item['continente'] ?? '') == 'Asia' ? 'selected' : '' ?>>Asia</option>
-                                    <option value="África" <?= ($item['continente'] ?? '') == 'África' ? 'selected' : '' ?>>África</option>
-                                    <option value="Oceanía" <?= ($item['continente'] ?? '') == 'Oceanía' ? 'selected' : '' ?>>Oceanía</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="moneda" class="form-label fw-semibold">Moneda</label>
-                                <input type="text" class="form-control" id="moneda" name="moneda" 
-                                       value="<?= htmlspecialchars($item['moneda'] ?? '') ?>" 
-                                       placeholder="Dólar, Euro, Peso">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="idioma" class="form-label fw-semibold">Idioma Principal</label>
-                                <input type="text" class="form-control" id="idioma" name="idioma" 
-                                       value="<?= htmlspecialchars($item['idioma'] ?? '') ?>" 
-                                       placeholder="Español, Inglés, Francés">
-                            </div>
-                        </div>
+                    <div class="mb-4">
+                        <label for="codigo_iso" class="form-label fw-semibold">Código ISO</label>
+                        <input type="text" class="form-control" id="codigo_iso" name="codigo_iso" 
+                               value="<?= htmlspecialchars($item['codigo_iso'] ?? '') ?>" 
+                               placeholder="EC, CO, PE" maxlength="3">
                     </div>
                 </div>
             </div>

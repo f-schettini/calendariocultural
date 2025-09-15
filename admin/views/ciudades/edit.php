@@ -45,15 +45,14 @@
                         </select>
                     </div>
                     
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="codigo_postal" class="form-label fw-semibold">Código Postal</label>
-                                <input type="text" class="form-control" id="codigo_postal" name="codigo_postal" 
-                                       value="<?= htmlspecialchars($ciudad['codigo_postal'] ?? '') ?>">
-                            </div>
-                        </div>
+                    <div class="mb-4">
+                        <label for="provincia_id" class="form-label fw-semibold">Provincia</label>
+                        <select class="form-select" id="provincia_id" name="provincia_id">
+                            <option value="">Cargando...</option>
+                        </select>
                     </div>
+                    
+
                     
                     <div class="row">
                         <div class="col-md-6">
@@ -87,5 +86,78 @@
         </button>
     </div>
 </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paisSelect = document.getElementById('pais_id');
+    const provinciaSelect = document.getElementById('provincia_id');
+    const currentProvinciaId = '<?= $ciudad['provincia_id'] ?? '' ?>';
+    
+    function loadProvincias(paisId, selectProvinciaId = null) {
+        if (!paisId) {
+            provinciaSelect.innerHTML = '<option value="">Primero seleccione un país...</option>';
+            provinciaSelect.disabled = true;
+            return;
+        }
+        
+        provinciaSelect.innerHTML = '<option value="">Cargando...</option>';
+        provinciaSelect.disabled = true;
+        
+        const url = `<?= BASE_URL ?>ajax/get-provincias.php?pais_id=${paisId}`;
+        console.log('Loading provinces from:', url);
+        
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Received data:', data);
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                provinciaSelect.innerHTML = '<option value="">Sin provincia...</option>';
+                
+                if (Array.isArray(data)) {
+                    data.forEach(provincia => {
+                        const option = document.createElement('option');
+                        option.value = provincia.id;
+                        option.textContent = provincia.nombre;
+                        if (selectProvinciaId && provincia.id == selectProvinciaId) {
+                            option.selected = true;
+                        }
+                        provinciaSelect.appendChild(option);
+                    });
+                }
+                
+                provinciaSelect.disabled = false;
+            })
+            .catch(error => {
+                console.error('Error loading provinces:', error);
+                provinciaSelect.innerHTML = '<option value="">Error: ' + error.message + '</option>';
+                provinciaSelect.disabled = false;
+            });
+    }
+    
+    // Load initial provinces if country is selected
+    const initialPaisId = paisSelect.value;
+    if (initialPaisId) {
+        loadProvincias(initialPaisId, currentProvinciaId);
+    } else {
+        provinciaSelect.innerHTML = '<option value="">Primero seleccione un país...</option>';
+        provinciaSelect.disabled = true;
+    }
+    
+    // Handle country change
+    paisSelect.addEventListener('change', function() {
+        loadProvincias(this.value);
+    });
+});
+</script>
 
 <?php include __DIR__ . '/../layout/footer.php'; ?>

@@ -71,28 +71,27 @@
             <table class="table table-striped" id="dataTable">
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Usuario</th>
                         <th>Email</th>
                         <th>Rol</th>
                         <th>Estado</th>
-                        <th>Fecha Creación</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody id="tableBody">
                     <?php foreach ($items as $usuario): ?>
                     <tr>
-                        <td><?= $usuario['id'] ?></td>
-                        <td><?= htmlspecialchars($usuario['usuario']) ?></td>
-                        <td><?= htmlspecialchars($usuario['email']) ?></td>
-                        <td><?= htmlspecialchars($usuario['rol_nombre'] ?? $usuario['rol'] ?? '-') ?></td>
                         <td>
-                            <span class="badge <?= $usuario['estado'] ? 'bg-success' : 'bg-danger' ?>">
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($usuario['usuario']) ?></div>
+                            <div class="text-muted fs-7">#<?= $usuario['id'] ?></div>
+                        </td>
+                        <td><?= htmlspecialchars($usuario['email']) ?></td>
+                        <td><?= htmlspecialchars($usuario['rol_nombre'] ?? '-') ?></td>
+                        <td>
+                            <span class="kt-badge <?= $usuario['estado'] ? 'kt-badge-success' : 'kt-badge-danger' ?>">
                                 <?= $usuario['estado'] ? 'Activo' : 'Inactivo' ?>
                             </span>
                         </td>
-                        <td><?= date('d/m/Y', strtotime($usuario['fecha_creacion'])) ?></td>
                         <td>
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>?page=usuarios&action=edit&id=<?= $usuario['id'] ?>" 

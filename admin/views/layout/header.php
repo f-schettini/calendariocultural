@@ -10,6 +10,42 @@
     <link href="<?= BASE_URL ?>assets/css/metronic-style.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>assets/css/custom-theme.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle collapsible menu items
+        const collapseElements = document.querySelectorAll('[data-bs-toggle="collapse"]');
+        collapseElements.forEach(element => {
+            const targetSelector = element.getAttribute('data-bs-target');
+            const target = document.querySelector(targetSelector);
+            const chevron = element.querySelector('.bi-chevron-down, .bi-chevron-up');
+            
+            if (target) {
+                // Initialize Bootstrap Collapse
+                const bsCollapse = new bootstrap.Collapse(target, {
+                    toggle: false
+                });
+                
+                // Handle click events
+                element.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    bsCollapse.toggle();
+                });
+                
+                // Update chevron icon on state changes
+                if (chevron) {
+                    target.addEventListener('shown.bs.collapse', () => {
+                        chevron.classList.remove('bi-chevron-down');
+                        chevron.classList.add('bi-chevron-up');
+                    });
+                    target.addEventListener('hidden.bs.collapse', () => {
+                        chevron.classList.remove('bi-chevron-up');
+                        chevron.classList.add('bi-chevron-down');
+                    });
+                }
+            }
+        });
+    });
+    </script>
 </head>
 <body>
     <!-- Header -->
@@ -68,28 +104,82 @@
                 </li>
                 
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=eventos">
+                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#eventosSubmenu" aria-expanded="false">
                         <i class="bi bi-calendar-event"></i> Eventos
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
+                    <div class="collapse" id="eventosSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=eventos">
+                                    <i class="bi bi-calendar-event"></i> Eventos
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=categorias-eventos">
+                                    <i class="bi bi-tags"></i> Categorías
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
+                
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=categorias-eventos">
-                        <i class="bi bi-tags"></i> Categorías Eventos
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=noticias">
+                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#noticiasSubmenu" aria-expanded="false">
                         <i class="bi bi-newspaper"></i> Noticias
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
+                    <div class="collapse" id="noticiasSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=noticias">
+                                    <i class="bi bi-newspaper"></i> Noticias
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=categorias-noticias">
+                                    <i class="bi bi-bookmark"></i> Categorías
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=tags">
+                                    <i class="bi bi-tags"></i> Tags
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
+                
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=centros">
-                        <i class="bi bi-building"></i> Centros Culturales
+                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#centrosSubmenu" aria-expanded="false">
+                        <i class="bi bi-building"></i> C. Culturales
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
+                    <div class="collapse" id="centrosSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=centros">
+                                    <i class="bi bi-building"></i> Centros
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=tipos-centros">
+                                    <i class="bi bi-building-gear"></i> Tipos
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
+                
                 <li class="nav-item">
                     <a class="nav-link" href="<?= BASE_URL ?>index.php?page=organizadores">
                         <i class="bi bi-people"></i> Organizadores
+                    </a>
+                </li>
+                
+                <li class="nav-item">
+                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=imagenes">
+                        <i class="bi bi-image"></i> Imágenes
                     </a>
                 </li>
                 

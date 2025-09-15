@@ -12,4 +12,30 @@ class Provincia extends BaseModel {
         $stmt->execute();
         return $stmt->fetchAll();
     }
+    
+    public function create($data) {
+        $sql = "INSERT INTO provincias (nombre, pais_id, usuario_modifica) VALUES (?, ?, ?)";
+        $stmt = $this->db->prepare($sql);
+        $result = $stmt->execute([
+            $data['nombre'] ?? '',
+            $data['pais_id'] ?? null,
+            $_SESSION['user_id'] ?? 1
+        ]);
+        
+        if ($result) {
+            return $this->db->lastInsertId();
+        }
+        return false;
+    }
+    
+    public function update($id, $data) {
+        $sql = "UPDATE provincias SET nombre = ?, pais_id = ?, fecha_actualizacion = CURRENT_TIMESTAMP, usuario_modifica = ? WHERE id = ?";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            $data['nombre'] ?? '',
+            $data['pais_id'] ?? null,
+            $_SESSION['user_id'] ?? 1,
+            $id
+        ]);
+    }
 }

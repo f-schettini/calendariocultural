@@ -7,6 +7,12 @@
     </a>
 </div>
 
+<?php if (isset($e)): ?>
+    <div class="alert alert-danger mt-3">
+        <?= $e->getMessage() ?>
+    </div>
+<?php endif; ?>
+
 <div class="card mt-3">
     <div class="card-body">
         <form method="POST">
@@ -24,9 +30,24 @@
                 </div>
                 
                 <div class="col-md-6">
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="estado" name="estado" checked>
-                        <label class="form-check-label" for="estado">Rol Activo</label>
+                    <div class="mb-3">
+                        <label class="form-label">Permisos</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="permisos[]" value="create" id="create">
+                            <label class="form-check-label" for="create">Crear</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="permisos[]" value="read" id="read">
+                            <label class="form-check-label" for="read">Leer</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="permisos[]" value="update" id="update">
+                            <label class="form-check-label" for="update">Actualizar</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="permisos[]" value="delete" id="delete">
+                            <label class="form-check-label" for="delete">Eliminar</label>
+                        </div>
                     </div>
                 </div>
             </div>

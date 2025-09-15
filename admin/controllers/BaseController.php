@@ -107,12 +107,20 @@ abstract class BaseController {
             'pais' => 'paises',
             'provincia' => 'provincias',
             'ciudad' => 'ciudades',
-            'categoriaevent' => 'categorias-eventos',
+            'categoriaevento' => 'categorias-eventos',
             'centrocultural' => 'centros',
-            'usuariorol' => 'roles'
+            'usuariorol' => 'roles',
+            'usuario' => 'usuarios',
+            'organizador' => 'organizadores',
+            'noticia' => 'noticias',
+            'categorianoticia' => 'categorias-noticias',
+            'imagen' => 'imagenes',
+            'tipocentro' => 'tipos-centros',
+            'tag' => 'tags'
         ];
         
-        $page = $pageMap[strtolower($this->modelName)] ?? $this->modelName . 's';
+        $modelKey = strtolower($this->modelName);
+        $page = $pageMap[$modelKey] ?? $modelKey . 's';
         $url = BASE_URL . "?page={$page}" . $params;
         header("Location: $url");
         exit;

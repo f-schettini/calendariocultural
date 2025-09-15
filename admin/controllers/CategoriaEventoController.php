@@ -22,9 +22,11 @@ class CategoriaEventoController extends BaseController {
         return [
             'nombre' => trim($data['nombre']),
             'descripcion' => trim($data['descripcion'] ?? ''),
+            'categoria_padre_id' => !empty($data['categoria_padre_id']) ? (int)$data['categoria_padre_id'] : null,
             'color' => $data['color'] ?? '#007bff',
-            'icono' => $data['icono'] ?? '',
-            'estado' => isset($data['estado']) ? 1 : 0
+            'icono' => trim($data['icono'] ?? ''),
+            'estado' => isset($data['estado']) ? 1 : 0,
+            'usuario_modifica' => $_SESSION['user_id'] ?? 1
         ];
     }
 }

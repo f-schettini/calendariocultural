@@ -1,60 +1,91 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/Tag.php';
 
-class TagController {
-    private $model;
+class TagController extends BaseController {
     
     public function __construct() {
-        $this->model = new Tag();
+        parent::__construct('Tag', 'tags');
     }
     
     public function index() {
-        $page = (int)($_GET['page'] ?? 1);
-        $tags = $this->model->getAll($page);
-        $total = $this->model->count();
-        
-        $title = 'Tags';
-        include 'views/tags/index.php';
+        try {
+            $items = $this->model->getAll();
+            $this->render('index', compact('items'));
+        } catch (Exception $e) {
+            $this->handleError($e);
+        }
     }
     
     public function create() {
-        if ($_POST) {
-            if ($this->model->create($_POST)) {
-                header('Location: ' . BASE_URL . 'tags?success=created');
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $data = $this->validateInput($_POST);
+                $id = $this->model->create($data);
+                header('Location: ' . BASE_URL . '?page=tags&success=created');
                 exit;
+            } catch (Exception $e) {
+                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST]);
+                return;
             }
         }
         
-        $title = 'Crear Tag';
-        include 'views/tags/create.php';
+        $this->render('create');
     }
     
-    public function edit() {
-        $id = $_GET['id'] ?? 0;
-        $tag = $this->model->getById($id);
+    public function edit($id) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $data = $this->validateInput($_POST);
+                $this->model->update($id, $data);
+                header('Location: ' . BASE_URL . '?page=tags&success=updated');
+                exit;
+            } catch (Exception $e) {
+                $item = $this->model->getById($id);
+                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item]);
+                return;
+            }
+        }
         
-        if (!$tag) {
-            header('Location: ' . BASE_URL . 'tags');
+        $item = $this->model->getById($id);
+        if (!$item) {
+            header('Location: ' . BASE_URL . '?page=tags&error=not_found');
             exit;
         }
         
-        if ($_POST) {
-            if ($this->model->update($id, $_POST)) {
-                header('Location: ' . BASE_URL . 'tags?success=updated');
-                exit;
-            }
-        }
-        
-        $title = 'Editar Tag';
-        include 'views/tags/edit.php';
+        $this->render('edit', compact('item'));
     }
     
-    public function delete() {
-        $id = $_GET['id'] ?? 0;
-        if ($this->model->delete($id)) {
-            header('Location: ' . BASE_URL . 'tags?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'tags');
+    public function delete($id) {
+        if (!$id) {
+            header('Location: ' . BASE_URL . '?page=tags&error=missing_id');
+            exit;
         }
-        exit;
+        
+        try {
+            $this->model->delete($id);
+            header('Location: ' . BASE_URL . '?page=tags&success=deleted');
+            exit;
+        } catch (Exception $e) {
+            header('Location: ' . BASE_URL . '?page=tags&error=delete_failed');
+            exit;
+        }
+    }
+    
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['nombre'])) {
+            $errors[] = 'El nombre es requerido';
+        }
+        
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
+        }
+        
+        return [
+            'nombre' => trim($data['nombre']),
+            'color' => $data['color'] ?? '#6c757d'
+        ];
     }
 }

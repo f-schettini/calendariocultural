@@ -1,64 +1,91 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/TipoCentro.php';
 
-class TipoCentroController {
-    private $tipo;
+class TipoCentroController extends BaseController {
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->tipo = new TipoCentro();
+        parent::__construct('TipoCentro', 'tipos-centros');
     }
     
     public function index() {
-        $tipos = $this->tipo->findAll();
-        include __DIR__ . '/../views/tipos-centros/index.php';
+        try {
+            $items = $this->model->getAll();
+            $this->render('index', compact('items'));
+        } catch (Exception $e) {
+            $this->handleError($e);
+        }
     }
     
     public function create() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'descripcion' => $_POST['descripcion'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->tipo->create($data)) {
-                header('Location: ' . BASE_URL . 'tipos-centros?success=created');
+            try {
+                $data = $this->validateInput($_POST);
+                $id = $this->model->create($data);
+                header('Location: ' . BASE_URL . '?page=tipos-centros&success=created');
                 exit;
+            } catch (Exception $e) {
+                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST]);
+                return;
             }
         }
         
-        include __DIR__ . '/../views/tipos-centros/create.php';
+        $this->render('create');
     }
     
     public function edit($id) {
-        $tipo = $this->tipo->findById($id);
-        if (!$tipo) {
-            header('Location: ' . BASE_URL . 'tipos-centros?error=not_found');
-            exit;
-        }
-        
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'descripcion' => $_POST['descripcion'],
-                'usuario_modifica' => $_SESSION['user_id']
-            ];
-            
-            if ($this->tipo->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'tipos-centros?success=updated');
+            try {
+                $data = $this->validateInput($_POST);
+                $this->model->update($id, $data);
+                header('Location: ' . BASE_URL . '?page=tipos-centros&success=updated');
                 exit;
+            } catch (Exception $e) {
+                $item = $this->model->getById($id);
+                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item]);
+                return;
             }
         }
         
-        include __DIR__ . '/../views/tipos-centros/edit.php';
+        $item = $this->model->getById($id);
+        if (!$item) {
+            header('Location: ' . BASE_URL . '?page=tipos-centros&error=not_found');
+            exit;
+        }
+        
+        $this->render('edit', compact('item'));
     }
     
     public function delete($id) {
-        if ($this->tipo->delete($id)) {
-            header('Location: ' . BASE_URL . 'tipos-centros?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'tipos-centros?error=delete_failed');
+        if (!$id) {
+            header('Location: ' . BASE_URL . '?page=tipos-centros&error=missing_id');
+            exit;
         }
-        exit;
+        
+        try {
+            $this->model->delete($id);
+            header('Location: ' . BASE_URL . '?page=tipos-centros&success=deleted');
+            exit;
+        } catch (Exception $e) {
+            header('Location: ' . BASE_URL . '?page=tipos-centros&error=delete_failed');
+            exit;
+        }
+    }
+    
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['nombre'])) {
+            $errors[] = 'El nombre es requerido';
+        }
+        
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
+        }
+        
+        return [
+            'nombre' => trim($data['nombre']),
+            'descripcion' => trim($data['descripcion'] ?? '')
+        ];
     }
 }

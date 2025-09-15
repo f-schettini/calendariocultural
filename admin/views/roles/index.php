@@ -31,7 +31,7 @@
                     <tr>
                         <th>Rol</th>
                         <th>Descripción</th>
-                        <th>Estado</th>
+                        <th>Fecha Creación</th>
                         <th class="text-end">Acciones</th>
                     </tr>
                 </thead>
@@ -43,11 +43,7 @@
                             <div class="text-muted fs-7">#<?= $rol['id'] ?></div>
                         </td>
                         <td><?= htmlspecialchars($rol['descripcion'] ?? '-') ?></td>
-                        <td>
-                            <span class="kt-badge <?= ($rol['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
-                                <?= ($rol['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
-                            </span>
-                        </td>
+                        <td><?= date('d/m/Y', strtotime($rol['fecha_creacion'])) ?></td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
                                 <a href="<?= BASE_URL ?>?page=roles&action=edit&id=<?= $rol['id'] ?>" 
