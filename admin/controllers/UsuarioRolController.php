@@ -1,66 +1,29 @@
 <?php
+require_once __DIR__ . '/BaseController.php';
+require_once __DIR__ . '/../models/UsuarioRol.php';
 
-class UsuarioRolController {
-    private $rol;
+class UsuarioRolController extends BaseController {
     
     public function __construct() {
-        AuthController::requireAuth();
-        $this->rol = new UsuarioRol();
+        parent::__construct('UsuarioRol', 'roles');
     }
     
-    public function index() {
-        $roles = $this->rol->findAll();
-        include __DIR__ . '/../views/roles/index.php';
-    }
-    
-    public function create() {
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $permisos = $_POST['permisos'] ?? [];
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'descripcion' => $_POST['descripcion'],
-                'permisos' => json_encode($permisos)
-            ];
-            
-            if ($this->rol->create($data)) {
-                header('Location: ' . BASE_URL . 'roles?success=created');
-                exit;
-            }
+    protected function validateInput($data) {
+        $errors = [];
+        
+        if (empty($data['nombre'])) {
+            $errors[] = 'El nombre es requerido';
         }
         
-        include __DIR__ . '/../views/roles/create.php';
-    }
-    
-    public function edit($id) {
-        $rol = $this->rol->findById($id);
-        if (!$rol) {
-            header('Location: ' . BASE_URL . 'roles?error=not_found');
-            exit;
+        if (!empty($errors)) {
+            throw new Exception(implode(', ', $errors));
         }
         
-        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $permisos = $_POST['permisos'] ?? [];
-            $data = [
-                'nombre' => $_POST['nombre'],
-                'descripcion' => $_POST['descripcion'],
-                'permisos' => json_encode($permisos)
-            ];
-            
-            if ($this->rol->update($id, $data)) {
-                header('Location: ' . BASE_URL . 'roles?success=updated');
-                exit;
-            }
-        }
-        
-        include __DIR__ . '/../views/roles/edit.php';
+        return [
+            'nombre' => trim($data['nombre']),
+            'descripcion' => trim($data['descripcion'] ?? ''),
+            'estado' => isset($data['estado']) ? 1 : 0
+        ];
     }
-    
-    public function delete($id) {
-        if ($this->rol->delete($id)) {
-            header('Location: ' . BASE_URL . 'roles?success=deleted');
-        } else {
-            header('Location: ' . BASE_URL . 'roles?error=delete_failed');
-        }
-        exit;
-    }
+
 }

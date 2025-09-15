@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-between align-items-center">
     <h1>Editar Usuario</h1>
-    <a href="<?= BASE_URL ?>usuarios" class="btn btn-secondary">
+    <a href="<?= BASE_URL ?>?page=usuarios" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Volver
     </a>
 </div>
@@ -14,12 +14,12 @@
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label for="usuario" class="form-label">Usuario *</label>
-                        <input type="text" class="form-control" id="usuario" name="usuario" value="<?= htmlspecialchars($usuario['usuario']) ?>" required>
+                        <input type="text" class="form-control" id="usuario" name="usuario" value="<?= htmlspecialchars($item['usuario'] ?? '') ?>" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="email" class="form-label">Email *</label>
-                        <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($usuario['email']) ?>" required>
+                        <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($item['email'] ?? '') ?>" required>
                     </div>
                     
                     <div class="mb-3">
@@ -33,16 +33,18 @@
                         <label for="usuarios_roles_id" class="form-label">Rol *</label>
                         <select class="form-select" id="usuarios_roles_id" name="usuarios_roles_id" required>
                             <option value="">Seleccionar...</option>
-                            <?php foreach ($this->roles as $rol): ?>
-                                <option value="<?= $rol['id'] ?>" <?= $usuario['usuarios_roles_id'] == $rol['id'] ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($rol['nombre']) ?>
-                                </option>
-                            <?php endforeach; ?>
+                            <?php if (isset($roles)): ?>
+                                <?php foreach ($roles as $rol): ?>
+                                    <option value="<?= $rol['id'] ?>" <?= ($item['usuarios_roles_id'] ?? '') == $rol['id'] ? 'selected' : '' ?>>
+                                        <?= htmlspecialchars($rol['nombre']) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </select>
                     </div>
                     
                     <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="estado" name="estado" <?= $usuario['estado'] ? 'checked' : '' ?>>
+                        <input type="checkbox" class="form-check-input" id="estado" name="estado" <?= ($item['estado'] ?? 1) ? 'checked' : '' ?>>
                         <label class="form-check-label" for="estado">Usuario Activo</label>
                     </div>
                 </div>

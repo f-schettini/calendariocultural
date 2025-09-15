@@ -9,6 +9,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>assets/css/metronic-style.css" rel="stylesheet">
     <link href="<?= BASE_URL ?>assets/css/custom-theme.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </head>
 <body>
     <!-- Header -->
@@ -99,19 +100,49 @@
                 </li>
                 
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=paises">
-                        <i class="bi bi-geo-alt"></i> Países
+                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#geoSubmenu" aria-expanded="false">
+                        <i class="bi bi-globe"></i> Ubicación
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
+                    <div class="collapse" id="geoSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=paises">
+                                    <i class="bi bi-flag"></i> Países
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=provincias">
+                                    <i class="bi bi-map"></i> Provincias
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=ciudades">
+                                    <i class="bi bi-geo-alt"></i> Ciudades
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=ciudades">
-                        <i class="bi bi-geo-alt"></i> Ciudades
+                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#usuariosSubmenu" aria-expanded="false">
+                        <i class="bi bi-people"></i> Usuarios
+                        <i class="bi bi-chevron-down ms-auto"></i>
                     </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= BASE_URL ?>index.php?page=usuarios">
-                        <i class="bi bi-person-gear"></i> Usuarios
-                    </a>
+                    <div class="collapse" id="usuariosSubmenu">
+                        <ul class="nav flex-column ms-3">
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=usuarios">
+                                    <i class="bi bi-person-gear"></i> Usuarios
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=roles">
+                                    <i class="bi bi-shield-check"></i> Roles y Permisos
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                 </li>
             </ul>
         </div>

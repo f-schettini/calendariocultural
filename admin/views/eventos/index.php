@@ -89,22 +89,13 @@
                             <input type="checkbox" class="form-check-input" value="<?= $evento['id'] ?>">
                         </td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label bg-light-primary">
-                                        <i class="bi bi-calendar-event text-primary fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($evento['titulo']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $evento['id'] ?></div>
-                                    <?php if ($evento['destacado']): ?>
-                                        <span class="badge badge-warning badge-sm mt-1">
-                                            <i class="bi bi-star-fill"></i> Destacado
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($evento['titulo']) ?></div>
+                            <div class="text-muted fs-7">#<?= $evento['id'] ?></div>
+                            <?php if ($evento['destacado']): ?>
+                                <span class="badge badge-warning badge-sm mt-1">
+                                    <i class="bi bi-star-fill"></i> Destacado
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <div class="fw-semibold"><?= date('d/m/Y', strtotime($evento['fecha_inicio'])) ?></div>

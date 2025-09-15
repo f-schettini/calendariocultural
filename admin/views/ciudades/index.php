@@ -40,17 +40,8 @@
                     <?php foreach ($items as $ciudad): ?>
                     <tr>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label bg-light-info">
-                                        <i class="bi bi-geo-alt text-info fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($ciudad['nombre']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $ciudad['id'] ?></div>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($ciudad['nombre']) ?></div>
+                            <div class="text-muted fs-7">#<?= $ciudad['id'] ?></div>
                         </td>
                         <td>
                             <span class="badge badge-light"><?= htmlspecialchars($ciudad['pais_nombre'] ?? 'N/A') ?></span>

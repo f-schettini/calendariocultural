@@ -88,22 +88,13 @@
                             <input type="checkbox" class="form-check-input" value="<?= $noticia['id'] ?>">
                         </td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label bg-light-primary">
-                                        <i class="bi bi-newspaper text-primary fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($noticia['titulo']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $noticia['id'] ?></div>
-                                    <?php if ($noticia['destacado'] ?? false): ?>
-                                        <span class="badge badge-warning badge-sm mt-1">
-                                            <i class="bi bi-star-fill"></i> Destacado
-                                        </span>
-                                    <?php endif; ?>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($noticia['titulo']) ?></div>
+                            <div class="text-muted fs-7">#<?= $noticia['id'] ?></div>
+                            <?php if ($noticia['destacado'] ?? false): ?>
+                                <span class="badge badge-warning badge-sm mt-1">
+                                    <i class="bi bi-star-fill"></i> Destacado
+                                </span>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <span class="badge badge-info"><?= htmlspecialchars($noticia['categoria_nombre'] ?? '-') ?></span>

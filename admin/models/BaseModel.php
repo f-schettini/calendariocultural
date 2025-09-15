@@ -70,8 +70,16 @@ class BaseModel {
     }
     
     public function create($data) {
-        $data['fecha_creacion'] = date('Y-m-d H:i:s');
-        $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        // Only add timestamp fields if they exist in the table
+        if ($this->hasColumn('fecha_creacion')) {
+            $data['fecha_creacion'] = date('Y-m-d H:i:s');
+        }
+        if ($this->hasColumn('fecha_modificacion')) {
+            $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        }
+        
+        // Filter only existing columns
+        $data = $this->filterExistingColumns($data);
         
         $fields = array_keys($data);
         $placeholders = ':' . implode(', :', $fields);
@@ -85,7 +93,13 @@ class BaseModel {
     }
     
     public function update($id, $data) {
-        $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        // Only add timestamp field if it exists in the table
+        if ($this->hasColumn('fecha_modificacion')) {
+            $data['fecha_modificacion'] = date('Y-m-d H:i:s');
+        }
+        
+        // Filter only existing columns
+        $data = $this->filterExistingColumns($data);
         
         $fields = array_keys($data);
         $set = implode(' = ?, ', $fields) . ' = ?';
@@ -100,5 +114,24 @@ class BaseModel {
         return $stmt->execute([$id]);
     }
     
-
+    public function hasColumn($columnName) {
+        try {
+            $sql = "SHOW COLUMNS FROM {$this->table} LIKE ?";
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$columnName]);
+            return $stmt->rowCount() > 0;
+        } catch (Exception $e) {
+            return false;
+        }
+    }
+    
+    protected function filterExistingColumns($data) {
+        $filtered = [];
+        foreach ($data as $column => $value) {
+            if ($this->hasColumn($column)) {
+                $filtered[$column] = $value;
+            }
+        }
+        return $filtered;
+    }
 }

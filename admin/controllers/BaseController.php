@@ -105,9 +105,11 @@ abstract class BaseController {
         $pageMap = [
             'evento' => 'eventos',
             'pais' => 'paises',
+            'provincia' => 'provincias',
             'ciudad' => 'ciudades',
             'categoriaevent' => 'categorias-eventos',
-            'centrocultural' => 'centros'
+            'centrocultural' => 'centros',
+            'usuariorol' => 'roles'
         ];
         
         $page = $pageMap[strtolower($this->modelName)] ?? $this->modelName . 's';

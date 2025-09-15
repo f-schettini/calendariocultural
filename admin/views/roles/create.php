@@ -2,7 +2,7 @@
 
 <div class="d-flex justify-content-between align-items-center">
     <h1>Crear Rol</h1>
-    <a href="<?= BASE_URL ?>roles" class="btn btn-secondary">
+    <a href="<?= BASE_URL ?>?page=roles" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Volver
     </a>
 </div>
@@ -24,35 +24,16 @@
                 </div>
                 
                 <div class="col-md-6">
-                    <div class="mb-3">
-                        <label class="form-label">Permisos</label>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permisos[]" value="create" id="create">
-                            <label class="form-check-label" for="create">Crear</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permisos[]" value="read" id="read" checked>
-                            <label class="form-check-label" for="read">Leer</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permisos[]" value="update" id="update">
-                            <label class="form-check-label" for="update">Actualizar</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permisos[]" value="delete" id="delete">
-                            <label class="form-check-label" for="delete">Eliminar</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" name="permisos[]" value="manage_users" id="manage_users">
-                            <label class="form-check-label" for="manage_users">Gestionar Usuarios</label>
-                        </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="estado" name="estado" checked>
+                        <label class="form-check-label" for="estado">Rol Activo</label>
                     </div>
                 </div>
             </div>
             
             <div class="d-flex justify-content-end">
                 <button type="submit" class="btn btn-primary">
-                    <i class="bi bi-save"></i> Guardar Rol
+                    <i class="bi bi-save"></i> Crear Rol
                 </button>
             </div>
         </form>

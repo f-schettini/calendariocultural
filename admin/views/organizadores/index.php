@@ -87,17 +87,8 @@
                             <input type="checkbox" class="form-check-input" value="<?= $organizador['id'] ?>">
                         </td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label bg-light-success">
-                                        <i class="bi bi-person text-success fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($organizador['nombre']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $organizador['id'] ?></div>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($organizador['nombre']) ?></div>
+                            <div class="text-muted fs-7">#<?= $organizador['id'] ?></div>
                         </td>
                         <td>
                             <div class="fw-semibold"><?= htmlspecialchars($organizador['email'] ?? '-') ?></div>

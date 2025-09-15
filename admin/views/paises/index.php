@@ -40,17 +40,8 @@
                     <?php foreach ($items as $pais): ?>
                     <tr>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label bg-light-primary">
-                                        <i class="bi bi-flag text-primary fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($pais['nombre']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $pais['id'] ?></div>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($pais['nombre']) ?></div>
+                            <div class="text-muted fs-7">#<?= $pais['id'] ?></div>
                         </td>
                         <td><?= htmlspecialchars($pais['continente'] ?? '-') ?></td>
                         <td><?= htmlspecialchars($pais['moneda'] ?? '-') ?></td>

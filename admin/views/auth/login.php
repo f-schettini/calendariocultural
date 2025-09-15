@@ -70,15 +70,27 @@
                 </div>
                 
                 <div class="form-group">
-                    <input 
-                        type="password" 
-                        id="password"
-                        name="password" 
-                        class="form-input" 
-                        placeholder="Contraseña"
-                        autocomplete="current-password"
-                        required
-                    >
+                    <div class="password-input-container" style="position: relative;">
+                        <input 
+                            type="password" 
+                            id="password"
+                            name="password" 
+                            class="form-input" 
+                            placeholder="Contraseña"
+                            autocomplete="current-password"
+                            style="padding-right: 50px;"
+                            required
+                        >
+                        <button 
+                            type="button" 
+                            id="togglePassword" 
+                            class="password-toggle"
+                            style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: #b5b5c3; font-size: 18px;"
+                            title="Mostrar/Ocultar contraseña"
+                        >
+                            <i id="eyeIcon" class="👁️" style="font-style: normal;">👁️</i>
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="form-actions">
@@ -93,6 +105,22 @@
         </div>
     </div>
     
-    <!-- <script src="<?= ASSETS_URL ?>js/login.js"></script> -->
+    <script>
+        // Toggle password visibility
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eyeIcon');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.textContent = '🙈'; // See-no-evil monkey emoji
+                this.title = 'Ocultar contraseña';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.textContent = '👁️'; // Eye emoji
+                this.title = 'Mostrar contraseña';
+            }
+        });
+    </script>
 </body>
 </html>

@@ -89,17 +89,8 @@
                             <input type="checkbox" class="form-check-input" value="<?= $categoria['id'] ?>">
                         </td>
                         <td>
-                            <div class="d-flex align-items-center">
-                                <div class="symbol symbol-50px me-3">
-                                    <div class="symbol-label" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>">
-                                        <i class="bi bi-<?= $categoria['icono'] ?? 'tag' ?> text-white fs-2"></i>
-                                    </div>
-                                </div>
-                                <div>
-                                    <div class="fw-bold text-gray-800"><?= htmlspecialchars($categoria['nombre']) ?></div>
-                                    <div class="text-muted fs-7">#<?= $categoria['id'] ?></div>
-                                </div>
-                            </div>
+                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($categoria['nombre']) ?></div>
+                            <div class="text-muted fs-7">#<?= $categoria['id'] ?></div>
                         </td>
                         <td>
                             <span class="badge badge-light" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>; color: white;">

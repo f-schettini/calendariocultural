@@ -8,6 +8,37 @@ class UsuarioController extends BaseController {
         parent::__construct('Usuario', 'usuarios');
     }
     
+    public function edit($id) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $data = $this->validateInput($_POST);
+            $this->model->update($id, $data);
+            header('Location: ' . BASE_URL . '?page=usuarios&success=updated');
+            exit;
+        }
+        
+        $item = $this->model->findById($id);
+        $roles = $this->getRoles();
+        include __DIR__ . '/../views/usuarios/edit.php';
+    }
+    
+    public function create() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $data = $this->validateInput($_POST);
+            $this->model->create($data);
+            header('Location: ' . BASE_URL . '?page=usuarios&success=created');
+            exit;
+        }
+        
+        $roles = $this->getRoles();
+        include __DIR__ . '/../views/usuarios/create.php';
+    }
+    
+    private function getRoles() {
+        $db = Database::getInstance()->getConnection();
+        $stmt = $db->query("SELECT * FROM usuarios_roles ORDER BY nombre");
+        return $stmt->fetchAll();
+    }
+    
     protected function validateInput($data) {
         $errors = [];
         
@@ -30,6 +61,7 @@ class UsuarioController extends BaseController {
         $result = [
             'usuario' => trim($data['usuario']),
             'email' => trim($data['email']),
+            'usuarios_roles_id' => $data['usuarios_roles_id'] ?? 1,
             'estado' => isset($data['estado']) ? 1 : 0
         ];
         
