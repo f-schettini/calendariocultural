@@ -37,7 +37,6 @@
                         <label for="tipo_entidad" class="form-label fw-semibold">Tipo de Entidad *</label>
                         <select class="form-select" id="tipo_entidad" name="tipo_entidad" required>
                             <option value="evento" <?= ($item['tipo_entidad'] ?? '') == 'evento' ? 'selected' : '' ?>>Evento</option>
-                            <option value="organizador" <?= ($item['tipo_entidad'] ?? '') == 'organizador' ? 'selected' : '' ?>>Organizador</option>
                             <option value="centro_cultural" <?= ($item['tipo_entidad'] ?? '') == 'centro_cultural' ? 'selected' : '' ?>>Centro Cultural</option>
                             <option value="noticia" <?= ($item['tipo_entidad'] ?? '') == 'noticia' ? 'selected' : '' ?>>Noticia</option>
                         </select>

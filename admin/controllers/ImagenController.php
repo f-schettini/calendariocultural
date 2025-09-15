@@ -84,7 +84,6 @@ class ImagenController extends BaseController {
         $tipoEntidad = $postData['tipo_entidad'];
         $folderMap = [
             'evento' => 'eventos',
-            'organizador' => 'organizadores', 
             'centro_cultural' => 'centros',
             'noticia' => 'noticias'
         ];

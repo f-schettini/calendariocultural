@@ -73,6 +73,23 @@
                             <?php endforeach; ?>
                         </select>
                     </div>
+                    
+                    <div class="mb-3">
+                        <label for="imagen" class="form-label">Imagen</label>
+                        <select class="form-select" id="imagen" name="imagen">
+                            <option value="">Sin imagen...</option>
+                            <?php 
+                            $db = Database::getInstance()->getConnection();
+                            $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'organizador' ORDER BY nombre_archivo");
+                            $imagenes = $stmt->fetchAll();
+                            foreach ($imagenes as $img): ?>
+                                <option value="<?= htmlspecialchars($img['ruta_archivo']) ?>">
+                                    <?= htmlspecialchars($img['nombre_archivo']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">Seleccione una imagen de organizadores subida previamente</div>
+                    </div>
                 </div>
             </div>
             

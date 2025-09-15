@@ -14,34 +14,34 @@
                 <div class="col-md-8">
                     <div class="mb-3">
                         <label for="nombre" class="form-label">Nombre *</label>
-                        <input type="text" class="form-control" id="nombre" name="nombre" value="<?= htmlspecialchars($organizador['nombre']) ?>" required>
+                        <input type="text" class="form-control" id="nombre" name="nombre" value="<?= htmlspecialchars($item['nombre'] ?? '') ?>" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="descripcion" class="form-label">Descripción</label>
-                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4"><?= htmlspecialchars($organizador['descripcion']) ?></textarea>
+                        <textarea class="form-control" id="descripcion" name="descripcion" rows="4"><?= htmlspecialchars($item['descripcion'] ?? '') ?></textarea>
                     </div>
                     
                     <div class="mb-3">
                         <label for="contacto" class="form-label">Contacto</label>
-                        <input type="text" class="form-control" id="contacto" name="contacto" value="<?= htmlspecialchars($organizador['contacto']) ?>">
+                        <input type="text" class="form-control" id="contacto" name="contacto" value="<?= htmlspecialchars($item['contacto'] ?? '') ?>">
                     </div>
                 </div>
                 
                 <div class="col-md-4">
                     <div class="mb-3">
                         <label for="telefono" class="form-label">Teléfono</label>
-                        <input type="text" class="form-control" id="telefono" name="telefono" value="<?= htmlspecialchars($organizador['telefono']) ?>">
+                        <input type="text" class="form-control" id="telefono" name="telefono" value="<?= htmlspecialchars($item['telefono'] ?? '') ?>">
                     </div>
                     
                     <div class="mb-3">
                         <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($organizador['email']) ?>">
+                        <input type="email" class="form-control" id="email" name="email" value="<?= htmlspecialchars($item['email'] ?? '') ?>">
                     </div>
                     
                     <div class="mb-3">
                         <label for="sitio_web" class="form-label">Sitio Web</label>
-                        <input type="url" class="form-control" id="sitio_web" name="sitio_web" value="<?= htmlspecialchars($organizador['sitio_web']) ?>">
+                        <input type="url" class="form-control" id="sitio_web" name="sitio_web" value="<?= htmlspecialchars($item['sitio_web'] ?? '') ?>">
                     </div>
                     
                     <div class="mb-3">
@@ -49,7 +49,7 @@
                         <select class="form-select" id="pais_id" name="pais_id">
                             <option value="">Seleccionar...</option>
                             <?php foreach ($this->paises as $pais): ?>
-                                <option value="<?= $pais['id'] ?>" <?= $organizador['pais_id'] == $pais['id'] ? 'selected' : '' ?>>
+                                <option value="<?= $pais['id'] ?>" <?= ($item['pais_id'] ?? '') == $pais['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($pais['nombre']) ?>
                                 </option>
                             <?php endforeach; ?>
@@ -61,7 +61,7 @@
                         <select class="form-select" id="provincia_id" name="provincia_id">
                             <option value="">Seleccionar...</option>
                             <?php foreach ($this->provincias as $provincia): ?>
-                                <option value="<?= $provincia['id'] ?>" <?= $organizador['provincia_id'] == $provincia['id'] ? 'selected' : '' ?>>
+                                <option value="<?= $provincia['id'] ?>" <?= ($item['provincia_id'] ?? '') == $provincia['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($provincia['nombre']) ?>
                                 </option>
                             <?php endforeach; ?>
@@ -73,11 +73,37 @@
                         <select class="form-select" id="ciudad_id" name="ciudad_id">
                             <option value="">Seleccionar...</option>
                             <?php foreach ($this->ciudades as $ciudad): ?>
-                                <option value="<?= $ciudad['id'] ?>" <?= $organizador['ciudad_id'] == $ciudad['id'] ? 'selected' : '' ?>>
+                                <option value="<?= $ciudad['id'] ?>" <?= ($item['ciudad_id'] ?? '') == $ciudad['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($ciudad['nombre']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="imagen" class="form-label">Imagen</label>
+                        <select class="form-select" id="imagen" name="imagen">
+                            <option value="">Sin imagen...</option>
+                            <?php 
+                            $db = Database::getInstance()->getConnection();
+                            $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'organizador' ORDER BY nombre_archivo");
+                            $imagenes = $stmt->fetchAll();
+                            foreach ($imagenes as $img): ?>
+                                <option value="<?= htmlspecialchars($img['ruta_archivo']) ?>" <?= ($item['imagen'] ?? '') == $img['ruta_archivo'] ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($img['nombre_archivo']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <div class="form-text">Seleccione una imagen de organizadores subida previamente</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="estado" name="estado" <?= ($item['estado'] ?? 1) ? 'checked' : '' ?>>
+                            <label class="form-check-label" for="estado">
+                                Activo
+                            </label>
+                        </div>
                     </div>
                 </div>
             </div>

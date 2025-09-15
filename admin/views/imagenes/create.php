@@ -30,7 +30,6 @@
                         <select class="form-select" id="tipo_entidad" name="tipo_entidad" required>
                             <option value="">Seleccionar tipo...</option>
                             <option value="evento" <?= ($data['tipo_entidad'] ?? '') == 'evento' ? 'selected' : '' ?>>Evento</option>
-                            <option value="organizador" <?= ($data['tipo_entidad'] ?? '') == 'organizador' ? 'selected' : '' ?>>Organizador</option>
                             <option value="centro_cultural" <?= ($data['tipo_entidad'] ?? '') == 'centro_cultural' ? 'selected' : '' ?>>Centro Cultural</option>
                             <option value="noticia" <?= ($data['tipo_entidad'] ?? '') == 'noticia' ? 'selected' : '' ?>>Noticia</option>
                         </select>
