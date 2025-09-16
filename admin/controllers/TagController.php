@@ -84,8 +84,7 @@ class TagController extends BaseController {
         }
         
         return [
-            'nombre' => trim($data['nombre']),
-            'color' => $data['color'] ?? '#6c757d'
+            'nombre' => trim($data['nombre'])
         ];
     }
 }

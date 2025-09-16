@@ -83,47 +83,117 @@
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <?php foreach ($items as $categoria): ?>
-                    <tr>
+                    <?php 
+                    // Organizar categorías en estructura jerárquica
+                    $categorias_padre = [];
+                    $categorias_hijo = [];
+                    
+                    foreach ($items as $categoria) {
+                        if ($categoria['categoria_padre_id'] === null) {
+                            $categorias_padre[] = $categoria;
+                        } else {
+                            if (!isset($categorias_hijo[$categoria['categoria_padre_id']])) {
+                                $categorias_hijo[$categoria['categoria_padre_id']] = [];
+                            }
+                            $categorias_hijo[$categoria['categoria_padre_id']][] = $categoria;
+                        }
+                    }
+                    ?>
+                    
+                    <?php foreach ($categorias_padre as $padre): ?>
+                    <!-- Categoría padre -->
+                    <tr class="table-primary">
                         <td>
-                            <input type="checkbox" class="form-check-input" value="<?= $categoria['id'] ?>">
+                            <input type="checkbox" class="form-check-input" value="<?= $padre['id'] ?>">
                         </td>
                         <td>
-                            <div class="fw-bold text-gray-800"><?= htmlspecialchars($categoria['nombre']) ?></div>
-                            <div class="text-muted fs-7">#<?= $categoria['id'] ?></div>
+                            <div class="fw-bold text-gray-800">
+                                <i class="bi bi-folder text-primary"></i> <?= htmlspecialchars($padre['nombre']) ?>
+                            </div>
+                            <div class="text-muted fs-7">#<?= $padre['id'] ?> - Categoría Principal</div>
                         </td>
-                        <td><?= htmlspecialchars($categoria['categoria_padre_nombre'] ?? '-') ?></td>
+                        <td><span class="badge bg-primary">Principal</span></td>
                         <td>
-                            <span class="badge badge-light" style="background-color: <?= $categoria['color'] ?? '#007bff' ?>; color: white;">
-                                <?= $categoria['color'] ?? '#007bff' ?>
+                            <span class="badge badge-light" style="background-color: <?= $padre['color'] ?? '#007bff' ?>; color: white;">
+                                <?= $padre['color'] ?? '#007bff' ?>
                             </span>
                         </td>
                         <td class="text-center">
-                            <?php if ($categoria['icono'] ?? null): ?>
-                                <i class="bi bi-<?= $categoria['icono'] ?> fs-4"></i>
+                            <?php if ($padre['icono'] ?? null): ?>
+                                <i class="bi bi-<?= $padre['icono'] ?> fs-4"></i>
                             <?php else: ?>
                                 <span class="text-muted">-</span>
                             <?php endif; ?>
                         </td>
                         <td>
-                            <span class="kt-badge <?= ($categoria['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
-                                <?= ($categoria['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
+                            <span class="kt-badge <?= ($padre['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
+                                <?= ($padre['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
                             </span>
                         </td>
                         <td class="text-end">
                             <div class="btn-group btn-group-sm">
-                                <a href="<?= BASE_URL ?>?page=categorias-eventos&action=edit&id=<?= $categoria['id'] ?>" 
+                                <a href="<?= BASE_URL ?>?page=categorias-eventos&action=edit&id=<?= $padre['id'] ?>" 
                                    class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="<?= BASE_URL ?>?page=categorias-eventos&action=delete&id=<?= $categoria['id'] ?>" 
+                                <a href="<?= BASE_URL ?>?page=categorias-eventos&action=delete&id=<?= $padre['id'] ?>" 
                                    class="btn btn-light btn-sm text-danger" data-bs-toggle="tooltip" title="Eliminar"
-                                   onclick="return confirm('¿Está seguro de eliminar esta categoría?')">
+                                   onclick="return confirm('¿Está seguro de eliminar esta categoría? Se eliminarán también sus subcategorías.')">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </div>
                         </td>
                     </tr>
+                    
+                    <!-- Subcategorías -->
+                    <?php if (isset($categorias_hijo[$padre['id']])): ?>
+                        <?php foreach ($categorias_hijo[$padre['id']] as $hijo): ?>
+                        <tr class="table-light">
+                            <td>
+                                <input type="checkbox" class="form-check-input" value="<?= $hijo['id'] ?>">
+                            </td>
+                            <td>
+                                <div class="fw-bold text-gray-800 ms-4">
+                                    <i class="bi bi-arrow-return-right text-secondary"></i> <?= htmlspecialchars($hijo['nombre']) ?>
+                                </div>
+                                <div class="text-muted fs-7 ms-4">#<?= $hijo['id'] ?> - Subcategoría</div>
+                            </td>
+                            <td>
+                                <span class="badge bg-secondary"><?= htmlspecialchars($padre['nombre']) ?></span>
+                            </td>
+                            <td>
+                                <span class="badge badge-light" style="background-color: <?= $hijo['color'] ?? '#007bff' ?>; color: white;">
+                                    <?= $hijo['color'] ?? '#007bff' ?>
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <?php if ($hijo['icono'] ?? null): ?>
+                                    <i class="bi bi-<?= $hijo['icono'] ?> fs-4"></i>
+                                <?php else: ?>
+                                    <span class="text-muted">-</span>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <span class="kt-badge <?= ($hijo['estado'] ?? 1) ? 'kt-badge-success' : 'kt-badge-danger' ?>">
+                                    <?= ($hijo['estado'] ?? 1) ? 'Activo' : 'Inactivo' ?>
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="<?= BASE_URL ?>?page=categorias-eventos&action=edit&id=<?= $hijo['id'] ?>" 
+                                       class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a href="<?= BASE_URL ?>?page=categorias-eventos&action=delete&id=<?= $hijo['id'] ?>" 
+                                       class="btn btn-light btn-sm text-danger" data-bs-toggle="tooltip" title="Eliminar"
+                                       onclick="return confirm('¿Está seguro de eliminar esta subcategoría?')">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                     <?php endforeach; ?>
                 </tbody>
             </table>

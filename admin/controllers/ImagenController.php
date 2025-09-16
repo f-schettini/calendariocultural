@@ -95,6 +95,16 @@ class ImagenController extends BaseController {
         // Si es creación, el archivo es requerido
         if (!$existingItem && (!isset($files['archivo']) || $files['archivo']['error'] === UPLOAD_ERR_NO_FILE)) {
             $errors[] = 'El archivo de imagen es requerido';
+        } else if (isset($files['archivo']) && $files['archivo']['error'] !== UPLOAD_ERR_OK && $files['archivo']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploadErrors = [
+                UPLOAD_ERR_INI_SIZE => 'El archivo excede el tamaño máximo permitido por PHP',
+                UPLOAD_ERR_FORM_SIZE => 'El archivo excede el tamaño máximo del formulario',
+                UPLOAD_ERR_PARTIAL => 'El archivo se subió parcialmente',
+                UPLOAD_ERR_NO_TMP_DIR => 'Falta el directorio temporal',
+                UPLOAD_ERR_CANT_WRITE => 'Error al escribir el archivo en disco',
+                UPLOAD_ERR_EXTENSION => 'Una extensión de PHP detuvo la subida'
+            ];
+            $errors[] = $uploadErrors[$files['archivo']['error']] ?? 'Error desconocido al subir archivo';
         }
         
         if (!empty($errors)) {
@@ -109,7 +119,7 @@ class ImagenController extends BaseController {
         
         // Si hay archivo nuevo, procesarlo
         if (isset($files['archivo']) && $files['archivo']['error'] === UPLOAD_ERR_OK) {
-            $uploadDir = '../../uploads/' . $folderMap[$tipoEntidad] . '/';
+            $uploadDir = '../uploads/' . $folderMap[$tipoEntidad] . '/';
             
             // Crear directorio si no existe
             if (!is_dir($uploadDir)) {
@@ -117,25 +127,26 @@ class ImagenController extends BaseController {
             }
             
             $fileName = $files['archivo']['name'];
-            $fileExtension = pathinfo($fileName, PATHINFO_EXTENSION);
-            $baseName = pathinfo($fileName, PATHINFO_FILENAME);
+            $uploadPath = $uploadDir . $fileName;
             
-            // Generar nombre único si ya existe
-            $counter = 1;
-            $finalFileName = $fileName;
-            while (file_exists($uploadDir . $finalFileName)) {
-                $finalFileName = $baseName . '_' . $counter . '.' . $fileExtension;
-                $counter++;
+            // Verificar si el directorio es escribible
+            if (!is_writable($uploadDir)) {
+                throw new Exception('El directorio de subida no tiene permisos de escritura: ' . $uploadDir);
             }
             
-            $uploadPath = $uploadDir . $finalFileName;
+            // Verificar el archivo temporal
+            if (!is_uploaded_file($files['archivo']['tmp_name'])) {
+                throw new Exception('El archivo no se subió correctamente');
+            }
             
+            // Intentar mover el archivo
             if (move_uploaded_file($files['archivo']['tmp_name'], $uploadPath)) {
-                $data['nombre_archivo'] = $finalFileName;
-                $data['ruta_archivo'] = '/uploads/' . $folderMap[$tipoEntidad] . '/' . $finalFileName;
-                $data['alt_text'] = $postData['alt_text'] ?: $baseName;
+                $data['nombre_archivo'] = $fileName;
+                $data['ruta_archivo'] = '/uploads/' . $folderMap[$tipoEntidad] . '/' . $fileName;
+                $data['alt_text'] = $postData['alt_text'] ?: pathinfo($fileName, PATHINFO_FILENAME);
             } else {
-                throw new Exception('Error al subir el archivo');
+                $error = error_get_last();
+                throw new Exception('Error al subir el archivo: ' . ($error['message'] ?? 'Error desconocido') . '. Ruta: ' . $uploadPath);
             }
         } else if ($existingItem) {
             // Mantener datos existentes si no hay archivo nuevo

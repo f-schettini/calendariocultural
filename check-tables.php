@@ -2,7 +2,7 @@
 require_once 'admin/config/config.php';
 require_once 'admin/config/Database.php';
 
-$tables = ['paises', 'provincias', 'ciudades', 'eventos', 'categorias_eventos', 'noticias', 'organizadores', 'centros_culturales', 'tipos_centros', 'usuarios', 'usuarios_roles'];
+$tables = ['paises', 'provincias', 'ciudades', 'eventos', 'categorias_eventos', 'noticias', 'centros_culturales', 'tipos_centros', 'tags', 'usuarios', 'usuarios_roles'];
 
 try {
     $db = Database::getInstance()->getConnection();

@@ -37,17 +37,74 @@ class NoticiaController extends BaseController {
             'titulo' => trim($data['titulo']),
             'resumen' => trim($data['resumen'] ?? ''),
             'contenido' => trim($data['contenido']),
+            'imagen_destacada' => trim($data['imagen_destacada'] ?? ''),
             'categoria_id' => !empty($data['categoria_id']) ? (int)$data['categoria_id'] : null,
             'ciudad_id' => !empty($data['ciudad_id']) ? (int)$data['ciudad_id'] : null,
+            'provincia_id' => !empty($data['provincia_id']) ? (int)$data['provincia_id'] : null,
             'pais_id' => !empty($data['pais_id']) ? (int)$data['pais_id'] : null,
-            'autor_id' => $_SESSION['user_id'] ?? 1,
+            'autor_id' => !empty($data['autor_id']) ? (int)$data['autor_id'] : $_SESSION['user_id'] ?? 1,
             'estado' => isset($data['estado']) ? 1 : 0,
             'destacado' => isset($data['destacado']) ? 1 : 0,
-            'fecha_publicacion' => !empty($data['fecha_publicacion']) ? $data['fecha_publicacion'] : date('Y-m-d H:i:s'),
-            'usuario_modifica' => $_SESSION['user_id'] ?? 1
+            'fecha_publicacion' => !empty($data['fecha_publicacion']) ? $data['fecha_publicacion'] : date('Y-m-d H:i:s')
         ];
     }
     
-
-
+    public function create() {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $data = $this->validateInput($_POST);
+                $id = $this->model->create($data);
+                header('Location: ' . BASE_URL . '?page=noticias&success=created');
+                exit;
+            } catch (Exception $e) {
+                $this->loadFormData();
+                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST]);
+                return;
+            }
+        }
+        
+        $this->loadFormData();
+        $this->render('create');
+    }
+    
+    public function edit($id) {
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            try {
+                $data = $this->validateInput($_POST);
+                $this->model->update($id, $data);
+                header('Location: ' . BASE_URL . '?page=noticias&success=updated');
+                exit;
+            } catch (Exception $e) {
+                $item = $this->model->getById($id);
+                $this->loadFormData();
+                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item]);
+                return;
+            }
+        }
+        
+        $item = $this->model->getById($id);
+        if (!$item) {
+            header('Location: ' . BASE_URL . '?page=noticias&error=not_found');
+            exit;
+        }
+        
+        $this->loadFormData();
+        $this->render('edit', compact('item'));
+    }
+    
+    private function loadFormData() {
+        $db = Database::getInstance()->getConnection();
+        
+        $stmt = $db->query("SELECT * FROM categorias_noticias ORDER BY nombre");
+        $this->categorias = $stmt->fetchAll();
+        
+        $stmt = $db->query("SELECT * FROM paises ORDER BY nombre");
+        $this->paises = $stmt->fetchAll();
+        
+        $stmt = $db->query("SELECT * FROM provincias ORDER BY nombre");
+        $this->provincias = $stmt->fetchAll();
+        
+        $stmt = $db->query("SELECT * FROM ciudades ORDER BY nombre");
+        $this->ciudades = $stmt->fetchAll();
+    }
 }

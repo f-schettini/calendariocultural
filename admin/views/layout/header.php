@@ -45,6 +45,28 @@
             }
         });
     });
+    
+    // Toggle user dropdown menu
+    function toggleUserMenu() {
+        const menu = document.getElementById('userMenu');
+        if (menu.style.display === 'none' || menu.style.display === '') {
+            menu.style.display = 'block';
+            menu.classList.add('show');
+        } else {
+            menu.style.display = 'none';
+            menu.classList.remove('show');
+        }
+    }
+    
+    // Close menu when clicking outside
+    document.addEventListener('click', function(event) {
+        const dropdown = document.querySelector('.dropdown');
+        const menu = document.getElementById('userMenu');
+        if (!dropdown.contains(event.target)) {
+            menu.style.display = 'none';
+            menu.classList.remove('show');
+        }
+    });
     </script>
 </head>
 <body>
@@ -68,7 +90,7 @@
                     <input type="text" class="form-control form-control-sm" id="kt-search" placeholder="Buscar..." style="width: 200px;">
                 </div>
                 <div class="dropdown">
-                    <button class="btn btn-sm d-flex align-items-center" data-bs-toggle="dropdown">
+                    <button class="btn btn-sm d-flex align-items-center" type="button" id="userDropdown" onclick="toggleUserMenu()">
                         <div class="symbol symbol-35px me-2">
                             <div class="symbol-label bg-primary text-white fw-bold">
                                 <?= strtoupper(substr($_SESSION['user_name'], 0, 1)) ?>
@@ -77,7 +99,7 @@
                         <span class="fw-semibold"><?= $_SESSION['user_name'] ?></span>
                         <i class="bi bi-chevron-down ms-2"></i>
                     </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
+                    <ul class="dropdown-menu dropdown-menu-end" id="userMenu" style="display: none;">
                         <li><a class="dropdown-item" href="<?= BASE_URL ?>?page=logout">
                             <i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión
                         </a></li>

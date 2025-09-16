@@ -83,7 +83,8 @@
                     </tr>
                 </thead>
                 <tbody id="tableBody">
-                    <?php foreach ($items as $evento): ?>
+                    <?php if (isset($items) && is_array($items)): ?>
+                        <?php foreach ($items as $evento): ?>
                     <tr>
                         <td>
                             <input type="checkbox" class="form-check-input" value="<?= $evento['id'] ?>">
@@ -129,7 +130,17 @@
                             </div>
                         </td>
                     </tr>
-                    <?php endforeach; ?>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="8" class="text-center py-4">
+                                <div class="text-muted">
+                                    <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+                                    No hay eventos registrados
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
