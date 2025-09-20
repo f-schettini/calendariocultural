@@ -81,7 +81,39 @@
             "format": "date-time"
           },
           "precio": {
-            "type": "number"
+            "type": "string"
+          },
+          "tipo_fecha": {
+            "type": "string",
+            "enum": ["unico", "recurrente"]
+          },
+          "dias_semana": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "hora_inicio_recurrente": {
+            "type": "string",
+            "format": "time"
+          },
+          "hora_fin_recurrente": {
+            "type": "string",
+            "format": "time"
+          },
+          "fecha_inicio_recurrente": {
+            "type": "string",
+            "format": "date"
+          },
+          "fecha_fin_recurrente": {
+            "type": "string",
+            "format": "date"
+          },
+          "imagen_destacada": {
+            "type": "string"
+          },
+          "provincia_id": {
+            "type": "integer"
           },
           "destacado": {
             "type": "boolean"
@@ -711,6 +743,59 @@
         "responses": {
           "200": {
             "description": "Resultados de búsqueda"
+          }
+        }
+      }
+    },
+    "/eventos/recurrentes": {
+      "get": {
+        "tags": ["Eventos"],
+        "summary": "Eventos recurrentes",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lista de eventos recurrentes"
+          }
+        }
+      }
+    },
+    "/eventos/slug/{slug}": {
+      "get": {
+        "tags": ["Eventos"],
+        "summary": "Obtener evento por slug",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detalle del evento"
+          },
+          "404": {
+            "description": "Evento no encontrado"
           }
         }
       }

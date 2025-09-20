@@ -5,11 +5,16 @@ require_once __DIR__ . '/config/environment.php';
 function handleCORS() {
     $allowed_origins = Environment::corsOrigins();
     
+    // Asegurar que $allowed_origins es un array
+    if (!is_array($allowed_origins)) {
+        $allowed_origins = ['http://localhost:3000', 'http://localhost'];
+    }
+    
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
     if (in_array($origin, $allowed_origins)) {
         header("Access-Control-Allow-Origin: $origin");
     } else {
-        header("Access-Control-Allow-Origin: " . $allowed_origins[0]);
+        header("Access-Control-Allow-Origin: " . ($allowed_origins[0] ?? '*'));
     }
     
     header("Access-Control-Allow-Credentials: true");

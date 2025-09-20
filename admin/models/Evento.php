@@ -4,7 +4,7 @@ class Evento extends BaseModel {
     protected $table = 'eventos';
     
     public function create($data) {
-        $sql = "INSERT INTO eventos (titulo, resumen, descripcion, imagen_destacada, fecha_inicio, fecha_fin, es_recurrente, precio, capacidad_maxima, estado, destacado, centro_cultural_id, categoria_id, ciudad_id, provincia_id, pais_id, usuario_modifica) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO eventos (titulo, resumen, descripcion, imagen_destacada, fecha_inicio, fecha_fin, es_recurrente, precio, estado, destacado, centro_cultural_id, categoria_id, ciudad_id, provincia_id, pais_id, tipo_fecha, dias_semana, hora_inicio_recurrente, hora_fin_recurrente, fecha_inicio_recurrente, fecha_fin_recurrente, usuario_modifica) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $stmt = $this->db->prepare($sql);
         $result = $stmt->execute([
             $data['titulo'] ?? '',
@@ -14,8 +14,7 @@ class Evento extends BaseModel {
             $data['fecha_inicio'] ?? null,
             $data['fecha_fin'] ?? null,
             $data['es_recurrente'] ?? 0,
-            $data['precio'] ?? 0.00,
-            $data['capacidad_maxima'] ?? null,
+            $data['precio'] ?? '',
             $data['estado'] ?? 1,
             $data['destacado'] ?? 0,
             $data['centro_cultural_id'] ?? null,
@@ -23,6 +22,12 @@ class Evento extends BaseModel {
             $data['ciudad_id'] ?? null,
             $data['provincia_id'] ?? null,
             $data['pais_id'] ?? null,
+            $data['tipo_fecha'] ?? 'unico',
+            $data['dias_semana'] ?? null,
+            $data['hora_inicio_recurrente'] ?? null,
+            $data['hora_fin_recurrente'] ?? null,
+            $data['fecha_inicio_recurrente'] ?? null,
+            $data['fecha_fin_recurrente'] ?? null,
             $_SESSION['user_id'] ?? 1
         ]);
         
@@ -33,7 +38,7 @@ class Evento extends BaseModel {
     }
     
     public function update($id, $data) {
-        $sql = "UPDATE eventos SET titulo = ?, resumen = ?, descripcion = ?, imagen_destacada = ?, fecha_inicio = ?, fecha_fin = ?, es_recurrente = ?, precio = ?, capacidad_maxima = ?, estado = ?, destacado = ?, centro_cultural_id = ?, categoria_id = ?, ciudad_id = ?, provincia_id = ?, pais_id = ?, fecha_actualizacion = CURRENT_TIMESTAMP, usuario_modifica = ? WHERE id = ?";
+        $sql = "UPDATE eventos SET titulo = ?, resumen = ?, descripcion = ?, imagen_destacada = ?, fecha_inicio = ?, fecha_fin = ?, es_recurrente = ?, precio = ?, estado = ?, destacado = ?, centro_cultural_id = ?, categoria_id = ?, ciudad_id = ?, provincia_id = ?, pais_id = ?, tipo_fecha = ?, dias_semana = ?, hora_inicio_recurrente = ?, hora_fin_recurrente = ?, fecha_inicio_recurrente = ?, fecha_fin_recurrente = ?, fecha_actualizacion = CURRENT_TIMESTAMP, usuario_modifica = ? WHERE id = ?";
         $stmt = $this->db->prepare($sql);
         return $stmt->execute([
             $data['titulo'] ?? '',
@@ -43,8 +48,7 @@ class Evento extends BaseModel {
             $data['fecha_inicio'] ?? null,
             $data['fecha_fin'] ?? null,
             $data['es_recurrente'] ?? 0,
-            $data['precio'] ?? 0.00,
-            $data['capacidad_maxima'] ?? null,
+            $data['precio'] ?? '',
             $data['estado'] ?? 1,
             $data['destacado'] ?? 0,
             $data['centro_cultural_id'] ?? null,
@@ -52,6 +56,12 @@ class Evento extends BaseModel {
             $data['ciudad_id'] ?? null,
             $data['provincia_id'] ?? null,
             $data['pais_id'] ?? null,
+            $data['tipo_fecha'] ?? 'unico',
+            $data['dias_semana'] ?? null,
+            $data['hora_inicio_recurrente'] ?? null,
+            $data['hora_fin_recurrente'] ?? null,
+            $data['fecha_inicio_recurrente'] ?? null,
+            $data['fecha_fin_recurrente'] ?? null,
             $_SESSION['user_id'] ?? 1,
             $id
         ]);

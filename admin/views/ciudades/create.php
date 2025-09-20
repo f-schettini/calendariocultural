@@ -54,21 +54,54 @@
                     
 
                     
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="latitud" class="form-label fw-semibold">Latitud</label>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Coordenadas</label>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="latitud" class="form-label">Latitud</label>
                                 <input type="number" class="form-control" id="latitud" name="latitud" 
                                        step="0.000001" value="<?= $data['latitud'] ?? '' ?>" 
                                        placeholder="-0.180653">
                             </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-4">
-                                <label for="longitud" class="form-label fw-semibold">Longitud</label>
+                            <div class="col-md-6">
+                                <label for="longitud" class="form-label">Longitud</label>
                                 <input type="number" class="form-control" id="longitud" name="longitud" 
                                        step="0.000001" value="<?= $data['longitud'] ?? '' ?>" 
                                        placeholder="-78.467834">
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-2" onclick="openMapSelector()">
+                            <i class="bi bi-geo-alt"></i> Seleccionar en mapa
+                        </button>
+                    </div>
+                    
+                    <!-- Modal para selector de mapa -->
+                    <div class="modal fade" id="mapModal" tabindex="-1">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Seleccionar Ubicación</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div id="map" style="height: 400px;"></div>
+                                    <div class="mt-3">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <label class="form-label">Latitud seleccionada:</label>
+                                                <input type="text" class="form-control" id="selectedLat" readonly>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <label class="form-label">Longitud seleccionada:</label>
+                                                <input type="text" class="form-control" id="selectedLng" readonly>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                    <button type="button" class="btn btn-primary" onclick="useSelectedCoordinates()">Usar Coordenadas</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -87,6 +120,83 @@
     </div>
 </form>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map;
+let marker;
+let selectedCoordinates = null;
+
+function initMap() {
+    const defaultLocation = [-0.180653, -78.467834]; // Ecuador
+    
+    map = L.map('map').setView(defaultLocation, 6);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+    
+    marker = L.marker(defaultLocation, { draggable: true }).addTo(map);
+    
+    marker.on('dragend', function(e) {
+        const position = e.target.getLatLng();
+        selectedCoordinates = {
+            lat: position.lat,
+            lng: position.lng
+        };
+        updateSelectedCoordinates();
+    });
+    
+    map.on('click', function(e) {
+        marker.setLatLng(e.latlng);
+        selectedCoordinates = {
+            lat: e.latlng.lat,
+            lng: e.latlng.lng
+        };
+        updateSelectedCoordinates();
+    });
+}
+
+function openMapSelector() {
+    const modal = new bootstrap.Modal(document.getElementById('mapModal'));
+    modal.show();
+    
+    setTimeout(() => {
+        if (!map) {
+            initMap();
+        }
+        map.invalidateSize();
+        
+        const currentLat = document.getElementById('latitud').value;
+        const currentLng = document.getElementById('longitud').value;
+        
+        if (currentLat && currentLng) {
+            const currentLocation = [parseFloat(currentLat), parseFloat(currentLng)];
+            map.setView(currentLocation, 13);
+            marker.setLatLng(currentLocation);
+            selectedCoordinates = { lat: parseFloat(currentLat), lng: parseFloat(currentLng) };
+            updateSelectedCoordinates();
+        }
+    }, 300);
+}
+
+function updateSelectedCoordinates() {
+    if (selectedCoordinates) {
+        document.getElementById('selectedLat').value = selectedCoordinates.lat.toFixed(6);
+        document.getElementById('selectedLng').value = selectedCoordinates.lng.toFixed(6);
+    }
+}
+
+function useSelectedCoordinates() {
+    if (selectedCoordinates) {
+        document.getElementById('latitud').value = selectedCoordinates.lat.toFixed(6);
+        document.getElementById('longitud').value = selectedCoordinates.lng.toFixed(6);
+        
+        const modal = bootstrap.Modal.getInstance(document.getElementById('mapModal'));
+        modal.hide();
+    }
+}
+</script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const paisSelect = document.getElementById('pais_id');

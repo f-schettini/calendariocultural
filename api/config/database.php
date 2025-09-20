@@ -13,8 +13,8 @@ class Database {
         $dbConfig = Environment::db();
         $this->host = $dbConfig['host'];
         $this->db_name = $dbConfig['name'];
-        $this->username = $dbConfig['username'];
-        $this->password = $dbConfig['password'];
+        $this->username = $dbConfig['user'] ?? $dbConfig['username'] ?? 'root';
+        $this->password = $dbConfig['pass'] ?? $dbConfig['password'] ?? '';
     }
 
     public function getConnection() {

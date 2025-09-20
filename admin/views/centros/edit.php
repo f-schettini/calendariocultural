@@ -146,12 +146,22 @@
                             $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'centro_cultural' ORDER BY nombre_archivo");
                             $imagenes = $stmt->fetchAll();
                             foreach ($imagenes as $img): ?>
-                                <option value="<?= htmlspecialchars($img['ruta_archivo']) ?>" <?= ($item['logo'] ?? '') == $img['ruta_archivo'] ? 'selected' : '' ?>>
+                                <option value="<?= htmlspecialchars($img['ruta_archivo']) ?>" data-filename="<?= htmlspecialchars($img['nombre_archivo']) ?>" <?= ($item['logo'] ?? '') == $img['ruta_archivo'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($img['nombre_archivo']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                         <div class="form-text">Seleccione un logo de centros culturales subido previamente</div>
+                        
+                        <!-- Vista previa del logo -->
+                        <div id="logoPreview" class="mt-3" style="display: none;">
+                            <div class="card" style="max-width: 200px;">
+                                <img id="logoImage" src="" alt="Vista previa" class="card-img-top" style="height: 120px; object-fit: contain; background-color: #f8f9fa;">
+                                <div class="card-body p-2">
+                                    <small class="text-muted" id="logoFilename"></small>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="mb-3">
@@ -169,6 +179,41 @@
                             <label class="form-check-label" for="destacado">
                                 Centro Destacado
                             </label>
+                        </div>
+                    </div>
+                    
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5>SEO y Metatags</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="meta_titulo" class="form-label">Meta Título</label>
+                                <input type="text" class="form-control" id="meta_titulo" name="meta_titulo" 
+                                       value="<?= htmlspecialchars($metatags['titulo'] ?? '') ?>" maxlength="60">
+                                <div class="form-text">Máximo 60 caracteres. Si está vacío, se usará el nombre del centro</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="meta_descripcion" class="form-label">Meta Descripción</label>
+                                <textarea class="form-control" id="meta_descripcion" name="meta_descripcion" 
+                                          rows="3" maxlength="160"><?= htmlspecialchars($metatags['descripcion'] ?? '') ?></textarea>
+                                <div class="form-text">Máximo 160 caracteres. Si está vacío, se usará el resumen del centro</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="meta_keywords" class="form-label">Palabras Clave</label>
+                                <input type="text" class="form-control" id="meta_keywords" name="meta_keywords" 
+                                       value="<?= htmlspecialchars($metatags['keywords'] ?? '') ?>">
+                                <div class="form-text">Separar con comas. Ej: museo, arte, cultura</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="meta_slug" class="form-label">URL Amigable (Slug)</label>
+                                <input type="text" class="form-control" id="meta_slug" name="meta_slug" 
+                                       value="<?= htmlspecialchars($metatags['slug'] ?? '') ?>">
+                                <div class="form-text">Solo letras, números y guiones. Si está vacío, se generará automáticamente</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -271,6 +316,37 @@ document.addEventListener('DOMContentLoaded', function() {
     const ciudadSelect = document.getElementById('ciudad_id');
     const currentProvinciaId = '<?= $item['provincia_id'] ?? '' ?>';
     const currentCiudadId = '<?= $item['ciudad_id'] ?? '' ?>';
+    const logoSelect = document.getElementById('logo');
+    const logoPreview = document.getElementById('logoPreview');
+    const logoImage = document.getElementById('logoImage');
+    const logoFilename = document.getElementById('logoFilename');
+    
+    // Manejar cambio de logo
+    logoSelect.addEventListener('change', function() {
+        const selectedOption = this.options[this.selectedIndex];
+        const logoPath = selectedOption.value;
+        const filename = selectedOption.getAttribute('data-filename');
+        
+        if (logoPath && filename) {
+            logoImage.src = '<?= BASE_URL ?>' + logoPath;
+            logoFilename.textContent = filename;
+            logoPreview.style.display = 'block';
+        } else {
+            logoPreview.style.display = 'none';
+        }
+    });
+    
+    // Mostrar logo actual si existe
+    const currentLogo = logoSelect.value;
+    if (currentLogo) {
+        const selectedOption = logoSelect.options[logoSelect.selectedIndex];
+        const filename = selectedOption.getAttribute('data-filename');
+        if (filename) {
+            logoImage.src = '<?= BASE_URL ?>' + currentLogo;
+            logoFilename.textContent = filename;
+            logoPreview.style.display = 'block';
+        }
+    }
     
     function loadProvincias(paisId, selectProvinciaId = null) {
         if (!paisId) {
@@ -367,6 +443,36 @@ document.addEventListener('DOMContentLoaded', function() {
     
     provinciaSelect.addEventListener('change', function() {
         loadCiudades(this.value);
+    });
+    
+    // Función para generar slug
+    function generateSlug(text) {
+        return text
+            .toLowerCase()
+            .replace(/á/g, 'a')
+            .replace(/é/g, 'e')
+            .replace(/í/g, 'i')
+            .replace(/ó/g, 'o')
+            .replace(/ú/g, 'u')
+            .replace(/ñ/g, 'n')
+            .replace(/[^a-z0-9\s-]/g, '')
+            .replace(/\s+/g, '-')
+            .replace(/-+/g, '-')
+            .replace(/^-|-$/g, '');
+    }
+    
+    // Auto-generar slug cuando cambie el nombre
+    document.getElementById('nombre').addEventListener('input', function() {
+        const slugField = document.getElementById('meta_slug');
+        if (!slugField.value || slugField.dataset.autoGenerated === 'true') {
+            slugField.value = generateSlug(this.value);
+            slugField.dataset.autoGenerated = 'true';
+        }
+    });
+    
+    // Marcar como manual si el usuario edita el slug
+    document.getElementById('meta_slug').addEventListener('input', function() {
+        this.dataset.autoGenerated = 'false';
     });
 });
 </script>

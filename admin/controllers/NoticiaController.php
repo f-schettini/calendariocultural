@@ -2,6 +2,7 @@
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/Noticia.php';
 require_once __DIR__ . '/../models/CategoriaNoticia.php';
+require_once __DIR__ . '/../models/Metatag.php';
 
 class NoticiaController extends BaseController {
     protected $modelName = 'Noticia';
@@ -54,17 +55,28 @@ class NoticiaController extends BaseController {
             try {
                 $data = $this->validateInput($_POST);
                 $id = $this->model->create($data);
+                
+                // Guardar metatags
+                $metatagModel = new Metatag();
+                $metatagData = [
+                    'titulo' => $_POST['meta_titulo'] ?? null,
+                    'descripcion' => $_POST['meta_descripcion'] ?? null,
+                    'keywords' => $_POST['meta_keywords'] ?? null,
+                    'slug' => $_POST['meta_slug'] ?? null
+                ];
+                $metatagModel->createOrUpdate('noticia', $id, $metatagData);
+                
                 header('Location: ' . BASE_URL . '?page=noticias&success=created');
                 exit;
             } catch (Exception $e) {
                 $this->loadFormData();
-                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST]);
+                $this->render('create', ['error' => $e->getMessage(), 'data' => $_POST, 'metatags' => $_POST]);
                 return;
             }
         }
         
         $this->loadFormData();
-        $this->render('create');
+        $this->render('create', ['metatags' => []]);
     }
     
     public function edit($id) {
@@ -72,12 +84,25 @@ class NoticiaController extends BaseController {
             try {
                 $data = $this->validateInput($_POST);
                 $this->model->update($id, $data);
+                
+                // Actualizar metatags
+                $metatagModel = new Metatag();
+                $metatagData = [
+                    'titulo' => $_POST['meta_titulo'] ?? null,
+                    'descripcion' => $_POST['meta_descripcion'] ?? null,
+                    'keywords' => $_POST['meta_keywords'] ?? null,
+                    'slug' => $_POST['meta_slug'] ?? null
+                ];
+                $metatagModel->createOrUpdate('noticia', $id, $metatagData);
+                
                 header('Location: ' . BASE_URL . '?page=noticias&success=updated');
                 exit;
             } catch (Exception $e) {
                 $item = $this->model->getById($id);
                 $this->loadFormData();
-                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item]);
+                $metatagModel = new Metatag();
+                $metatags = $metatagModel->getByEntidad('noticia', $id) ?: [];
+                $this->render('edit', ['error' => $e->getMessage(), 'item' => $item, 'metatags' => $metatags]);
                 return;
             }
         }
@@ -89,7 +114,9 @@ class NoticiaController extends BaseController {
         }
         
         $this->loadFormData();
-        $this->render('edit', compact('item'));
+        $metatagModel = new Metatag();
+        $metatags = $metatagModel->getByEntidad('noticia', $id) ?: [];
+        $this->render('edit', compact('item', 'metatags'));
     }
     
     private function loadFormData() {

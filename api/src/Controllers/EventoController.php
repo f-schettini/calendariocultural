@@ -56,7 +56,7 @@ class EventoController {
             $evento['imagenes'] = $this->eventoModel->getEventImages($id);
             
             // Obtener datos de recurrencia si aplica
-            if ($evento['es_recurrente']) {
+            if ($evento['tipo_fecha'] === 'recurrente') {
                 $evento['recurrencia'] = $this->eventoModel->getRecurrenceData($id);
             }
             
@@ -88,7 +88,7 @@ class EventoController {
             $offset = ($page - 1) * $limit;
             
             $eventos = $this->eventoModel->findByCiudad($ciudadId, $limit, $offset);
-            $total = $this->eventoModel->countWithFilters(['e.ciudad_id' => $ciudadId, 'e.estado' => 'activo']);
+            $total = $this->eventoModel->countWithFilters(['e.ciudad_id' => $ciudadId, 'e.estado' => 1]);
             
             $pagination = [
                 'current_page' => $page,
@@ -112,7 +112,7 @@ class EventoController {
             $offset = ($page - 1) * $limit;
             
             $eventos = $this->eventoModel->findByPais($paisId, $limit, $offset);
-            $total = $this->eventoModel->countWithFilters(['e.pais_id' => $paisId, 'e.estado' => 'activo']);
+            $total = $this->eventoModel->countWithFilters(['e.pais_id' => $paisId, 'e.estado' => 1]);
             
             $pagination = [
                 'current_page' => $page,
@@ -136,7 +136,7 @@ class EventoController {
             $offset = ($page - 1) * $limit;
             
             $eventos = $this->eventoModel->findByProvincia($provinciaId, $limit, $offset);
-            $total = $this->eventoModel->countByProvincia($provinciaId);
+            $total = $this->eventoModel->countWithFilters(['e.provincia_id' => $provinciaId, 'e.estado' => 1]);
             
             $pagination = [
                 'current_page' => $page,
@@ -197,15 +197,20 @@ class EventoController {
                 'descripcion' => isset($input['descripcion']) ? Validator::sanitizeString($input['descripcion']) : null,
                 'fecha_inicio' => $input['fecha_inicio'],
                 'fecha_fin' => $input['fecha_fin'] ?? null,
-                'es_recurrente' => isset($input['es_recurrente']) ? (bool)$input['es_recurrente'] : false,
-                'precio' => isset($input['precio']) ? (float)$input['precio'] : 0.00,
-                'capacidad_maxima' => isset($input['capacidad_maxima']) ? (int)$input['capacidad_maxima'] : null,
+                'tipo_fecha' => $input['tipo_fecha'] ?? 'unico',
+                'dias_semana' => isset($input['dias_semana']) ? json_encode($input['dias_semana']) : null,
+                'hora_inicio_recurrente' => $input['hora_inicio_recurrente'] ?? null,
+                'hora_fin_recurrente' => $input['hora_fin_recurrente'] ?? null,
+                'fecha_inicio_recurrente' => $input['fecha_inicio_recurrente'] ?? null,
+                'fecha_fin_recurrente' => $input['fecha_fin_recurrente'] ?? null,
+                'precio' => isset($input['precio']) ? $input['precio'] : null,
+                'imagen_destacada' => $input['imagen_destacada'] ?? null,
                 'destacado' => isset($input['destacado']) ? (bool)$input['destacado'] : false,
-                'organizador_id' => $input['organizador_id'] ?? null,
                 'centro_cultural_id' => $input['centro_cultural_id'] ?? null,
-                'categoria_id' => (int)$input['categoria_id'],
-                'ciudad_id' => (int)$input['ciudad_id'],
-                'pais_id' => (int)$input['pais_id']
+                'categoria_id' => isset($input['categoria_id']) ? (int)$input['categoria_id'] : null,
+                'ciudad_id' => isset($input['ciudad_id']) ? (int)$input['ciudad_id'] : null,
+                'provincia_id' => isset($input['provincia_id']) ? (int)$input['provincia_id'] : null,
+                'pais_id' => isset($input['pais_id']) ? (int)$input['pais_id'] : null
             ];
             
             $eventoId = $this->eventoModel->create($data);
@@ -252,15 +257,20 @@ class EventoController {
                 'descripcion' => isset($input['descripcion']) ? Validator::sanitizeString($input['descripcion']) : null,
                 'fecha_inicio' => $input['fecha_inicio'],
                 'fecha_fin' => $input['fecha_fin'] ?? null,
-                'es_recurrente' => isset($input['es_recurrente']) ? (bool)$input['es_recurrente'] : false,
-                'precio' => isset($input['precio']) ? (float)$input['precio'] : 0.00,
-                'capacidad_maxima' => isset($input['capacidad_maxima']) ? (int)$input['capacidad_maxima'] : null,
+                'tipo_fecha' => $input['tipo_fecha'] ?? 'unico',
+                'dias_semana' => isset($input['dias_semana']) ? json_encode($input['dias_semana']) : null,
+                'hora_inicio_recurrente' => $input['hora_inicio_recurrente'] ?? null,
+                'hora_fin_recurrente' => $input['hora_fin_recurrente'] ?? null,
+                'fecha_inicio_recurrente' => $input['fecha_inicio_recurrente'] ?? null,
+                'fecha_fin_recurrente' => $input['fecha_fin_recurrente'] ?? null,
+                'precio' => isset($input['precio']) ? $input['precio'] : null,
+                'imagen_destacada' => $input['imagen_destacada'] ?? null,
                 'destacado' => isset($input['destacado']) ? (bool)$input['destacado'] : false,
-                'organizador_id' => $input['organizador_id'] ?? null,
                 'centro_cultural_id' => $input['centro_cultural_id'] ?? null,
-                'categoria_id' => (int)$input['categoria_id'],
-                'ciudad_id' => (int)$input['ciudad_id'],
-                'pais_id' => (int)$input['pais_id']
+                'categoria_id' => isset($input['categoria_id']) ? (int)$input['categoria_id'] : null,
+                'ciudad_id' => isset($input['ciudad_id']) ? (int)$input['ciudad_id'] : null,
+                'provincia_id' => isset($input['provincia_id']) ? (int)$input['provincia_id'] : null,
+                'pais_id' => isset($input['pais_id']) ? (int)$input['pais_id'] : null
             ];
             
             $success = $this->eventoModel->update($id, $data);
@@ -303,6 +313,52 @@ class EventoController {
         } catch (Exception $e) {
             error_log("Error al eliminar evento: " . $e->getMessage());
             Response::error('Error al eliminar evento');
+        }
+    }
+    
+    public function bySlug($slug) {
+        try {
+            $evento = $this->eventoModel->findBySlug($slug);
+            
+            if (!$evento) {
+                Response::notFound('Evento no encontrado');
+            }
+            
+            $evento['imagenes'] = $this->eventoModel->getEventImages($evento['id']);
+            
+            if ($evento['tipo_fecha'] === 'recurrente') {
+                $evento['recurrencia'] = $this->eventoModel->getRecurrenceData($evento['id']);
+            }
+            
+            Response::success($evento, 'Evento obtenido exitosamente');
+            
+        } catch (Exception $e) {
+            error_log("Error en show evento por slug: " . $e->getMessage());
+            Response::error('Error al obtener evento');
+        }
+    }
+    
+    public function recurrentes() {
+        try {
+            $limit = min((int)($_GET['limit'] ?? PAGINATION_DEFAULT_LIMIT), PAGINATION_MAX_LIMIT);
+            $page = max(1, (int)($_GET['page'] ?? 1));
+            $offset = ($page - 1) * $limit;
+            
+            $eventos = $this->eventoModel->findRecurrentEvents($limit, $offset);
+            $total = $this->eventoModel->countWithFilters(['e.tipo_fecha' => 'recurrente', 'e.estado' => 1]);
+            
+            $pagination = [
+                'current_page' => $page,
+                'total_pages' => ceil($total / $limit),
+                'total_items' => $total,
+                'items_per_page' => $limit
+            ];
+            
+            Response::success($eventos, 'Eventos recurrentes obtenidos exitosamente', $pagination);
+            
+        } catch (Exception $e) {
+            error_log("Error en eventos recurrentes: " . $e->getMessage());
+            Response::error('Error al obtener eventos recurrentes');
         }
     }
 }

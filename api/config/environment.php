@@ -6,18 +6,45 @@ class Environment {
     
     private static function loadConfig() {
         if (self::$config === null) {
-            $configFile = __DIR__ . '/../../app.config.js';
-            $jsContent = file_get_contents($configFile);
-            
-            // Extraer solo el objeto de configuración
-            preg_match('/const APP_CONFIG = ({.*?});/s', $jsContent, $matches);
-            $configJson = $matches[1];
-            
-            // Convertir getters a valores estáticos
-            $configJson = preg_replace('/get \w+\(\)[^}]*}/s', '', $configJson);
-            $configJson = preg_replace('/,\s*}/', '}', $configJson);
-            
-            self::$config = json_decode($configJson, true);
+            // Configuración por defecto para desarrollo
+            self::$config = [
+                'production' => false,
+                'database' => [
+                    'development' => [
+                        'host' => 'localhost',
+                        'name' => 'calendariocultural',
+                        'user' => 'root',
+                        'pass' => ''
+                    ]
+                ],
+                'urls' => [
+                    'development' => [
+                        'base' => 'http://localhost/calendario-cultural',
+                        'admin' => 'http://localhost/calendario-cultural/admin',
+                        'api' => 'http://localhost/calendario-cultural/api',
+                        'web' => 'http://localhost/calendario-cultural/web',
+                        'react' => 'http://localhost:3000'
+                    ]
+                ],
+                'cors' => [
+                    'development' => [
+                        'http://localhost:3000',
+                        'http://localhost/calendario-cultural',
+                        'http://localhost'
+                    ]
+                ],
+                'logs' => [
+                    'development' => [
+                        'enabled' => true,
+                        'level' => 'debug'
+                    ]
+                ],
+                'cache' => [
+                    'development' => [
+                        'enabled' => false
+                    ]
+                ]
+            ];
         }
         return self::$config;
     }
@@ -33,7 +60,7 @@ class Environment {
     
     public static function db() {
         $config = self::loadConfig();
-        return $config['database'][self::current()];
+        return $config['database'][self::current()] ?? $config['database']['development'];
     }
     
     public static function baseUrl() {
@@ -63,7 +90,7 @@ class Environment {
     
     public static function corsOrigins() {
         $config = self::loadConfig();
-        return $config['cors'][self::current()];
+        return $config['cors'][self::current()] ?? $config['cors']['development'];
     }
     
     public static function logConfig() {

@@ -134,10 +134,12 @@ $router->addRoute('GET', '/auth/me', 'AuthController', 'me');
 // Rutas de eventos
 $router->addRoute('GET', '/eventos', 'EventoController', 'index');
 $router->addRoute('GET', '/eventos/destacados', 'EventoController', 'destacados');
+$router->addRoute('GET', '/eventos/recurrentes', 'EventoController', 'recurrentes');
 $router->addRoute('GET', '/eventos/search', 'EventoController', 'search');
 $router->addRoute('GET', '/eventos/pais/(\d+)', 'EventoController', 'porPais');
 $router->addRoute('GET', '/eventos/provincia/(\d+)', 'EventoController', 'porProvincia');
 $router->addRoute('GET', '/eventos/ciudad/(\d+)', 'EventoController', 'porCiudad');
+$router->addRoute('GET', '/eventos/slug/([a-z0-9-]+)', 'EventoController', 'bySlug');
 $router->addRoute('GET', '/eventos/(\d+)', 'EventoController', 'show');
 $router->addRoute('POST', '/eventos', 'EventoController', 'create');
 $router->addRoute('PUT', '/eventos/(\d+)', 'EventoController', 'update');
@@ -164,9 +166,7 @@ $router->addRoute('GET', '/paises', 'GeografiaController', 'paises');
 $router->addRoute('GET', '/paises/(\d+)/provincias', 'GeografiaController', 'provincias');
 $router->addRoute('GET', '/provincias/(\d+)/ciudades', 'GeografiaController', 'ciudades');
 
-// Rutas de organizadores
-$router->addRoute('GET', '/organizadores', 'OrganizadorController', 'index');
-$router->addRoute('GET', '/organizadores/(\d+)', 'OrganizadorController', 'show');
+
 
 // Rutas de centros culturales
 $router->addRoute('GET', '/centros-culturales', 'CentroCulturalController', 'index');

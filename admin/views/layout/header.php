@@ -163,11 +163,6 @@
                                     <i class="bi bi-bookmark"></i> Categorías
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="<?= BASE_URL ?>index.php?page=tags">
-                                    <i class="bi bi-tags"></i> Tags
-                                </a>
-                            </li>
                         </ul>
                     </div>
                 </li>
@@ -265,9 +260,26 @@
                 $messages = [
                     'created' => 'Registro creado exitosamente',
                     'updated' => 'Registro actualizado exitosamente',
-                    'deleted' => 'Registro eliminado exitosamente'
+                    'deleted' => 'Registro eliminado exitosamente',
+                    'duplicated' => 'Evento duplicado exitosamente'
                 ];
                 echo $messages[$_GET['success']] ?? 'Operación exitosa';
+                ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <?php endif; ?>
+        
+        <?php if (isset($_GET['error'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show kt-animate">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <?php
+                $errorMessages = [
+                    'not_found' => 'Registro no encontrado',
+                    'missing_id' => 'ID requerido',
+                    'delete_failed' => 'Error al eliminar el registro',
+                    'duplicate_failed' => 'Error al duplicar el evento'
+                ];
+                echo $errorMessages[$_GET['error']] ?? 'Ha ocurrido un error';
                 ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>

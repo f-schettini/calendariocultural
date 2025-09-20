@@ -78,6 +78,9 @@ if ($request === 'dashboard' || !$request) {
             case 'edit':
                 $controller->edit($id);
                 break;
+            case 'duplicate':
+                $controller->duplicate($id);
+                break;
             case 'delete':
                 $controller->delete($id);
                 break;

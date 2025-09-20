@@ -19,7 +19,7 @@
 
 <!-- Stats Cards -->
 <div class="row g-4 mb-4">
-    <div class="col-xl-3 col-md-6">
+    <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kt-card kt-stats-card">
             <div class="kt-card-body text-center">
                 <i class="bi bi-calendar-event fs-2x mb-3 d-block"></i>
@@ -30,12 +30,12 @@
                     echo $stmt->fetchColumn();
                     ?>
                 </div>
-                <div class="kt-stats-label">Eventos Totales</div>
+                <div class="kt-stats-label">Eventos</div>
             </div>
         </div>
     </div>
     
-    <div class="col-xl-3 col-md-6">
+    <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kt-card kt-stats-card success">
             <div class="kt-card-body text-center">
                 <i class="bi bi-newspaper fs-2x mb-3 d-block"></i>
@@ -45,12 +45,12 @@
                     echo $stmt->fetchColumn();
                     ?>
                 </div>
-                <div class="kt-stats-label">Noticias Publicadas</div>
+                <div class="kt-stats-label">Noticias</div>
             </div>
         </div>
     </div>
     
-    <div class="col-xl-3 col-md-6">
+    <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kt-card kt-stats-card info">
             <div class="kt-card-body text-center">
                 <i class="bi bi-building fs-2x mb-3 d-block"></i>
@@ -60,22 +60,52 @@
                     echo $stmt->fetchColumn();
                     ?>
                 </div>
-                <div class="kt-stats-label">Centros Culturales</div>
+                <div class="kt-stats-label">Centros</div>
             </div>
         </div>
     </div>
     
-    <div class="col-xl-3 col-md-6">
+    <div class="col-xl-2 col-md-4 col-sm-6">
         <div class="kt-card kt-stats-card warning">
             <div class="kt-card-body text-center">
-                <i class="bi bi-people fs-2x mb-3 d-block"></i>
+                <i class="bi bi-globe fs-2x mb-3 d-block"></i>
                 <div class="kt-stats-number">
                     <?php
-                    $stmt = $db->query("SELECT COUNT(*) FROM organizadores");
+                    $stmt = $db->query("SELECT COUNT(*) FROM paises");
                     echo $stmt->fetchColumn();
                     ?>
                 </div>
-                <div class="kt-stats-label">Organizadores</div>
+                <div class="kt-stats-label">Países</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="kt-card kt-stats-card secondary">
+            <div class="kt-card-body text-center">
+                <i class="bi bi-map fs-2x mb-3 d-block"></i>
+                <div class="kt-stats-number">
+                    <?php
+                    $stmt = $db->query("SELECT COUNT(*) FROM provincias");
+                    echo $stmt->fetchColumn();
+                    ?>
+                </div>
+                <div class="kt-stats-label">Provincias</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-2 col-md-4 col-sm-6">
+        <div class="kt-card kt-stats-card dark">
+            <div class="kt-card-body text-center">
+                <i class="bi bi-geo-alt fs-2x mb-3 d-block"></i>
+                <div class="kt-stats-number">
+                    <?php
+                    $stmt = $db->query("SELECT COUNT(*) FROM ciudades");
+                    echo $stmt->fetchColumn();
+                    ?>
+                </div>
+                <div class="kt-stats-label">Ciudades</div>
             </div>
         </div>
     </div>

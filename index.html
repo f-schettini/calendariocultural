@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario Cultural</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="bg-primary text-white py-3 shadow">
+        <div class="container-fluid">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <img src="imgs/logo-260.png" alt="Calendario Cultural" class="img-fluid" style="max-height: 50px;">
+                </div>
+                <div class="col-md-6">
+                    <h1 class="h3 mb-0 text-center">Calendario Cultural</h1>
+                </div>
+                <div class="col-md-3">
+                    <select id="paisSelector" class="form-select">
+                        <option value="">Seleccionar país...</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Left Sidebar -->
+            <aside class="col-md-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-funnel"></i> Filtros
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Categorías</label>
+                            <div id="categoriasFiltros">
+                                <!-- Categorías cargadas dinámicamente -->
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" id="fechaFiltro" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="col-md-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 id="tituloSeccion">Eventos Destacados</h2>
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-outline-primary active" id="btnDestacados">
+                            <i class="bi bi-star"></i> Destacados
+                        </button>
+                        <button type="button" class="btn btn-outline-primary" id="btnTodos">
+                            <i class="bi bi-calendar-event"></i> Todos
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading -->
+                <div id="loading" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando...</span>
+                    </div>
+                </div>
+
+                <!-- Eventos Container -->
+                <div id="eventosContainer" class="row g-4">
+                    <!-- Eventos cargados dinámicamente -->
+                </div>
+
+                <!-- Paginación -->
+                <nav class="mt-4" id="paginacionContainer" style="display: none;">
+                    <ul class="pagination justify-content-center" id="paginacion">
+                        <!-- Paginación generada dinámicamente -->
+                    </ul>
+                </nav>
+            </main>
+
+            <!-- Right Sidebar -->
+            <aside class="col-md-2">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-search"></i> Buscar
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group">
+                            <input type="text" id="buscarInput" class="form-control" placeholder="Buscar eventos...">
+                            <button class="btn btn-primary" id="btnBuscar">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="bi bi-info-circle"></i> Información
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="small text-muted">
+                            Descubre los mejores eventos culturales de tu región.
+                        </p>
+                        <div class="d-grid">
+                            <button class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-plus-circle"></i> Agregar Evento
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Calendario Cultural</h5>
+                    <p class="mb-0">Plataforma de eventos culturales</p>
+                </div>
+                <div class="col-md-6 text-end">
+                    <p class="mb-0">
+                        <small>© 2024 Calendario Cultural. Todos los derechos reservados.</small>
+                    </p>
+                    <p class="mb-0">
+                        <small>Desarrollado con ❤️ para la cultura</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

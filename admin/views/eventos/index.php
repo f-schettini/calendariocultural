@@ -119,6 +119,10 @@
                                    class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Editar">
                                     <i class="bi bi-pencil"></i>
                                 </a>
+                                <a href="<?= BASE_URL ?>?page=eventos&action=duplicate&id=<?= $evento['id'] ?>" 
+                                   class="btn btn-light btn-sm text-primary" data-bs-toggle="tooltip" title="Duplicar">
+                                    <i class="bi bi-files"></i>
+                                </a>
                                 <a href="#" class="btn btn-light btn-sm" data-bs-toggle="tooltip" title="Ver">
                                     <i class="bi bi-eye"></i>
                                 </a>
