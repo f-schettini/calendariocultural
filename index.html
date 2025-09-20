@@ -4,29 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Calendario Cultural</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="admin/assets/css/calendariocultural-style.css" rel="stylesheet">
+    <link href="admin/assets/css/custom-theme.css" rel="stylesheet">
     <link href="assets/css/style.css" rel="stylesheet">
 </head>
 <body>
     <!-- Header -->
-    <header class="bg-primary text-white py-3 shadow">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-3">
-                    <img src="imgs/logo-260.png" alt="Calendario Cultural" class="img-fluid" style="max-height: 50px;">
-                </div>
-                <div class="col-md-6">
-                    <h1 class="h3 mb-0 text-center">Calendario Cultural</h1>
-                </div>
-                <div class="col-md-3">
-                    <select id="paisSelector" class="form-select">
-                        <option value="">Seleccionar país...</option>
-                    </select>
-                </div>
+    <div class="kt-header">
+        <div class="container-fluid d-flex align-items-center justify-content-between h-100">
+            <div class="d-flex align-items-center">
+                <a class="navbar-brand d-flex align-items-center" href="index.html">
+                    <img src="imgs/logo-260.png" alt="Calendario Cultural" height="35">
+                </a>
+            </div>
+            
+            <div class="d-flex align-items-center">
+                <select id="paisSelector" class="form-select me-3" style="width: 200px;">
+                    <option value="">Todos los países</option>
+                </select>
             </div>
         </div>
-    </header>
+    </div>
 
     <!-- Main Content -->
     <div class="container-fluid mt-4">
@@ -54,31 +55,49 @@
                 </div>
             </aside>
 
-            <!-- Main Content -->
-            <main class="col-md-8">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h2 id="tituloSeccion">Eventos Destacados</h2>
-                    <div class="btn-group" role="group">
-                        <button type="button" class="btn btn-outline-primary active" id="btnDestacados">
-                            <i class="bi bi-star"></i> Destacados
-                        </button>
-                        <button type="button" class="btn btn-outline-primary" id="btnTodos">
-                            <i class="bi bi-calendar-event"></i> Todos
-                        </button>
+                <!-- Main Content -->
+                <main class="col-md-8">
+                    <!-- Toolbar -->
+                    <div class="kt-toolbar">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h1 class="kt-toolbar-title" id="tituloSeccion">Eventos Destacados</h1>
+                                <div class="kt-breadcrumb">
+                                    <span>Inicio</span> / <span>Eventos</span>
+                                </div>
+                            </div>
+                            <div class="btn-group" role="group">
+                                <button type="button" class="btn btn-primary kt-btn active" id="btnDestacados">
+                                    <i class="bi bi-star me-2"></i>Destacados
+                                </button>
+                                <button type="button" class="btn btn-light kt-btn" id="btnTodos">
+                                    <i class="bi bi-calendar-event me-2"></i>Todos
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                </div>
 
-                <!-- Loading -->
-                <div id="loading" class="text-center py-5">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Cargando...</span>
+                    <div class="kt-card">
+                        <div class="kt-card-header">
+                            <h3 class="kt-card-title">
+                                <i class="bi bi-calendar-event me-2"></i>Eventos
+                                <span class="badge badge-secondary ms-2" id="eventosCount">0</span>
+                            </h3>
+                        </div>
+                        <div class="kt-card-body">
+                            <!-- Loading -->
+                            <div id="loading" class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando...</span>
+                                </div>
+                            </div>
+
+                            <!-- Eventos Container -->
+                            <div id="eventosContainer" class="row g-4">
+                                <!-- Eventos cargados dinámicamente -->
+                            </div>
+                        </div>
                     </div>
-                </div>
-
-                <!-- Eventos Container -->
-                <div id="eventosContainer" class="row g-4">
-                    <!-- Eventos cargados dinámicamente -->
-                </div>
 
                 <!-- Paginación -->
                 <nav class="mt-4" id="paginacionContainer" style="display: none;">
@@ -88,42 +107,52 @@
                 </nav>
             </main>
 
-            <!-- Right Sidebar -->
-            <aside class="col-md-2">
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="bi bi-search"></i> Buscar
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="input-group">
-                            <input type="text" id="buscarInput" class="form-control" placeholder="Buscar eventos...">
-                            <button class="btn btn-primary" id="btnBuscar">
-                                <i class="bi bi-search"></i>
-                            </button>
+                <!-- Right Sidebar -->
+                <aside class="col-md-2">
+                    <div class="kt-card mb-3">
+                        <div class="kt-card-header">
+                            <h3 class="kt-card-title">
+                                <i class="bi bi-search me-2"></i>Buscar
+                            </h3>
+                        </div>
+                        <div class="kt-card-body">
+                            <div class="input-group">
+                                <input type="text" id="buscarInput" class="form-control" placeholder="Buscar eventos...">
+                                <button class="btn btn-primary kt-btn" id="btnBuscar">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title mb-0">
-                            <i class="bi bi-info-circle"></i> Información
-                        </h5>
-                    </div>
-                    <div class="card-body">
-                        <p class="small text-muted">
-                            Descubre los mejores eventos culturales de tu región.
-                        </p>
-                        <div class="d-grid">
-                            <button class="btn btn-outline-primary btn-sm">
-                                <i class="bi bi-plus-circle"></i> Agregar Evento
-                            </button>
+                    <div class="kt-card">
+                        <div class="kt-card-header">
+                            <h3 class="kt-card-title">
+                                <i class="bi bi-info-circle me-2"></i>Información
+                            </h3>
+                        </div>
+                        <div class="kt-card-body">
+                            <p class="text-muted mb-4">
+                                Descubre los mejores eventos culturales de tu región.
+                            </p>
                         </div>
                     </div>
-                </div>
-            </aside>
+
+                    <div class="ad-section">
+                        <small class="ad-label">Publicidad</small>
+                        <div class="advertising-banner">
+                            <div class="ad-content">
+                                <div class="ad-logo mb-2">
+                                    <i class="bi bi-music-note-beamed" style="font-size: 2rem; color: #ff6b35;"></i>
+                                </div>
+                                <h5 class="ad-title">Festival de Jazz 2024</h5>
+                                <p class="ad-text">Los mejores artistas internacionales</p>
+                                <div class="ad-date">15-17 Marzo</div>
+                                <a href="#" class="btn btn-sm btn-warning mt-2">Más Info</a>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
         </div>
     </div>
 
@@ -148,6 +177,8 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.config.js"></script>
+    <script src="admin/assets/js/calendariocultural-admin.js"></script>
     <script src="assets/js/api.js"></script>
     <script src="assets/js/app.js"></script>
 </body>

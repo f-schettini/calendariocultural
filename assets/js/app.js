@@ -8,6 +8,7 @@ class CalendarioApp {
         this.currentMode = 'destacados'; // 'destacados' o 'todos'
         this.currentSearch = '';
         this.currentFilters = {};
+        this.bannerConfig = null;
         
         this.init();
     }
@@ -111,8 +112,16 @@ class CalendarioApp {
         this.currentPage = 1;
         
         // Update UI
-        document.getElementById('btnDestacados').classList.toggle('active', mode === 'destacados');
-        document.getElementById('btnTodos').classList.toggle('active', mode === 'todos');
+        const btnDestacados = document.getElementById('btnDestacados');
+        const btnTodos = document.getElementById('btnTodos');
+        
+        if (mode === 'destacados') {
+            btnDestacados.className = 'btn btn-primary kt-btn active';
+            btnTodos.className = 'btn btn-light kt-btn';
+        } else {
+            btnDestacados.className = 'btn btn-light kt-btn';
+            btnTodos.className = 'btn btn-primary kt-btn active';
+        }
         
         const titulo = mode === 'destacados' ? 'Eventos Destacados' : 'Todos los Eventos';
         document.getElementById('tituloSeccion').textContent = titulo;
@@ -211,66 +220,69 @@ class CalendarioApp {
 
         container.innerHTML = eventos.map(evento => this.createEventoCard(evento)).join('');
         
+        // Actualizar contador
+        document.getElementById('eventosCount').textContent = eventos.length;
+        
         // Agregar animación
         container.querySelectorAll('.evento-card').forEach((card, index) => {
             setTimeout(() => {
-                card.classList.add('fade-in');
+                card.classList.add('kt-animate');
             }, index * 100);
         });
     }
 
     createEventoCard(evento) {
         const fecha = new Date(evento.evento_fecha || evento.fecha_inicio);
-        const fechaFormateada = fecha.toLocaleDateString('es-ES', {
-            day: '2-digit',
-            month: 'short'
-        });
+        const dia = fecha.toLocaleDateString('es-ES', { day: '2-digit' });
+        const mes = fecha.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase();
         const horaFormateada = fecha.toLocaleTimeString('es-ES', {
             hour: '2-digit',
             minute: '2-digit'
         });
 
         const imagenUrl = evento.imagen_destacada 
-            ? `uploads/${evento.imagen_destacada}` 
+            ? `${APP_CONFIG.baseUrl}/${evento.imagen_destacada}` 
             : 'https://via.placeholder.com/300x200?text=Evento';
 
         return `
-            <div class="col-md-6 col-lg-4">
-                <div class="card evento-card h-100" onclick="this.showEventoDetail(${evento.id})">
-                    ${evento.destacado ? '<div class="evento-destacado"><i class="bi bi-star-fill"></i> Destacado</div>' : ''}
+            <div class="col-sm-6 col-lg-4 col-xl-3 mb-4">
+                <div class="evento-card" onclick="app.showEventoDetail(${evento.id})">
+                    ${evento.destacado ? '<div class="evento-destacado"><i class="bi bi-star-fill me-1"></i>Destacado</div>' : ''}
                     
-                    <img src="${imagenUrl}" class="card-img-top evento-imagen" alt="${evento.titulo}">
+                    <div class="evento-image-container">
+                        <img src="${imagenUrl}" class="evento-imagen" alt="${evento.titulo}">
+                        <div class="evento-fecha-corner">
+                            <div class="fecha-dia">${dia}</div>
+                            <div class="fecha-mes">${mes}</div>
+                            <div class="fecha-hora">${horaFormateada}</div>
+                        </div>
+                    </div>
                     
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <div class="evento-fecha">
-                                <div>${fechaFormateada}</div>
-                                <small class="evento-hora">${horaFormateada}</small>
-                            </div>
-                            ${evento.categoria_nombre ? `<span class="badge evento-categoria">${evento.categoria_nombre}</span>` : ''}
+                    <div class="evento-content">
+                        <div class="evento-header">
+                            <h5 class="evento-titulo">${evento.titulo}</h5>
+                            ${evento.categoria_nombre ? `<span class="evento-categoria-badge">${evento.categoria_nombre}</span>` : ''}
                         </div>
                         
-                        <h5 class="evento-titulo">${evento.titulo}</h5>
+                        ${evento.resumen ? `<p class="evento-descripcion">${this.truncateText(evento.resumen, 80)}</p>` : ''}
                         
-                        ${evento.resumen ? `<p class="evento-descripcion flex-grow-1">${this.truncateText(evento.resumen, 100)}</p>` : ''}
-                        
-                        <div class="mt-auto">
+                        <div class="evento-footer">
                             ${evento.centro_cultural_nombre ? `
-                                <div class="evento-ubicacion mb-2">
-                                    <i class="bi bi-building"></i> ${evento.centro_cultural_nombre}
+                                <div class="evento-ubicacion">
+                                    <i class="bi bi-building me-1"></i>${evento.centro_cultural_nombre}
                                 </div>
                             ` : ''}
                             
                             ${evento.ciudad_nombre ? `
                                 <div class="evento-ubicacion">
-                                    <i class="bi bi-geo-alt"></i> ${evento.ciudad_nombre}${evento.pais_nombre ? ', ' + evento.pais_nombre : ''}
+                                    <i class="bi bi-geo-alt me-1"></i>${evento.ciudad_nombre}${evento.pais_nombre ? ', ' + evento.pais_nombre : ''}
                                 </div>
                             ` : ''}
                             
-                            ${evento.tipo_fecha === 'recurrente' ? `
-                                <span class="badge badge-recurrente mt-2">
-                                    <i class="bi bi-arrow-repeat"></i> Recurrente
-                                </span>
+                            ${evento.categoria_nombre ? `
+                                <div class="evento-tipo">
+                                    <i class="bi bi-tag me-1"></i>${evento.categoria_nombre}
+                                </div>
                             ` : ''}
                         </div>
                     </div>
@@ -355,6 +367,8 @@ class CalendarioApp {
         if (text.length <= maxLength) return text;
         return text.substring(0, maxLength) + '...';
     }
+
+
 }
 
 // Inicializar aplicación cuando el DOM esté listo
