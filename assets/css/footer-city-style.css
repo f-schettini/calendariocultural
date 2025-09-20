@@ -1,0 +1,236 @@
+/* ========================================
+   FOOTER CITY STYLE
+   ======================================== */
+
+footer#pattern_2 {
+    background: #2c3e50;
+    color: #ecf0f1;
+    padding: 60px 0 30px 0;
+    margin-top: 60px;
+    position: relative;
+}
+
+footer#pattern_2::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--kt-primary) 0%, var(--kt-primary-active) 100%);
+}
+
+footer#pattern_2 h3 {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    position: relative;
+}
+
+footer#pattern_2 h3::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 30px;
+    height: 2px;
+    background: var(--kt-primary);
+}
+
+footer#pattern_2 p {
+    color: #bdc3c7;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+footer#pattern_2 ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+footer#pattern_2 ul li {
+    margin-bottom: 8px;
+}
+
+footer#pattern_2 ul li a {
+    color: #bdc3c7;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+    display: block;
+    padding: 5px 0;
+}
+
+footer#pattern_2 ul li a:hover {
+    color: var(--kt-primary);
+    padding-left: 5px;
+}
+
+/* Styled Selects */
+footer .styled-select {
+    position: relative;
+    margin-bottom: 15px;
+}
+
+footer .styled-select select {
+    width: 100%;
+    padding: 10px 15px;
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px;
+    color: white;
+    font-size: 0.9rem;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+}
+
+footer .styled-select select:focus {
+    outline: none;
+    border-color: var(--kt-primary);
+    background: rgba(255,255,255,0.15);
+}
+
+footer .styled-select select option {
+    background: #2c3e50;
+    color: white;
+}
+
+footer .styled-select::after {
+    content: '\f107';
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #bdc3c7;
+    pointer-events: none;
+}
+
+/* Social Footer */
+#social_footer {
+    text-align: center;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    margin-top: 40px;
+}
+
+#social_footer ul {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+#social_footer ul li a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: rgba(255,255,255,0.1);
+    color: #bdc3c7;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    transition: all 0.3s ease;
+}
+
+#social_footer ul li a:hover {
+    background: var(--kt-primary);
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+#social_footer p {
+    color: #95a5a6;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Logo in footer */
+footer #logo {
+    filter: brightness(0) invert(1);
+    margin-bottom: 20px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    footer#pattern_2 {
+        padding: 40px 0 20px 0;
+        text-align: center;
+    }
+    
+    footer#pattern_2 h3::after {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    
+    footer#pattern_2 .col-md-4,
+    footer#pattern_2 .col-md-3,
+    footer#pattern_2 .col-md-2 {
+        margin-bottom: 30px;
+    }
+    
+    #social_footer ul {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 576px) {
+    footer#pattern_2 {
+        padding: 30px 0 15px 0;
+    }
+    
+    #social_footer ul li a {
+        width: 35px;
+        height: 35px;
+        font-size: 1rem;
+    }
+}
+
+/* Animation for revealed footer */
+footer.revealed {
+    animation: slideInUp 0.6s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hover effects for footer sections */
+footer#pattern_2 .col-md-4:hover,
+footer#pattern_2 .col-md-3:hover,
+footer#pattern_2 .col-md-2:hover {
+    transform: translateY(-2px);
+    transition: transform 0.3s ease;
+}
+
+/* Custom scrollbar for select dropdowns */
+footer .styled-select select::-webkit-scrollbar {
+    width: 8px;
+}
+
+footer .styled-select select::-webkit-scrollbar-track {
+    background: #34495e;
+}
+
+footer .styled-select select::-webkit-scrollbar-thumb {
+    background: var(--kt-primary);
+    border-radius: 4px;
+}
+
+footer .styled-select select::-webkit-scrollbar-thumb:hover {
+    background: var(--kt-primary-active);
+}

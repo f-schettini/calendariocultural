@@ -1,0 +1,189 @@
+/* Fixes for Centros Culturales page */
+
+/* Location filter styling */
+#location_filter_bt {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 8px 12px;
+    display: block;
+    text-decoration: none;
+    color: #495057;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+#location_filter_bt:hover {
+    background: #e9ecef;
+    color: #495057;
+    text-decoration: none;
+}
+
+#location_filter_bt i {
+    margin-right: 8px;
+}
+
+/* Filter type spacing */
+.filter_type {
+    margin-bottom: 15px;
+}
+
+.filter_type h6 {
+    margin-bottom: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Form select styling */
+.form-select {
+    font-size: 0.875rem;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    padding: 6px 12px;
+}
+
+.form-select:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Map container styling */
+#mapContainer {
+    margin-top: 20px;
+}
+
+#map {
+    border: 1px solid #dee2e6;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Grid view styling */
+.box_grid {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+}
+
+.box_grid:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+}
+
+.box_grid figure {
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+}
+
+.box_grid figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.box_grid:hover figure img {
+    transform: scale(1.05);
+}
+
+.box_grid .wrapper {
+    padding: 20px;
+}
+
+.box_grid .cat_nav {
+    margin-bottom: 10px;
+}
+
+.box_grid .cat_nav_item a {
+    background: #007bff;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    text-decoration: none;
+}
+
+.box_grid h3 {
+    font-size: 1.1rem;
+    margin-bottom: 10px;
+    line-height: 1.3;
+}
+
+.box_grid h3 a {
+    color: #333;
+    text-decoration: none;
+}
+
+.box_grid h3 a:hover {
+    color: #007bff;
+}
+
+.box_grid p {
+    font-size: 0.875rem;
+    color: #666;
+    margin-bottom: 15px;
+    line-height: 1.4;
+}
+
+.box_grid .price {
+    font-weight: 600;
+    color: #007bff;
+    font-size: 0.875rem;
+}
+
+.box_grid ul {
+    list-style: none;
+    padding: 15px 20px;
+    margin: 0;
+    background: #f8f9fa;
+    border-top: 1px solid #eee;
+}
+
+.box_grid ul li {
+    font-size: 0.8rem;
+    color: #666;
+    margin-bottom: 5px;
+}
+
+.box_grid ul li:last-child {
+    margin-bottom: 0;
+}
+
+.box_grid .score {
+    text-align: right;
+}
+
+.box_grid .score span {
+    font-size: 0.75rem;
+    color: #999;
+}
+
+.box_grid .score_val {
+    display: block;
+    margin-top: 2px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .filter_type {
+        margin-bottom: 10px;
+    }
+    
+    .form-select {
+        font-size: 0.8rem;
+        padding: 5px 10px;
+    }
+    
+    .box_grid figure {
+        height: 150px;
+    }
+    
+    .box_grid .wrapper {
+        padding: 15px;
+    }
+}

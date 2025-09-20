@@ -2,7 +2,7 @@
 
 class CalendarioAPI {
     constructor() {
-        this.baseURL = 'http://localhost/calendario-cultural/api';
+        this.baseURL = APP_CONFIG.apiUrl;
     }
 
     async request(endpoint, options = {}) {

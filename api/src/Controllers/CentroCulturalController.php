@@ -48,7 +48,7 @@ class CentroCulturalController {
         $countStmt->execute(array_slice($params, 0, -2));
         $total = $countStmt->fetchColumn();
         
-        Response::success($centros, [
+        Response::success($centros, 'Centros culturales obtenidos exitosamente', [
             'current_page' => $page,
             'total_pages' => ceil($total / $limit),
             'total_items' => $total,
@@ -101,7 +101,7 @@ class CentroCulturalController {
             Cache::set($cacheKey, $centros, CACHE_TTL_MEDIUM);
         }
         
-        Response::success($centros);
+        Response::success($centros, 'Centros culturales destacados obtenidos exitosamente');
     }
     
     public function destacadosPorPais($paisId) {
