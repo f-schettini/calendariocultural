@@ -1,5 +1,36 @@
 /* Fixes for Centros Culturales page */
 
+/* Basic layout classes */
+.margin_60 {
+    margin-top: 60px;
+    margin-bottom: 60px;
+}
+
+.page-header {
+    background: #f8f9fa !important;
+    padding: 40px 0;
+    margin-bottom: 0;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+    margin: 0;
+}
+
+.breadcrumb-item a {
+    color: #00bcd4;
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+    color: #666;
+}
+
 /* Location filter styling */
 #location_filter_bt {
     background: #f8f9fa;
@@ -166,6 +197,75 @@
 .box_grid .score_val {
     display: block;
     margin-top: 2px;
+}
+
+/* View on Map button styling */
+.btn_1 {
+    display: inline-block;
+    padding: 8px 16px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.btn_1:hover {
+    background: #0056b3;
+    color: white;
+    text-decoration: none;
+}
+
+.btn_1.outline {
+    background: transparent;
+    color: #007bff;
+    border: 1px solid #007bff;
+}
+
+.btn_1.outline:hover {
+    background: #007bff;
+    color: white;
+}
+
+.box_grid ul li .btn {
+    font-size: 0.75rem;
+    padding: 4px 8px;
+}
+
+.box_grid ul li .btn i {
+    margin-right: 4px;
+}
+
+/* View filter buttons styling */
+.bt_filters {
+    display: inline-block;
+    padding: 8px 12px;
+    margin: 0 2px;
+    background: #f8f9fa;
+    color: #6c757d;
+    text-decoration: none;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.bt_filters:hover {
+    background: #e9ecef;
+    color: #495057;
+    text-decoration: none;
+}
+
+.bt_filters.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.bt_filters i {
+    font-size: 1rem;
 }
 
 /* Responsive adjustments */

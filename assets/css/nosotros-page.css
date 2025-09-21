@@ -1,0 +1,172 @@
+/* Nosotros Page Styles */
+.margin_60 {
+    margin-top: 60px;
+    margin-bottom: 60px;
+}
+
+.strip_all_tour_list {
+    margin-bottom: 30px;
+}
+
+.tour_list_desc {
+    padding: 20px 0;
+}
+
+.tour_list_desc h2 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.tour_list_desc h3 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.box_style_2 {
+    background: #fff;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 30px;
+    text-align: center;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.box_style_2:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+}
+
+.box_style_2 i {
+    font-size: 48px;
+    color: #28a745;
+    margin-bottom: 20px;
+    display: block;
+}
+
+.box_style_2 h4 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+
+.box_style_2 h4 span {
+    color: #28a745;
+}
+
+.box_style_2 p {
+    color: #666;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.add_info {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.add_info li {
+    flex: 1;
+    min-width: 200px;
+}
+
+.tooltip_styled {
+    position: relative;
+    display: block;
+}
+
+.tooltip-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    background: #28a745;
+    color: white;
+    border-radius: 50%;
+    font-size: 24px;
+    margin: 0 auto 15px;
+    transition: all 0.3s ease;
+}
+
+.tooltip-item:hover {
+    transform: scale(1.1);
+    background: #218838;
+}
+
+.tooltip-content {
+    text-align: center;
+}
+
+.tooltip-content h4 {
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.tooltip-content p,
+.tooltip-content {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.page-header {
+    background: #f8f9fa !important;
+    padding: 40px 0;
+    margin-bottom: 0;
+}
+
+.breadcrumb {
+    background: none;
+    padding: 0;
+    margin: 0;
+}
+
+.breadcrumb-item a {
+    color: #28a745;
+    text-decoration: none;
+}
+
+.breadcrumb-item a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-item.active {
+    color: #666;
+}
+
+@media (max-width: 768px) {
+    .margin_60 {
+        margin-top: 30px;
+        margin-bottom: 30px;
+    }
+    
+    .box_style_2 {
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .add_info {
+        flex-direction: column;
+    }
+    
+    .add_info li {
+        min-width: auto;
+    }
+    
+    .page-header {
+        padding: 20px 0;
+    }
+    
+    .page-header .col-md-6:last-child {
+        margin-top: 15px;
+    }
+}
