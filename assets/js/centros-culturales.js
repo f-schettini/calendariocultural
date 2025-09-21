@@ -8,6 +8,7 @@ class CentrosCulturalesApp {
         this.currentView = 'list';
         this.map = null;
         this.markers = [];
+        this.mapVisible = true;
         this.filters = {
             pais: '',
             provincia: '',
@@ -28,6 +29,11 @@ class CentrosCulturalesApp {
             // Show all centers initially, don't apply country filter automatically
             this.filters.pais = '';
             this.applyFilters();
+            // Initialize map immediately since it's always visible
+            setTimeout(() => {
+                this.initMap();
+                this.updateMapIfVisible();
+            }, 500);
             this.hidePreloader();
         } catch (error) {
             console.error('Error initializing app:', error);
@@ -64,7 +70,8 @@ class CentrosCulturalesApp {
                 // Process centros data
                 this.centros = this.centros.map(centro => ({
                     ...centro,
-                    imagen: centro.logo || centro.imagen || `https://via.placeholder.com/400x250/007bff/ffffff?text=${encodeURIComponent(centro.nombre)}`,
+                    imagen: centro.logo || centro.imagen || `https://via.placeholder.com/400x250/007bff/ffffff?text=Centro`,
+                    slug: centro.meta_slug || centro.slug,
                     rating: parseFloat(centro.rating) || 4.0,
                     destacado: parseInt(centro.destacado) || 0,
                     tipo: centro.tipo_centro_nombre || centro.tipo || 'Centro Cultural',
@@ -147,52 +154,56 @@ class CentrosCulturalesApp {
 
     setupEventListeners() {
         // Filtros de ubicación
-        document.getElementById('paisSelector').addEventListener('change', (e) => {
-            this.filters.pais = e.target.value;
-            this.loadProvincias();
-            this.applyFilters();
-            this.updateMapIfVisible();
-        });
+        const paisSelector = document.getElementById('paisSelector');
+        if (paisSelector) {
+            paisSelector.addEventListener('change', (e) => {
+                this.filters.pais = e.target.value;
+                this.loadProvincias();
+                this.applyFilters();
+                this.updateMapIfVisible();
+            });
+        }
 
-        document.getElementById('provinciaSelector').addEventListener('change', (e) => {
-            this.filters.provincia = e.target.value;
-            this.loadCiudades();
-            this.applyFilters();
-            this.updateMapIfVisible();
-        });
+        const provinciaSelector = document.getElementById('provinciaSelector');
+        if (provinciaSelector) {
+            provinciaSelector.addEventListener('change', (e) => {
+                this.filters.provincia = e.target.value;
+                this.loadCiudades();
+                this.applyFilters();
+                this.updateMapIfVisible();
+            });
+        }
 
-        document.getElementById('ciudadSelector').addEventListener('change', (e) => {
-            this.filters.ciudad = e.target.value;
-            this.applyFilters();
-            this.updateMapIfVisible();
-        });
+        const ciudadSelector = document.getElementById('ciudadSelector');
+        if (ciudadSelector) {
+            ciudadSelector.addEventListener('change', (e) => {
+                this.filters.ciudad = e.target.value;
+                this.applyFilters();
+                this.updateMapIfVisible();
+            });
+        }
 
-        // Botones destacados/todos
-        document.getElementById('btnDestacados').addEventListener('click', () => {
-            console.log('Clicked Destacados');
-            this.filters.destacados = true;
-            this.updateActiveButton('btnDestacados');
-            this.applyFilters();
-        });
-
-        document.getElementById('btnTodos').addEventListener('click', () => {
-            console.log('Clicked Todos');
-            this.filters.destacados = false;
-            this.updateActiveButton('btnTodos');
-            this.applyFilters();
-        });
+        // Botón toggle mapa
+        const btnToggleMap = document.getElementById('btnToggleMap');
+        if (btnToggleMap) {
+            btnToggleMap.addEventListener('click', () => {
+                this.toggleMapVisibility();
+            });
+        }
     }
 
     loadLocationFilters() {
         const paises = [...new Set(this.centros.map(c => c.pais))].sort();
         const paisSelector = document.getElementById('paisSelector');
         
-        paises.forEach(pais => {
-            const option = document.createElement('option');
-            option.value = pais;
-            option.textContent = pais;
-            paisSelector.appendChild(option);
-        });
+        if (paisSelector) {
+            paises.forEach(pais => {
+                const option = document.createElement('option');
+                option.value = pais;
+                option.textContent = pais;
+                paisSelector.appendChild(option);
+            });
+        }
     }
 
     loadProvincias() {
@@ -266,9 +277,6 @@ class CentrosCulturalesApp {
         console.log('Total centros before filter:', this.centros.length);
         
         this.filteredCentros = this.centros.filter(centro => {
-            // Solo aplicar filtro de destacados si está activo
-            if (this.filters.destacados && !centro.destacado) return false;
-            
             // Solo aplicar filtros de ubicación si se han seleccionado explícitamente
             if (this.filters.pais && this.filters.pais !== '' && centro.pais !== this.filters.pais) return false;
             if (this.filters.provincia && this.filters.provincia !== '' && centro.provincia !== this.filters.provincia) return false;
@@ -283,6 +291,7 @@ class CentrosCulturalesApp {
         this.updateResultCount();
         this.renderCentros();
         this.renderPagination();
+        this.updateMapIfVisible();
     }
 
     updateResultCount() {
@@ -297,6 +306,7 @@ class CentrosCulturalesApp {
         const centrosToShow = this.filteredCentros.slice(startIndex, endIndex);
         
         console.log('Rendering centros:', centrosToShow.length, 'of', this.filteredCentros.length);
+        console.log('Current view:', this.currentView);
 
         if (centrosToShow.length === 0) {
             container.innerHTML = `
@@ -304,15 +314,15 @@ class CentrosCulturalesApp {
                     <i class="bi bi-building" style="font-size: 3rem; color: #ccc;"></i>
                     <h4 class="mt-3">No se encontraron centros culturales</h4>
                     <p class="text-muted">Total disponibles: ${this.centros.length}</p>
-                    <p class="text-muted">Filtros activos: País=${this.filters.pais}, Destacados=${this.filters.destacados}</p>
+                    <p class="text-muted">Filtros activos: País=${this.filters.pais}</p>
                 </div>
             `;
             return;
         }
 
         if (this.currentView === 'grid') {
-            container.className = '';
-            container.innerHTML = `<div class="row">${centrosToShow.map(centro => this.createCentroGridCard(centro)).join('')}</div>`;
+            container.className = 'row';
+            container.innerHTML = centrosToShow.map(centro => this.createCentroGridCard(centro)).join('');
         } else {
             container.className = '';
             container.innerHTML = centrosToShow.map(centro => this.createCentroListCard(centro)).join('');
@@ -337,7 +347,7 @@ class CentrosCulturalesApp {
                     <div class="col-lg-4 col-md-4 position-relative">
                         <div class="img_list">
                             <a href="${sitioWeb !== '#' ? sitioWeb : 'javascript:void(0)'}" ${sitioWeb !== '#' ? 'target="_blank"' : ''}>
-                                <img src="${centro.imagen}" alt="${centro.nombre}" onerror="this.src='https://via.placeholder.com/400x250/007bff/ffffff?text=${encodeURIComponent(centro.nombre)}'">
+                                <img src="${centro.imagen}" alt="${centro.nombre}" onerror="this.src='https://via.placeholder.com/400x250/007bff/ffffff?text=Centro'">
                             </a>
                         </div>
                     </div>
@@ -444,24 +454,45 @@ class CentrosCulturalesApp {
         });
     }
 
-    updateActiveButton(activeId) {
-        document.querySelectorAll('#tools .btn').forEach(btn => {
-            btn.classList.remove('btn-primary', 'active');
-            btn.classList.add('btn-light');
-        });
+    toggleMapVisibility() {
+        const mapContainer = document.getElementById('mapContainer');
+        const toggleBtn = document.getElementById('btnToggleMap');
         
-        const activeBtn = document.getElementById(activeId);
-        activeBtn.classList.remove('btn-light');
-        activeBtn.classList.add('btn-primary', 'active');
+        if (this.mapVisible) {
+            mapContainer.style.display = 'none';
+            toggleBtn.innerHTML = '<i class="bi bi-eye me-2"></i>Ver mapa';
+            this.mapVisible = false;
+        } else {
+            mapContainer.style.display = 'block';
+            toggleBtn.innerHTML = '<i class="bi bi-eye-slash me-2"></i>Ocultar mapa';
+            this.mapVisible = true;
+            // Reinitialize map if needed
+            setTimeout(() => {
+                if (this.map) {
+                    this.map.invalidateSize();
+                    this.updateMapMarkers();
+                } else {
+                    this.initMap();
+                }
+            }, 100);
+        }
     }
 
     initMap() {
         if (!this.map) {
-            this.map = L.map('map').setView([-0.2201641, -78.5123274], 12);
+            console.log('Initializing map...');
+            this.map = L.map('map').setView([-0.2201641, -78.5123274], 6);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap contributors'
             }).addTo(this.map);
+            console.log('Map initialized');
         }
+        
+        this.updateMapMarkers();
+    }
+    
+    updateMapMarkers() {
+        if (!this.map) return;
         
         // Clear existing markers
         this.markers.forEach(marker => this.map.removeLayer(marker));
@@ -517,7 +548,7 @@ class CentrosCulturalesApp {
                     ${destacadoBadge}
                     <figure>
                         <a href="${sitioWeb !== '#' ? sitioWeb : 'javascript:void(0)'}" ${sitioWeb !== '#' ? 'target="_blank"' : ''}>
-                            <img src="${centro.imagen}" class="img-fluid" alt="${centro.nombre}" onerror="this.src='https://via.placeholder.com/300x200/007bff/ffffff?text=${encodeURIComponent(centro.nombre)}'">
+                            <img src="${centro.imagen}" class="img-fluid" alt="${centro.nombre}" onerror="this.src='https://via.placeholder.com/300x200/007bff/ffffff?text=Centro'">
                         </a>
                     </figure>
                     <div class="wrapper">
@@ -570,9 +601,8 @@ class CentrosCulturalesApp {
     }
 
     updateMapIfVisible() {
-        const mapContainer = document.getElementById('mapContainer');
-        if (mapContainer && mapContainer.style.display !== 'none' && this.map) {
-            setTimeout(() => this.initMap(), 100);
+        if (this.mapVisible) {
+            this.updateMapMarkers();
         }
     }
 
@@ -587,7 +617,6 @@ class CentrosCulturalesApp {
 // Toggle view mode function
 function toggleViewMode(mode) {
     const app = window.centrosApp;
-    const mapContainer = document.getElementById('mapContainer');
     const centrosContainer = document.getElementById('centrosContainer');
     const paginacionContainer = document.getElementById('paginacionContainer');
     
@@ -597,23 +626,16 @@ function toggleViewMode(mode) {
     
     app.currentView = mode;
     
-    if (mode === 'map') {
-        mapContainer.style.display = 'block';
-        centrosContainer.style.display = 'none';
-        paginacionContainer.style.display = 'none';
-        setTimeout(() => app.initMap(), 100);
-    } else {
-        mapContainer.style.display = 'none';
-        centrosContainer.style.display = 'block';
-        paginacionContainer.style.display = 'block';
-        
-        // Reset container classes
-        centrosContainer.className = '';
-        centrosContainer.id = 'centrosContainer';
-        
-        app.renderCentros();
-        app.renderPagination();
-    }
+    // Map is always visible, just change the content view
+    centrosContainer.style.display = 'block';
+    paginacionContainer.style.display = 'block';
+    
+    // Reset container classes
+    centrosContainer.className = '';
+    centrosContainer.id = 'centrosContainer';
+    
+    app.renderCentros();
+    app.renderPagination();
 }
 
 // View on Map function

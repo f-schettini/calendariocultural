@@ -43,8 +43,8 @@ class MetronicAdmin {
 
         // Close mobile sidebar on outside click
         document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 991.98) {
-                if (!sidebar.contains(e.target) && !mobileToggle.contains(e.target)) {
+            if (window.innerWidth <= 991.98 && sidebar) {
+                if (!sidebar.contains(e.target) && (!mobileToggle || !mobileToggle.contains(e.target))) {
                     sidebar.classList.remove('show');
                 }
             }

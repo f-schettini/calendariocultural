@@ -27,7 +27,7 @@ include 'includes/header.php';
             <div class="col-md-6">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0 justify-content-md-end">
-                        <li class="breadcrumb-item"><a href="./">Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="<?php echo $basePath; ?>">Inicio</a></li>
                         <li class="breadcrumb-item active">Centros Culturales</li>
                     </ol>
                 </nav>
@@ -52,14 +52,10 @@ include 'includes/header.php';
                         <select id="paisSelector" class="form-select mb-3">
                             <option value="">Todos los países</option>
                         </select>
-                    </div>
-                    <div class="filter_type">
                         <h6>Provincia</h6>
                         <select id="provinciaSelector" class="form-select mb-3">
                             <option value="">Todas las provincias</option>
                         </select>
-                    </div>
-                    <div class="filter_type">
                         <h6>Ciudad</h6>
                         <select id="ciudadSelector" class="form-select">
                             <option value="">Todas las ciudades</option>
@@ -78,46 +74,23 @@ include 'includes/header.php';
                     <li><a href="#"><i class="bi bi-camera"></i>Galerías <span>(0)</span></a></li>
                     <li><a href="#"><i class="bi bi-film"></i>Cines <span>(0)</span></a></li>
                 </ul>
-            </div>
-
-            <!-- Additional Filters -->
-            <div id="filters_col">
-                <a data-bs-toggle="collapse" href="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters" id="filters_col_bt">
-                    <i class="bi bi-funnel"></i>Filtros
-                </a>
-                <div class="collapse show" id="collapseFilters">
-                    <div class="filter_type">
-                        <h6>Rating</h6>
-                        <ul>
-                            <li>
-                                <label class="container_check">
-                                    <span class="rating">
-                                        <i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i>
-                                    </span>
-                                    <input type="checkbox">
-                                    <span class="checkmark"></span>
-                                </label>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
+            </div>            
         </aside>
 
         <!-- Main Content -->
         <div class="col-lg-9">
+            <!-- Map View (Always Visible) -->
+            <div id="mapContainer">
+                <div id="map" style="height: 400px; border-radius: 8px; margin-bottom: 20px;"></div>
+            </div>
+
             <!-- Tools -->
             <div id="tools">
                 <div class="row justify-content-between align-items-center">
                     <div class="col-md-4 col-sm-4">
-                        <div class="btn-group" role="group">
-                            <button type="button" class="btn btn-light kt-btn" id="btnDestacados">
-                                <i class="bi bi-star me-2"></i>Destacados
-                            </button>
-                            <button type="button" class="btn btn-primary kt-btn active" id="btnTodos">
-                                <i class="bi bi-building me-2"></i>Todos
-                            </button>
-                        </div>
+                        <button type="button" class="btn btn-success btn-sm" id="btnToggleMap">
+                            <i class="bi bi-eye-slash me-2"></i>Ocultar mapa
+                        </button>
                     </div>
                     <div class="col-md-4 col-sm-4 text-center">
                         <span class="results_found">Encontrados <strong id="resultCount">0</strong> centros culturales</span>
@@ -125,7 +98,6 @@ include 'includes/header.php';
                     <div class="col-md-4 col-sm-4 text-end">
                         <a href="#" class="bt_filters" data-view="grid" onclick="toggleViewMode('grid')"><i class="bi bi-grid"></i></a>
                         <a href="#" class="bt_filters active" data-view="list" onclick="toggleViewMode('list')"><i class="bi bi-list"></i></a>
-                        <a href="#" class="bt_filters" data-view="map" onclick="toggleViewMode('map')"><i class="bi bi-map"></i></a>
                     </div>
                 </div>
             </div>
@@ -135,11 +107,6 @@ include 'includes/header.php';
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
-            </div>
-
-            <!-- Map View -->
-            <div id="mapContainer" style="display: none;">
-                <div id="map" style="height: 500px; border-radius: 8px;"></div>
             </div>
 
             <!-- Centers Container -->

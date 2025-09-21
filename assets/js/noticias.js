@@ -12,61 +12,60 @@ class NoticiasApp {
     }
 
     async init() {
-        await this.loadCategorias();
+        console.log('Initializing NoticiasApp...');
+        this.showLoading();
         await this.loadNoticias();
         this.setupEventListeners();
-    }
-
-    async loadCategorias() {
-        try {
-            const response = await fetch(`${API_BASE_URL}/categorias-noticias`);
-            if (response.ok) {
-                this.categorias = await response.json();
-                this.renderCategorias();
-            }
-        } catch (error) {
-            console.error('Error loading categorias:', error);
-        }
+        this.hideLoading();
     }
 
     async loadNoticias() {
-        this.showLoading();
+        console.log('Loading noticias from API...');
         
         try {
-            let url = `${API_BASE_URL}/noticias?page=${this.currentPage}&limit=${this.itemsPerPage}`;
+            const apiUrl = '/calendario-cultural/api/public';
+            const response = await fetch(`${apiUrl}/noticias?limit=50`);
             
-            if (this.currentCategory) {
-                url += `&categoria_id=${this.currentCategory}`;
-            }
-
-            const response = await fetch(url);
             if (response.ok) {
                 const data = await response.json();
-                this.noticias = data.data || [];
-                this.renderNoticias();
-                this.renderPagination(data.meta?.total_items || 0);
-                this.loadRecentNews();
+                console.log('API Response:', data);
+                
+                if (data.success && data.data) {
+                    this.noticias = data.data.map(noticia => ({
+                        ...noticia,
+                        imagen_principal: noticia.imagen_destacada || 'https://via.placeholder.com/600x300/007bff/ffffff?text=Noticia',
+                        categoria_nombre: noticia.categoria_nombre || 'General',
+                        autor: noticia.autor_nombre || noticia.autor || 'Redacción',
+                        vistas: parseInt(noticia.vistas) || 0,
+                        ciudad_nombre: noticia.ciudad_nombre || noticia.ciudad || ''
+                    }));
+                    
+                    // Extract unique categories
+                    const uniqueCategories = [...new Set(this.noticias.map(n => n.categoria_nombre).filter(c => c))];
+                    this.categorias = uniqueCategories.map((nombre, index) => ({ id: index + 1, nombre }));
+                    
+                    console.log('Loaded noticias:', this.noticias.length);
+                } else {
+                    console.warn('No news data in response');
+                    this.noticias = [];
+                    this.categorias = [];
+                }
             } else {
-                this.showError('Error al cargar las noticias');
+                console.error('API response not ok:', response.status);
+                this.noticias = [];
+                this.categorias = [];
             }
         } catch (error) {
-            console.error('Error loading noticias:', error);
-            this.showError('Error de conexión');
-        } finally {
-            this.hideLoading();
+            console.error('Error loading noticias from API:', error);
+            this.noticias = [];
+            this.categorias = [];
         }
-    }
-
-    async loadRecentNews() {
-        try {
-            const response = await fetch(`${API_BASE_URL}/noticias?limit=5`);
-            if (response.ok) {
-                const data = await response.json();
-                this.renderRecentNews(data.data || []);
-            }
-        } catch (error) {
-            console.error('Error loading recent news:', error);
-        }
+        
+        console.log('Rendering components...');
+        this.renderCategorias();
+        this.renderNoticias();
+        this.renderRecentNews(this.noticias.slice(0, 3));
+        console.log('Noticias loaded successfully');
     }
 
     renderCategorias() {
@@ -105,30 +104,30 @@ class NoticiasApp {
                 day: 'numeric'
             });
 
-            const imagenUrl = noticia.imagen_principal || 'imgs/default-news.jpg';
-            const resumen = noticia.resumen || (noticia.contenido ? noticia.contenido.substring(0, 200) + '...' : 'Sin resumen disponible');
+            const imagenUrl = noticia.imagen_principal || 'https://via.placeholder.com/600x300/007bff/ffffff?text=Noticia';
+            const resumen = noticia.resumen || 'Sin resumen disponible';
 
             html += `
                 <div class="post">
-                    <a href="#" title="${noticia.titulo}">
+                    <a href="noticias/${noticia.meta_slug || noticia.slug}" title="${noticia.titulo}">
                         <img src="${imagenUrl}" alt="${noticia.titulo}" class="img-fluid">
                     </a>
                     <div class="post_info clearfix">
                         <div class="post-left">
                             <ul>
                                 <li><i class="bi bi-calendar"></i> ${fecha}</li>
-                                ${noticia.categoria_nombre ? `<li><i class="bi bi-folder"></i> En <a href="#" data-categoria="${noticia.categoria_id}">${noticia.categoria_nombre}</a></li>` : ''}
+                                ${noticia.categoria_nombre ? `<li><i class="bi bi-folder"></i> En <a href="#" data-categoria="${noticia.categoria_id || ''}">${noticia.categoria_nombre}</a></li>` : ''}
                                 ${noticia.ciudad_nombre ? `<li><i class="bi bi-geo-alt"></i> ${noticia.ciudad_nombre}</li>` : ''}
-                                ${noticia.autor_nombre ? `<li><i class="bi bi-person"></i> Por ${noticia.autor_nombre}</li>` : ''}
+                                ${noticia.autor ? `<li><i class="bi bi-person"></i> Por ${noticia.autor}</li>` : ''}
                             </ul>
                         </div>
                         <div class="post-right">
                             <i class="bi bi-eye"></i> ${noticia.vistas || 0} vistas
                         </div>
                     </div>
-                    <h2><a href="#">${noticia.titulo}</a></h2>
+                    <h2><a href="noticias/${noticia.meta_slug || noticia.slug}">${noticia.titulo}</a></h2>
                     <p>${resumen}</p>
-                    <a href="#" class="btn_1" title="${noticia.titulo}">Leer más</a>
+                    <a href="noticias/${noticia.meta_slug || noticia.slug}" class="btn_1" title="${noticia.titulo}">Leer más</a>
                 </div>
             `;
 
@@ -155,63 +154,12 @@ class NoticiasApp {
             html += `
                 <li>
                     <i class="bi bi-calendar"></i> ${fecha}
-                    <div><a href="#">${noticia.titulo}</a></div>
+                    <div><a href="noticias/${noticia.meta_slug || noticia.slug}">${noticia.titulo}</a></div>
                 </li>
             `;
         });
 
         container.innerHTML = html;
-    }
-
-    renderPagination(total) {
-        const container = document.getElementById('paginacionContainer');
-        const pagination = document.getElementById('paginacion');
-        
-        if (!container || !pagination) return;
-
-        const totalPages = Math.ceil(total / this.itemsPerPage);
-        
-        if (totalPages <= 1) {
-            container.style.display = 'none';
-            return;
-        }
-
-        container.style.display = 'block';
-
-        let html = '';
-        
-        // Previous button
-        if (this.currentPage > 1) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" data-page="${this.currentPage - 1}" aria-label="Previous">
-                        <span aria-hidden="true">&laquo;</span>
-                    </a>
-                </li>
-            `;
-        }
-
-        // Page numbers
-        for (let i = 1; i <= totalPages; i++) {
-            if (i === this.currentPage) {
-                html += `<li class="page-item active"><span class="page-link">${i}</span></li>`;
-            } else {
-                html += `<li class="page-item"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
-            }
-        }
-
-        // Next button
-        if (this.currentPage < totalPages) {
-            html += `
-                <li class="page-item">
-                    <a class="page-link" href="#" data-page="${this.currentPage + 1}" aria-label="Next">
-                        <span aria-hidden="true">&raquo;</span>
-                    </a>
-                </li>
-            `;
-        }
-
-        pagination.innerHTML = html;
     }
 
     setupEventListeners() {
@@ -237,24 +185,19 @@ class NoticiasApp {
                 e.preventDefault();
                 this.handleCategoryFilter(e.target);
             }
-            
-            if (e.target.matches('.pagination a')) {
-                e.preventDefault();
-                const page = parseInt(e.target.dataset.page);
-                if (page) {
-                    this.currentPage = page;
-                    this.loadNoticias();
-                }
-            }
         });
     }
 
     handleSearch() {
         const searchInput = document.getElementById('searchInput');
         if (searchInput) {
-            this.searchTerm = searchInput.value.trim();
+            this.searchTerm = searchInput.value.trim().toLowerCase();
             this.currentPage = 1;
-            this.loadNoticias();
+            this.currentCategory = ''; // Reset category when searching
+            // Update active category
+            document.querySelectorAll('#categoriasList a').forEach(a => a.classList.remove('active'));
+            document.querySelector('#categoriasList a[data-categoria=""]').classList.add('active');
+            this.filterAndRenderNoticias();
         }
     }
 
@@ -265,7 +208,39 @@ class NoticiasApp {
         
         this.currentCategory = element.dataset.categoria;
         this.currentPage = 1;
-        this.loadNoticias();
+        this.searchTerm = ''; // Reset search when filtering by category
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) searchInput.value = '';
+        this.filterAndRenderNoticias();
+    }
+
+    filterAndRenderNoticias() {
+        let filteredNoticias = [...this.noticias];
+        
+        // Apply search filter
+        if (this.searchTerm) {
+            filteredNoticias = filteredNoticias.filter(noticia => 
+                noticia.titulo.toLowerCase().includes(this.searchTerm) ||
+                noticia.resumen.toLowerCase().includes(this.searchTerm) ||
+                noticia.categoria_nombre.toLowerCase().includes(this.searchTerm)
+            );
+        }
+        
+        // Apply category filter
+        if (this.currentCategory) {
+            const categoryName = this.categorias.find(c => c.id == this.currentCategory)?.nombre;
+            if (categoryName) {
+                filteredNoticias = filteredNoticias.filter(noticia => 
+                    noticia.categoria_nombre === categoryName
+                );
+            }
+        }
+        
+        // Update noticias for rendering
+        const originalNoticias = this.noticias;
+        this.noticias = filteredNoticias;
+        this.renderNoticias();
+        this.noticias = originalNoticias; // Restore original data
     }
 
     showLoading() {
@@ -277,22 +252,10 @@ class NoticiasApp {
         const loading = document.getElementById('loading');
         if (loading) loading.style.display = 'none';
     }
-
-    showError(message) {
-        const container = document.getElementById('noticiasContainer');
-        if (container) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    <h3>Error</h3>
-                    <p>${message}</p>
-                </div>
-            `;
-        }
-    }
 }
 
 // Initialize when DOM is loaded
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOM loaded, initializing NoticiasApp...');
     new NoticiasApp();
 });

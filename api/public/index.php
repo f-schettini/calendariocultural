@@ -148,6 +148,8 @@ $router->addRoute('DELETE', '/eventos/(\d+)', 'EventoController', 'delete');
 // Rutas de noticias
 $router->addRoute('GET', '/noticias', 'NoticiaController', 'index');
 $router->addRoute('GET', '/noticias/destacadas', 'NoticiaController', 'destacadas');
+$router->addRoute('GET', '/noticias/search', 'NoticiaController', 'search');
+$router->addRoute('GET', '/noticias/slug/([a-z0-9-]+)', 'NoticiaController', 'showBySlug');
 $router->addRoute('GET', '/noticias/destacadas/pais/(\d+)', 'NoticiaController', 'destacadasPorPais');
 $router->addRoute('GET', '/noticias/pais/(\d+)', 'NoticiaController', 'porPais');
 $router->addRoute('GET', '/noticias/provincia/(\d+)', 'NoticiaController', 'porProvincia');

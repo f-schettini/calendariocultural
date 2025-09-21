@@ -25,12 +25,13 @@ class NoticiaController {
         }
         
         $sql = "SELECT n.*, cn.nombre as categoria_nombre, c.nombre as ciudad_nombre, p.nombre as pais_nombre,
-                       u.usuario as autor_nombre
+                       u.usuario as autor_nombre, m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM noticias n
                 LEFT JOIN categorias_noticias cn ON n.categoria_id = cn.id
                 LEFT JOIN ciudades c ON n.ciudad_id = c.id
                 LEFT JOIN paises p ON n.pais_id = p.id
                 LEFT JOIN usuarios u ON n.autor_id = u.id
+                LEFT JOIN metatags m ON n.id = m.entidad_id AND m.entidad_tipo = 'noticia'
                 $where
                 ORDER BY n.fecha_publicacion DESC
                 LIMIT ? OFFSET ?";
@@ -58,16 +59,39 @@ class NoticiaController {
     
     public function show($id) {
         $sql = "SELECT n.*, cn.nombre as categoria_nombre, c.nombre as ciudad_nombre, p.nombre as pais_nombre,
-                       u.usuario as autor_nombre
+                       u.usuario as autor_nombre, m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM noticias n
                 LEFT JOIN categorias_noticias cn ON n.categoria_id = cn.id
                 LEFT JOIN ciudades c ON n.ciudad_id = c.id
                 LEFT JOIN paises p ON n.pais_id = p.id
                 LEFT JOIN usuarios u ON n.autor_id = u.id
+                LEFT JOIN metatags m ON n.id = m.entidad_id AND m.entidad_tipo = 'noticia'
                 WHERE n.id = ? AND n.estado = 1";
         
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$id]);
+        $noticia = $stmt->fetch(PDO::FETCH_ASSOC);
+        
+        if (!$noticia) {
+            Response::error('Noticia no encontrada', 404);
+        }
+        
+        Response::success($noticia);
+    }
+    
+    public function showBySlug($slug) {
+        $sql = "SELECT n.*, cn.nombre as categoria_nombre, c.nombre as ciudad_nombre, p.nombre as pais_nombre,
+                       u.usuario as autor_nombre, m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
+                FROM noticias n
+                LEFT JOIN categorias_noticias cn ON n.categoria_id = cn.id
+                LEFT JOIN ciudades c ON n.ciudad_id = c.id
+                LEFT JOIN paises p ON n.pais_id = p.id
+                LEFT JOIN usuarios u ON n.autor_id = u.id
+                LEFT JOIN metatags m ON n.id = m.entidad_id AND m.entidad_tipo = 'noticia'
+                WHERE (m.slug = ? OR n.slug = ?) AND n.estado = 1";
+        
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$slug, $slug]);
         $noticia = $stmt->fetch(PDO::FETCH_ASSOC);
         
         if (!$noticia) {
@@ -198,5 +222,35 @@ class NoticiaController {
     public function delete($id) {
         // Implementar eliminación de noticias (requiere autenticación)
         Response::error('Método no implementado', 501);
+    }
+    
+    public function search() {
+        $searchTerm = isset($_GET['q']) ? trim($_GET['q']) : '';
+        $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+        $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
+        $offset = ($page - 1) * $limit;
+        
+        if (empty($searchTerm)) {
+            Response::error('Término de búsqueda requerido', 400);
+            return;
+        }
+        
+        $sql = "SELECT n.*, cn.nombre as categoria_nombre, c.nombre as ciudad_nombre, p.nombre as pais_nombre,
+                       u.usuario as autor_nombre
+                FROM noticias n
+                LEFT JOIN categorias_noticias cn ON n.categoria_id = cn.id
+                LEFT JOIN ciudades c ON n.ciudad_id = c.id
+                LEFT JOIN paises p ON n.pais_id = p.id
+                LEFT JOIN usuarios u ON n.autor_id = u.id
+                WHERE n.estado = 1 AND (n.titulo LIKE ? OR n.resumen LIKE ? OR n.contenido LIKE ?)
+                ORDER BY n.fecha_publicacion DESC
+                LIMIT ? OFFSET ?";
+        
+        $searchPattern = "%{$searchTerm}%";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$searchPattern, $searchPattern, $searchPattern, $limit, $offset]);
+        $noticias = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        Response::success($noticias, 'Búsqueda completada exitosamente');
     }
 }

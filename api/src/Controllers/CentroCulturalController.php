@@ -25,12 +25,14 @@ class CentroCulturalController {
         }
         
         $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
-                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre,
+                       m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
                 LEFT JOIN ciudades c ON cc.ciudad_id = c.id
                 LEFT JOIN provincias pr ON cc.provincia_id = pr.id
                 LEFT JOIN paises p ON cc.pais_id = p.id
+                LEFT JOIN metatags m ON cc.id = m.entidad_id AND m.entidad_tipo = 'centro_cultural'
                 $where
                 ORDER BY cc.nombre
                 LIMIT ? OFFSET ?";
@@ -58,12 +60,14 @@ class CentroCulturalController {
     
     public function show($id) {
         $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
-                       pr.nombre as provincia_nombre, p.nombre as pais_nombre
+                       pr.nombre as provincia_nombre, p.nombre as pais_nombre,
+                       m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
                 LEFT JOIN ciudades c ON cc.ciudad_id = c.id
                 LEFT JOIN provincias pr ON cc.provincia_id = pr.id
                 LEFT JOIN paises p ON cc.pais_id = p.id
+                LEFT JOIN metatags m ON cc.id = m.entidad_id AND m.entidad_tipo = 'centro_cultural'
                 WHERE cc.id = ? AND cc.estado = 1";
         
         $stmt = $this->db->prepare($sql);

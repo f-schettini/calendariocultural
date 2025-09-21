@@ -3,7 +3,11 @@ $pageTitle = 'Calendario Cultural - Eventos y Centros Culturales';
 $pageDescription = 'Descubre los mejores eventos culturales y centros de arte de tu región. Conectamos a las personas con la riqueza cultural.';
 $pageKeywords = 'eventos culturales, centros culturales, arte, cultura, música, teatro, exposiciones';
 $currentPage = 'inicio';
+$additionalCSS = [
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+];
 $additionalJS = [
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
     'assets/js/app.js',
     'assets/js/city-theme-enhanced.js'
 ];
@@ -19,13 +23,13 @@ include 'includes/header.php';
                 <h1 class="h3 mb-0">Eventos Culturales</h1>
                 <p class="text-muted mb-0">Descubre la mejor cultura de tu región</p>
             </div>
-            <div class="col-md-6">
-                <nav aria-label="breadcrumb">
-                    <ol class="breadcrumb mb-0 justify-content-md-end">
-                        <li class="breadcrumb-item"><a href="#">Inicio</a></li>
-                        <li class="breadcrumb-item active">Eventos</li>
-                    </ol>
-                </nav>
+            <div class="col-md-6 text-end">
+                <div>
+                    Publicidad
+                </div>
+                <div>
+                    
+                </div>
             </div>
         </div>
     </div>
@@ -36,8 +40,44 @@ include 'includes/header.php';
     <div class="row">
         <!-- Left Sidebar -->
         <aside class="col-lg-3">
+            <!-- Location Filters -->
+            <div id="filters_col">
+                <a data-bs-toggle="collapse" href="#collapseLocation" aria-expanded="true" aria-controls="collapseLocation" id="location_filter_bt">
+                    <i class="bi bi-geo-alt"></i>Ubicación
+                </a>
+                <div class="collapse show" id="collapseLocation">
+                    <div class="filter_type">
+                        <h6>País</h6>
+                        <select id="paisSelectorFilter" class="form-select mb-3">
+                            <option value="">Todos los países</option>
+                        </select>
+                        <h6>Provincia</h6>
+                        <select id="provinciaSelector" class="form-select mb-3">
+                            <option value="">Todas las provincias</option>
+                        </select>
+                        <h6>Ciudad</h6>
+                        <select id="ciudadSelector" class="form-select">
+                            <option value="">Todas las ciudades</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Publicidad -->
+            <div id="filters_col">
+                <div class="collapse show" id="collapseFilters">
+                    <div class="filter_type">
+                        <h6>Publicidad</h6>
+                        <div id="filters_col">  </div>
+                    </div>                    
+                </div>
+            </div>
+
             <!-- Categories -->
             <div class="box_style_cat">
+                <a data-bs-toggle="collapse" href="#collapseLocation" aria-expanded="true" aria-controls="collapseLocation" id="location_filter_bt">
+                    <i class="bi bi-funnel"></i>Categorias
+                </a>
                 <ul id="cat_nav">
                     <li><a href="#" id="active"><i class="bi bi-calendar-event"></i>Todos los eventos <span id="totalEventos">(0)</span></a></li>
                     <li><a href="#"><i class="bi bi-music-note"></i>Música <span>(0)</span></a></li>
@@ -48,70 +88,23 @@ include 'includes/header.php';
                     <li><a href="#"><i class="bi bi-building"></i>Arquitectura <span>(0)</span></a></li>
                 </ul>
             </div>
-
-            <!-- Filters -->
-            <div id="filters_col">
-                <a data-bs-toggle="collapse" href="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters" id="filters_col_bt">
-                    <i class="bi bi-funnel"></i>Filtros
-                </a>
-                <div class="collapse show" id="collapseFilters">
-                    <div class="filter_type">
-                        <h6>Precio</h6>
-                        <input type="text" id="range" name="range" value="">
-                    </div>
-                    <div class="filter_type">
-                        <h6>Rating</h6>
-                        <ul>
-                            <li>
-                                <label class="container_check">
-                                    <span class="rating">
-                                        <i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i>
-                                    </span>
-                                    <input type="checkbox">
-                                    <span class="checkmark"></span>
-                                </label>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="filter_type">
-                        <h6>Fecha</h6>
-                        <input type="date" id="fechaFiltro" class="form-control">
-                    </div>
-                </div>
-            </div>
-
-            <!-- Help Box -->
-            <div class="box_style_2 d-none d-sm-block">
-                <i class="bi bi-headset"></i>
-                <h4>¿Necesitas <span>Ayuda?</span></h4>
-                <a href="tel://+593999999999" class="phone">+593 99 999 9999</a>
-                <small>Lunes a Viernes 9:00am - 6:00pm</small>
-            </div>
+            
         </aside>
 
         <!-- Main Content -->
         <div class="col-lg-9">
+            <!-- Map -->
+            <div class="collapse" id="collapseMap">
+                <div id="map" class="map" style="height: 400px; border-radius: 8px; margin-bottom: 20px;"></div>
+            </div>
+
             <!-- Tools -->
             <div id="tools">
-                <div class="row justify-content-between align-items-center">
+                <div class="row justify-content-between">
                     <div class="col-md-3 col-sm-4">
-                        <div class="styled-select-filters">
-                            <select id="paisSelector" class="form-select">
-                                <option value="">Todos los países</option>
-                            </select>
-                        </div>
+                        <a href="#" class="btn btn-success" onclick="toggleMapView()"><i class="bi bi-map me-2"></i>Ver en mapa</a>
                     </div>
-                    <div class="col-md-6 col-sm-4">
-                        <div class="btn-group" role="group">
-                            <button type="button" class="btn btn-primary kt-btn active" id="btnDestacados">
-                                <i class="bi bi-star me-2"></i>Destacados
-                            </button>
-                            <button type="button" class="btn btn-light kt-btn" id="btnTodos">
-                                <i class="bi bi-calendar-event me-2"></i>Todos
-                            </button>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-4 text-end">
+                    <div class="col-md-6 col-sm-4 d-none d-sm-block text-end">
                         <a href="#" class="bt_filters" data-view="grid"><i class="bi bi-grid"></i></a>
                         <a href="#" class="bt_filters active" data-view="list"><i class="bi bi-list"></i></a>
                     </div>

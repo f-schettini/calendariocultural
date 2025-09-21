@@ -1,28 +1,25 @@
-<IfModule mod_rewrite.c>
 RewriteEngine On
 
-# Redireccionar URLs con .html a URLs limpias
-RewriteCond %{THE_REQUEST} \s/+(.+)\.html[\s?] [NC]
-RewriteRule ^ /%1? [R=301,L]
+# Skip rewrite for static files
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^.*$ - [L]
 
-# URLs SEO-friendly
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
+# Skip rewrite for directories
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^.*$ - [L]
+
+# Test rule
+RewriteRule ^test-rewrite/?$ test-rewrite-simple.php [L]
+
+# Main pages
 RewriteRule ^nosotros/?$ nosotros.php [L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^centros-culturales/?$ centros-culturales.php [L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^noticias/?$ noticias.php [L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^publicidad/?$ publicidad.php [L]
-
-RewriteCond %{REQUEST_FILENAME} !-f
-RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^contacto/?$ contacto.php [L]
-</IfModule>
+RewriteRule ^eventos/?$ index.php [L]
+
+# Detail pages
+RewriteRule ^centros-culturales/([^/]+)/?$ centros-culturales/index.php [L]
+RewriteRule ^noticias/([^/]+)/?$ noticias/index.php [L]
+RewriteRule ^eventos/([^/]+)/?$ eventos/index.php [L]
