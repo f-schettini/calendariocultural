@@ -1,149 +1,72 @@
 // Noticias - Frontend
-
-class NoticiasApp {
-    constructor() {
-        this.currentPage = 1;
-        this.currentLimit = 12;
-        this.currentPais = null;
-        this.currentSearch = '';
-        this.currentFilters = {};
-        
-        this.init();
-    }
-
-    async init() {
-        await this.loadInitialData();
-        this.bindEvents();
-        await this.loadNoticias();
-    }
-
-    async loadInitialData() {
-        try {
-            // Cargar países
-            const paisesResponse = await calendarioAPI.getPaises();
-            if (paisesResponse.success) {
-                this.populatePaisSelector(paisesResponse.data);
-            }
-        } catch (error) {
-            console.error('Error loading initial data:', error);
+document.addEventListener('DOMContentLoaded', () => {
+    // Mock data
+    const mockNoticias = [
+        {
+            id: 1,
+            titulo: 'Festival Internacional de Arte Contemporáneo 2024',
+            resumen: 'El festival más importante de arte contemporáneo de la región llega con propuestas innovadoras de artistas nacionales e internacionales.',
+            fecha_publicacion: '2024-01-15',
+            autor: 'María García',
+            imagen_destacada: null
+        },
+        {
+            id: 2,
+            titulo: 'Nueva Biblioteca Municipal Inaugurada en el Centro Histórico',
+            resumen: 'La nueva biblioteca cuenta con tecnología de última generación, espacios modernos y una colección de más de 50,000 volúmenes.',
+            fecha_publicacion: '2024-01-10',
+            autor: 'Carlos Mendoza',
+            imagen_destacada: null
+        },
+        {
+            id: 3,
+            titulo: 'Exposición de Fotografía Documental Abre sus Puertas',
+            resumen: 'Una muestra que retrata la diversidad cultural del país a través de la lente de reconocidos fotógrafos locales.',
+            fecha_publicacion: '2024-01-08',
+            autor: 'Ana Rodríguez',
+            imagen_destacada: null
+        },
+        {
+            id: 4,
+            titulo: 'Teatro Nacional Presenta Nueva Temporada de Obras Clásicas',
+            resumen: 'Una selección de las mejores obras del teatro universal adaptadas por directores nacionales.',
+            fecha_publicacion: '2024-01-05',
+            autor: 'Luis Herrera',
+            imagen_destacada: null
         }
-    }
+    ];
 
-    populatePaisSelector(paises) {
-        const selector = document.getElementById('paisSelector');
-        selector.innerHTML = '<option value="">Todos los países</option>';
-        
-        paises.forEach(pais => {
-            const option = document.createElement('option');
-            option.value = pais.id;
-            option.textContent = pais.nombre;
-            selector.appendChild(option);
-        });
-    }
+    // Initialize page
+    loadNoticias();
+    initializeFilters();
 
-    bindEvents() {
-        // Selector de país
-        document.getElementById('paisSelector').addEventListener('change', (e) => {
-            this.currentPais = e.target.value || null;
-            this.currentPage = 1;
-            this.loadNoticias();
-        });
-
-        // Búsqueda
-        document.getElementById('btnBuscar').addEventListener('click', () => {
-            this.performSearch();
-        });
-
-        document.getElementById('buscarInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                this.performSearch();
-            }
-        });
-
-        // Filtro de fecha
-        document.getElementById('fechaFiltro').addEventListener('change', () => {
-            this.updateFilters();
-        });
-    }
-
-    performSearch() {
-        this.currentSearch = document.getElementById('buscarInput').value.trim();
-        this.currentPage = 1;
-        this.loadNoticias();
-    }
-
-    updateFilters() {
-        const fecha = document.getElementById('fechaFiltro').value;
-        
-        this.currentFilters = {
-            fecha: fecha || null
-        };
-        
-        this.currentPage = 1;
-        this.loadNoticias();
-    }
-
-    async loadNoticias() {
-        this.showLoading(true);
-        
-        try {
-            const params = {
-                page: this.currentPage,
-                limit: this.currentLimit
-            };
-
-            if (this.currentFilters.fecha) {
-                params.fecha = this.currentFilters.fecha;
-            }
-
-            let response;
-            if (this.currentSearch) {
-                response = await calendarioAPI.buscarNoticias(this.currentSearch, params);
-            } else {
-                response = await calendarioAPI.getNoticias(params);
-            }
-
-            if (response.success) {
-                this.renderNoticias(response.data);
-            } else {
-                this.showError('Error al cargar noticias');
-            }
-        } catch (error) {
-            console.error('Error loading noticias:', error);
-            this.showError('Error de conexión');
-        } finally {
-            this.showLoading(false);
-        }
-    }
-
-    renderNoticias(noticias) {
+    function loadNoticias() {
         const container = document.getElementById('noticiasContainer');
+        const loading = document.getElementById('loading');
         
-        if (!noticias || noticias.length === 0) {
-            container.innerHTML = `
-                <div class="col-12">
-                    <div class="empty-state">
-                        <i class="bi bi-newspaper"></i>
-                        <h4>No hay noticias disponibles</h4>
-                        <p>No se encontraron noticias que coincidan con los criterios seleccionados.</p>
-                    </div>
-                </div>
-            `;
-            return;
+        // Show loading
+        if (loading) {
+            loading.style.display = 'block';
         }
-
-        container.innerHTML = noticias.map(noticia => this.createNoticiaCard(noticia)).join('');
+        if (container) {
+            container.style.display = 'none';
+        }
         
-        document.getElementById('noticiasCount').textContent = noticias.length;
-        
-        container.querySelectorAll('.noticia-card').forEach((card, index) => {
-            setTimeout(() => {
-                card.classList.add('kt-animate');
-            }, index * 100);
-        });
+        // Simulate loading delay
+        setTimeout(() => {
+            if (container) {
+                container.innerHTML = mockNoticias.map(noticia => createNoticiaCard(noticia)).join('');
+                updateCounts(mockNoticias.length);
+                container.style.display = 'block';
+            }
+            
+            if (loading) {
+                loading.style.display = 'none';
+            }
+        }, 500);
     }
 
-    createNoticiaCard(noticia) {
+    function createNoticiaCard(noticia) {
         const fecha = new Date(noticia.fecha_publicacion);
         const fechaFormateada = fecha.toLocaleDateString('es-ES', {
             day: '2-digit',
@@ -151,68 +74,101 @@ class NoticiasApp {
             year: 'numeric'
         });
 
-        const imagenUrl = noticia.imagen_destacada 
-            ? `${APP_CONFIG.baseUrl}/${noticia.imagen_destacada}` 
-            : 'https://via.placeholder.com/300x200?text=Noticia';
+        const imagenUrl = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNiIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPk5vdGljaWE8L3RleHQ+PC9zdmc+';
 
         return `
-            <div class="col-sm-6 col-lg-4 col-xl-3 mb-4">
-                <div class="noticia-card" onclick="app.showNoticiaDetail(${noticia.id})">
-                    <div class="noticia-image-container">
-                        <img src="${imagenUrl}" class="noticia-imagen" alt="${noticia.titulo}">
-                        <div class="noticia-fecha-corner">
-                            <div class="fecha-publicacion">${fechaFormateada}</div>
-                        </div>
-                    </div>
-                    
-                    <div class="noticia-content">
-                        <div class="noticia-header">
-                            <h5 class="noticia-titulo">${noticia.titulo}</h5>
-                        </div>
-                        
-                        ${noticia.resumen ? `<p class="noticia-descripcion">${this.truncateText(noticia.resumen, 100)}</p>` : ''}
-                        
-                        <div class="noticia-footer">
-                            ${noticia.autor ? `
-                                <div class="noticia-autor">
-                                    <i class="bi bi-person me-1"></i>${noticia.autor}
-                                </div>
-                            ` : ''}
-                        </div>
+            <article class="blog_post">
+                <div class="post_info clearfix">
+                    <div class="post-left">
+                        <ul>
+                            <li><i class="bi bi-calendar"></i>${fechaFormateada}</li>
+                            <li><i class="bi bi-person"></i>Por ${noticia.autor}</li>
+                        </ul>
                     </div>
                 </div>
-            </div>
+                <h2>${noticia.titulo}</h2>
+                <div class="post_content">
+                    <div class="img_container">
+                        <img src="${imagenUrl}" alt="${noticia.titulo}" class="img-fluid">
+                    </div>
+                    <p>${noticia.resumen}</p>
+                    <p><a href="#" class="btn_1 outline" onclick="showNoticiaDetail(${noticia.id})">Leer más</a></p>
+                </div>
+            </article>
         `;
     }
 
-    showNoticiaDetail(noticiaId) {
-        console.log('Mostrar detalle de la noticia:', noticiaId);
+    function updateCounts(count) {
+        const noticiasCount = document.getElementById('noticiasCount');
+        if (noticiasCount) {
+            noticiasCount.textContent = count;
+        }
     }
 
-    showLoading(show) {
-        document.getElementById('loading').style.display = show ? 'block' : 'none';
-        document.getElementById('noticiasContainer').style.display = show ? 'none' : 'block';
+    function initializeFilters() {
+        // Country selector
+        const paisSelector = document.getElementById('paisSelector');
+        if (paisSelector) {
+            paisSelector.innerHTML = `
+                <option value="">Todos los países</option>
+                <option value="1">Ecuador</option>
+                <option value="2">Colombia</option>
+                <option value="3">Perú</option>
+            `;
+        }
+
+        // Date filter
+        const fechaFiltro = document.getElementById('fechaFiltro');
+        if (fechaFiltro) {
+            const today = new Date();
+            fechaFiltro.value = today.toISOString().split('T')[0];
+        }
+
+        // Search functionality
+        const btnBuscar = document.getElementById('searchBtn');
+        const buscarInput = document.getElementById('searchInput');
+        
+        if (btnBuscar) {
+            btnBuscar.addEventListener('click', performSearch);
+        }
+        
+        if (buscarInput) {
+            buscarInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+        }
     }
 
-    showError(message) {
+    function performSearch() {
+        const buscarInput = document.getElementById('searchInput');
+        const searchTerm = buscarInput ? buscarInput.value.trim().toLowerCase() : '';
+        
+        let filteredNoticias = mockNoticias;
+        
+        if (searchTerm) {
+            filteredNoticias = mockNoticias.filter(noticia => 
+                noticia.titulo.toLowerCase().includes(searchTerm) ||
+                noticia.resumen.toLowerCase().includes(searchTerm)
+            );
+        }
+        
         const container = document.getElementById('noticiasContainer');
-        container.innerHTML = `
-            <div class="col-12">
-                <div class="alert alert-danger text-center">
-                    <i class="bi bi-exclamation-triangle"></i>
-                    <strong>Error:</strong> ${message}
-                </div>
-            </div>
-        `;
+        if (container) {
+            container.innerHTML = filteredNoticias.map(noticia => createNoticiaCard(noticia)).join('');
+            updateCounts(filteredNoticias.length);
+        }
     }
 
-    truncateText(text, maxLength) {
+    function truncateText(text, maxLength) {
         if (text.length <= maxLength) return text;
         return text.substring(0, maxLength) + '...';
     }
-}
 
-// Inicializar aplicación
-document.addEventListener('DOMContentLoaded', () => {
-    window.app = new NoticiasApp();
+    // Global function
+    window.showNoticiaDetail = function(noticiaId) {
+        console.log('Mostrar detalle de la noticia:', noticiaId);
+        alert('Funcionalidad de detalle en desarrollo');
+    };
 });

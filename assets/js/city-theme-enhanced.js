@@ -312,9 +312,9 @@ class CityThemeEnhanced {
             minute: '2-digit'
         });
 
-        const imagenUrl = evento.imagen_destacada 
-            ? `${APP_CONFIG.baseUrl}/${evento.imagen_destacada}` 
-            : 'https://via.placeholder.com/400x200?text=Evento';
+        const imagenUrl = (evento.imagen_destacada || evento.imagen) 
+            ? `/calendario-cultural/${evento.imagen_destacada || evento.imagen}` 
+            : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ci4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=';
 
         const isDestacado = evento.destacado;
         const rating = evento.rating || 4;

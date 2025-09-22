@@ -118,7 +118,7 @@ class CalendarioApp {
             minute: '2-digit'
         });
 
-        const imagenUrl = evento.imagen || 'https://via.placeholder.com/400x250/007bff/ffffff?text=Evento';
+        const imagenUrl = evento.imagen || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=';
         const destacadoBadge = evento.destacado ? '<span class="ribbon_3 popular">Destacado</span>' : '';
         const precio = evento.precio ? `$${evento.precio}` : 'Gratis';
 
@@ -129,7 +129,7 @@ class CalendarioApp {
                     <div class="row">
                         <div class="col-lg-4 col-md-4 position-relative">
                             <div class="img_list">
-                                <img src="${imagenUrl}" alt="${evento.titulo}" onerror="this.src='https://via.placeholder.com/400x250/007bff/ffffff?text=Evento'">
+                                <img src="${imagenUrl}" alt="${evento.titulo}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4='">
                                 <div class="evento-fecha-corner">
                                     <div class="fecha-dia">${dia}</div>
                                     <div class="fecha-mes">${mes}</div>
@@ -210,7 +210,7 @@ class CalendarioApp {
                         pais: evento.pais_nombre || evento.pais || '',
                         provincia: evento.provincia_nombre || evento.provincia || '',
                         ciudad: evento.ciudad_nombre || evento.ciudad || '',
-                        imagen: evento.imagen_destacada || `https://via.placeholder.com/400x250/007bff/ffffff?text=Evento`,
+                        imagen: evento.imagen_destacada ? `/calendario-cultural/${evento.imagen_destacada}` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=',
                         slug: evento.meta_slug || evento.slug,
                         latitud: evento.latitud || evento.latitude || null,
                         longitud: evento.longitud || evento.longitude || null
@@ -377,7 +377,7 @@ class CalendarioApp {
         const fecha = new Date(evento.fecha_inicio);
         const dia = fecha.toLocaleDateString('es-ES', { day: '2-digit' });
         const mes = fecha.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase();
-        const imagenUrl = evento.imagen || 'https://via.placeholder.com/400x250/007bff/ffffff?text=Evento';
+        const imagenUrl = evento.imagen || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=';
         const destacadoBadge = evento.destacado ? '<span class="ribbon_3 popular">Destacado</span>' : '';
         const precio = evento.precio ? `$${evento.precio}` : 'Gratis';
 
@@ -386,7 +386,7 @@ class CalendarioApp {
                 <div class="box_grid wow fadeIn" data-wow-delay="0.1s">
                     ${destacadoBadge}
                     <figure>
-                        <img src="${imagenUrl}" class="img-fluid" alt="${evento.titulo}" onerror="this.src='https://via.placeholder.com/300x200/007bff/ffffff?text=Evento'">
+                        <img src="${imagenUrl}" class="img-fluid" alt="${evento.titulo}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4='">
                         <div class="evento-fecha-corner">
                             <div class="fecha-dia">${dia}</div>
                             <div class="fecha-mes">${mes}</div>
@@ -547,6 +547,7 @@ function viewEventOnMap(eventoId) {
 }
 
 // Inicializar aplicación cuando el DOM esté listo
-document.addEventListener('DOMContentLoaded', () => {
-    window.app = new CalendarioApp();
-});
+// Comentado para evitar doble inicialización con city-theme-enhanced.js
+// document.addEventListener('DOMContentLoaded', () => {
+//     window.app = new CalendarioApp();
+// });
