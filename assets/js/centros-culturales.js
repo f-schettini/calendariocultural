@@ -1,5 +1,7 @@
 // Centros Culturales - Frontend
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('Centros culturales page loaded');
+    
     // Mock data
     const mockCentros = [
         {
@@ -38,27 +40,60 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     // Initialize page
-    loadCentros();
-    initializeFilters();
-    initializeMap();
+    try {
+        loadCentros();
+        initializeFilters();
+        initializeMap();
+    } catch (error) {
+        console.error('Error initializing centros culturales:', error);
+        hideLoading();
+    }
 
     function loadCentros() {
         const container = document.getElementById('centrosContainer');
         const loading = document.getElementById('loading');
         
+        console.log('loadCentros called, container:', container, 'loading:', loading);
+        
+        if (!container) {
+            console.error('centrosContainer not found');
+            return;
+        }
+        
         // Show loading
-        loading.style.display = 'block';
+        if (loading) {
+            loading.style.display = 'block';
+        }
         container.style.display = 'none';
         
         // Simulate loading delay
         setTimeout(() => {
-            container.innerHTML = mockCentros.map(centro => createCentroCard(centro)).join('');
-            updateCounts(mockCentros.length);
-            
-            // Hide loading
-            loading.style.display = 'none';
-            container.style.display = 'block';
+            try {
+                container.innerHTML = mockCentros.map(centro => createCentroCard(centro)).join('');
+                updateCounts(mockCentros.length);
+                
+                // Hide loading
+                if (loading) {
+                    loading.style.display = 'none';
+                }
+                container.style.display = 'block';
+                console.log('Centros loaded successfully');
+            } catch (error) {
+                console.error('Error loading centros:', error);
+                hideLoading();
+            }
         }, 500);
+    }
+    
+    function hideLoading() {
+        const loading = document.getElementById('loading');
+        const container = document.getElementById('centrosContainer');
+        
+        if (loading) loading.style.display = 'none';
+        if (container) {
+            container.style.display = 'block';
+            container.innerHTML = '<div class="col-12"><div class="alert alert-warning">Error al cargar los centros culturales</div></div>';
+        }
     }
 
     function createCentroCard(centro) {

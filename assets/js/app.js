@@ -5,7 +5,7 @@ class CalendarioApp {
         this.currentPage = 1;
         this.currentLimit = 12;
         this.currentPais = null;
-        this.currentMode = 'destacados'; // 'destacados' o 'todos'
+        this.currentMode = 'destacados';
         this.currentSearch = '';
         this.currentFilters = {};
         this.bannerConfig = null;
@@ -19,47 +19,67 @@ class CalendarioApp {
         this.map = null;
         this.markers = [];
         this.mapVisible = false;
-        this.currentView = 'list'; // 'list', 'grid', 'map'
+        this.currentView = 'list';
         
         this.init();
     }
 
     async init() {
-        this.showLoading(true);
-        await this.loadAllEventos();
-        this.loadLocationFilters();
-        await this.setDefaultCountry();
-        this.bindEvents();
-        this.renderAllEventos();
-        this.showLoading(false);
+        try {
+            console.log('CalendarioApp init started');
+            this.showLoading(true);
+            await this.loadAllEventos();
+            this.bindEvents();
+            this.renderAllEventos();
+            console.log('CalendarioApp init completed');
+        } catch (error) {
+            console.error('Error in init:', error);
+            // Show error message to user
+            const container = document.getElementById('eventosContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="text-center py-5">
+                            <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #dc3545;"></i>
+                            <h4 class="mt-3">Error al cargar eventos</h4>
+                            <p class="text-muted">Hubo un problema al conectar con el servidor. Por favor, recarga la página.</p>
+                            <button class="btn btn-primary" onclick="location.reload()">Recargar página</button>
+                        </div>
+                    </div>
+                `;
+            }
+        } finally {
+            this.showLoading(false);
+        }
     }
-
-
-
-
-
-
 
     bindEvents() {
         // Filtros de ubicación
-        document.getElementById('paisSelectorFilter').addEventListener('change', (e) => {
-            this.filters.pais = e.target.value;
-            this.loadProvincias();
-            this.applyFilters();
-        });
+        const paisSelector = document.getElementById('paisSelectorFilter');
+        if (paisSelector) {
+            paisSelector.addEventListener('change', (e) => {
+                this.filters.pais = e.target.value;
+                this.loadProvincias();
+                this.applyFilters();
+            });
+        }
 
-        document.getElementById('provinciaSelector').addEventListener('change', (e) => {
-            this.filters.provincia = e.target.value;
-            this.loadCiudades();
-            this.applyFilters();
-        });
+        const provinciaSelector = document.getElementById('provinciaSelector');
+        if (provinciaSelector) {
+            provinciaSelector.addEventListener('change', (e) => {
+                this.filters.provincia = e.target.value;
+                this.loadCiudades();
+                this.applyFilters();
+            });
+        }
 
-        document.getElementById('ciudadSelector').addEventListener('change', (e) => {
-            this.filters.ciudad = e.target.value;
-            this.applyFilters();
-        });
-        
-
+        const ciudadSelector = document.getElementById('ciudadSelector');
+        if (ciudadSelector) {
+            ciudadSelector.addEventListener('change', (e) => {
+                this.filters.ciudad = e.target.value;
+                this.applyFilters();
+            });
+        }
 
         // View mode buttons
         document.querySelectorAll('.bt_filters').forEach(btn => {
@@ -71,46 +91,67 @@ class CalendarioApp {
         });
         
         // Category navigation
-        document.getElementById('cat_nav').addEventListener('click', (e) => {
-            e.preventDefault();
-            if (e.target.tagName === 'A') {
-                // Remove active class from all links
-                document.querySelectorAll('#cat_nav a').forEach(link => link.removeAttribute('id'));
-                // Add active to clicked link
-                e.target.id = 'active';
-                
-                // Filter by category if needed
-                const categoryText = e.target.textContent.trim();
-                if (categoryText.includes('Todos los eventos')) {
-                    this.applyFilters();
-                } else {
-                    const category = categoryText.split(' ')[0]; // Get first word
-                    this.filteredEventos = this.eventos.filter(evento => {
-                        // Apply location filters first
-                        if (this.filters.pais && this.filters.pais !== '' && evento.pais !== this.filters.pais) return false;
-                        if (this.filters.provincia && this.filters.provincia !== '' && evento.provincia !== this.filters.provincia) return false;
-                        if (this.filters.ciudad && this.filters.ciudad !== '' && evento.ciudad !== this.filters.ciudad) return false;
-                        // Then apply category filter
-                        return evento.categoria_nombre && evento.categoria_nombre.toLowerCase().includes(category.toLowerCase());
-                    });
-                    this.renderFilteredEventos();
+        const catNav = document.getElementById('cat_nav');
+        if (catNav) {
+            catNav.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (e.target.tagName === 'A') {
+                    document.querySelectorAll('#cat_nav a').forEach(link => link.removeAttribute('id'));
+                    e.target.id = 'active';
+                    
+                    const categoryText = e.target.textContent.trim();
+                    if (categoryText.includes('Todos los eventos')) {
+                        this.applyFilters();
+                    } else {
+                        const category = categoryText.split(' ')[0];
+                        this.filteredEventos = this.eventos.filter(evento => {
+                            if (this.filters.pais && this.filters.pais !== '' && evento.pais !== this.filters.pais) return false;
+                            if (this.filters.provincia && this.filters.provincia !== '' && evento.provincia !== this.filters.provincia) return false;
+                            if (this.filters.ciudad && this.filters.ciudad !== '' && evento.ciudad !== this.filters.ciudad) return false;
+                            return evento.categoria_nombre && evento.categoria_nombre.toLowerCase().includes(category.toLowerCase());
+                        });
+                        this.renderFilteredEventos();
+                    }
                 }
-            }
-        });
+            });
+        }
+
+        // Search functionality
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        
+        if (searchBtn) {
+            searchBtn.addEventListener('click', () => this.performSearch());
+        }
+        
+        if (searchInput) {
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    this.performSearch();
+                }
+            });
+        }
     }
 
-
-
-
-
-
-
-
-
-
+    performSearch() {
+        const searchInput = document.getElementById('searchInput');
+        const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+        
+        if (searchTerm) {
+            this.filteredEventos = this.eventos.filter(evento => 
+                evento.titulo.toLowerCase().includes(searchTerm) ||
+                (evento.resumen && evento.resumen.toLowerCase().includes(searchTerm)) ||
+                (evento.descripcion && evento.descripcion.toLowerCase().includes(searchTerm))
+            );
+        } else {
+            this.filteredEventos = [...this.eventos];
+        }
+        
+        this.renderFilteredEventos();
+    }
 
     createEventoCard(evento) {
-        const fecha = new Date(evento.fecha_inicio);
+        const fecha = new Date(evento.evento_fecha || evento.fecha_inicio);
         const dia = fecha.toLocaleDateString('es-ES', { day: '2-digit' });
         const mes = fecha.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase();
         const horaFormateada = fecha.toLocaleTimeString('es-ES', {
@@ -119,52 +160,77 @@ class CalendarioApp {
         });
 
         const imagenUrl = evento.imagen || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=';
-        const destacadoBadge = evento.destacado ? '<span class="ribbon_3 popular">Destacado</span>' : '';
-        const precio = evento.precio ? `$${evento.precio}` : 'Gratis';
+        const destacadoBadge = evento.destacado ? '<div class="ribbon_3 popular"><span>Popular</span></div>' : '';
+        const precio = evento.precio ? evento.precio : 'Gratis';
 
         return `
-            <div class="col-lg-12 mb-4">
-                <div class="strip_all_tour_list wow fadeIn" data-wow-delay="0.1s">
-                    ${destacadoBadge}
-                    <div class="row">
-                        <div class="col-lg-4 col-md-4 position-relative">
-                            <div class="img_list">
-                                <img src="${imagenUrl}" alt="${evento.titulo}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4='">
-                                <div class="evento-fecha-corner">
-                                    <div class="fecha-dia">${dia}</div>
-                                    <div class="fecha-mes">${mes}</div>
+            <div class="strip_all_tour_list wow fadeIn" data-wow-delay="0.1s">
+                <div class="row">
+                    <div class="col-lg-4 col-md-4 position-relative">
+                        ${destacadoBadge}
+                        <div class="wishlist">
+                            <a class="tooltip_flip tooltip-effect-1" href="javascript:void(0);">+<span class="tooltip-content-flip"><span class="tooltip-back">Add to wishlist</span></span></a>
+                        </div>
+                        <div class="img_list">
+                            <a href="javascript:void(0);" onclick="app.showEventoDetail(${evento.id})">
+                                <img src="${imagenUrl}" alt="${evento.titulo}">
+                                <div class="short_info">
+                                    <i class="bi bi-calendar-event"></i>${evento.categoria_nombre || 'Evento'}
                                 </div>
-                            </div>
+                            </a>
                         </div>
-                        <div class="col-lg-6 col-md-6">
-                            <div class="tour_list_desc">
-                                <h3><strong>${evento.titulo}</strong></h3>
-                                ${evento.resumen ? `<p>${this.truncateText(evento.resumen, 120)}</p>` : ''}
-                                <ul class="add_info">
-                                    <li><div class="tooltip_styled tooltip-effect-4">
-                                        <span class="tooltip-item"><i class="bi bi-calendar"></i></span>
-                                        <div class="tooltip-content">${fecha.toLocaleDateString('es-ES')} - ${horaFormateada}</div>
-                                    </div></li>
-                                    ${evento.ciudad ? `<li><div class="tooltip_styled tooltip-effect-4">
-                                        <span class="tooltip-item"><i class="bi bi-geo-alt"></i></span>
-                                        <div class="tooltip-content">${evento.ciudad}${evento.pais ? ', ' + evento.pais : ''}</div>
-                                    </div></li>` : ''}
-                                    ${evento.categoria_nombre ? `<li><div class="tooltip_styled tooltip-effect-4">
-                                        <span class="tooltip-item"><i class="bi bi-tag"></i></span>
-                                        <div class="tooltip-content">${evento.categoria_nombre}</div>
-                                    </div></li>` : ''}
-                                    ${evento.centro_cultural_nombre ? `<li><div class="tooltip_styled tooltip-effect-4">
+                    </div>
+                    <div class="col-lg-6 col-md-6">
+                        <div class="tour_list_desc">
+                            <div class="rating">
+                                <i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star-fill voted"></i><i class="bi bi-star"></i>
+                                <small>(${Math.floor(Math.random() * 50) + 10})</small>
+                            </div>
+                            <h3><strong>${evento.titulo}</strong></h3>
+                            <p>${this.truncateText(evento.resumen || evento.descripcion || 'Descripción del evento cultural', 120)}</p>
+                            <ul class="add_info">
+                                <li>
+                                    <div class="tooltip_styled tooltip-effect-4">
+                                        <span class="tooltip-item"><i class="bi bi-clock"></i></span>
+                                        <div class="tooltip-content">
+                                            <h4>Horario</h4>
+                                            <strong>Fecha:</strong> ${fecha.toLocaleDateString('es-ES')}<br>
+                                            <strong>Hora:</strong> ${horaFormateada}
+                                        </div>
+                                    </div>
+                                </li>
+                                ${evento.centro_cultural_nombre ? `
+                                <li>
+                                    <div class="tooltip_styled tooltip-effect-4">
                                         <span class="tooltip-item"><i class="bi bi-building"></i></span>
-                                        <div class="tooltip-content">${evento.centro_cultural_nombre}</div>
-                                    </div></li>` : ''}
-                                </ul>
-                            </div>
+                                        <div class="tooltip-content">
+                                            <h4>Ubicación</h4>
+                                            ${evento.centro_cultural_nombre}<br>
+                                            ${evento.ciudad_nombre ? evento.ciudad_nombre + ', ' : ''}${evento.pais_nombre || ''}
+                                        </div>
+                                    </div>
+                                </li>
+                                ` : ''}
+                                <li>
+                                    <div class="tooltip_styled tooltip-effect-4">
+                                        <span class="tooltip-item"><i class="bi bi-tag"></i></span>
+                                        <div class="tooltip-content">
+                                            <h4>Categoría</h4>
+                                            ${evento.categoria_nombre || 'Evento Cultural'}
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
                         </div>
-                        <div class="col-lg-2 col-md-2">
-                            <div class="price_list">
-                                <div><span class="normal_price_list">${precio}</span></div>
-                                <p><a href="#" class="btn_1 outline" onclick="app.showEventoDetail(${evento.id})">Ver detalles</a></p>
-                                ${evento.latitud && evento.longitud ? `<p><a href="#" class="btn_1" onclick="viewEventOnMap(${evento.id})">Ver en mapa</a></p>` : ''}
+                    </div>
+                    <div class="col-lg-2 col-md-2">
+                        <div class="price_list">
+                            <div>
+                                ${precio !== 'Gratis' ? `
+                                    <sup>$</sup>${precio}
+                                    <small>*Por persona</small>
+                                ` : '<span style="color: var(--kt-success); font-weight: 600;">GRATIS</span>'}
+                                <p><a href="javascript:void(0);" onclick="app.showEventoDetail(${evento.id})" class="btn_1">Detalles</a></p>
                             </div>
                         </div>
                     </div>
@@ -173,22 +239,50 @@ class CalendarioApp {
         `;
     }
 
-
-
-
-
     showEventoDetail(eventoId) {
-        // TODO: Implementar modal o página de detalle
         console.log('Mostrar detalle del evento:', eventoId);
         alert('Funcionalidad de detalle en desarrollo');
     }
 
     showLoading(show) {
-        document.getElementById('loading').style.display = show ? 'block' : 'none';
-        document.getElementById('eventosContainer').style.display = show ? 'none' : 'block';
+        console.log('showLoading called with:', show);
+        
+        // Handle loading spinner
+        const loading = document.getElementById('loading');
+        if (loading) {
+            loading.style.display = show ? 'block' : 'none';
+            console.log('Loading element display set to:', loading.style.display);
+        } else {
+            console.warn('Loading element not found');
+        }
+        
+        // Handle main container
+        const container = document.getElementById('eventosContainer');
+        if (container) {
+            if (show) {
+                container.style.opacity = '0.5';
+            } else {
+                container.style.opacity = '1';
+                container.style.display = 'block';
+            }
+            console.log('Container visibility updated');
+        } else {
+            console.warn('Container element not found');
+        }
+        
+        // Ensure page content is visible
+        if (!show) {
+            // Force show main content areas
+            const mainAreas = ['header', '.container', 'footer'];
+            mainAreas.forEach(selector => {
+                const elements = document.querySelectorAll(selector);
+                elements.forEach(el => {
+                    el.style.visibility = 'visible';
+                    el.style.opacity = '1';
+                });
+            });
+        }
     }
-
-
 
     truncateText(text, maxLength) {
         if (text.length <= maxLength) return text;
@@ -210,13 +304,15 @@ class CalendarioApp {
                         pais: evento.pais_nombre || evento.pais || '',
                         provincia: evento.provincia_nombre || evento.provincia || '',
                         ciudad: evento.ciudad_nombre || evento.ciudad || '',
-                        imagen: evento.imagen_destacada ? `/calendario-cultural/${evento.imagen_destacada}` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=',
+                        imagen: evento.imagen_destacada ? `/calendario-cultural/${evento.imagen_destacada}` : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ci4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=',
                         slug: evento.meta_slug || evento.slug,
                         latitud: evento.latitud || evento.latitude || null,
                         longitud: evento.longitud || evento.longitude || null
                     }));
                     this.filteredEventos = [...this.eventos];
                     console.log('Loaded eventos:', this.eventos.length);
+                    
+                    this.loadLocationFilters();
                 } else {
                     console.warn('No events data in response');
                     this.eventos = [];
@@ -238,20 +334,27 @@ class CalendarioApp {
         const paises = [...new Set(this.eventos.map(e => e.pais).filter(p => p))].sort();
         const paisSelector = document.getElementById('paisSelectorFilter');
         
-        paises.forEach(pais => {
-            const option = document.createElement('option');
-            option.value = pais;
-            option.textContent = pais;
-            paisSelector.appendChild(option);
-        });
+        if (paisSelector) {
+            paisSelector.innerHTML = '<option value="">Todos los países</option>';
+            paises.forEach(pais => {
+                const option = document.createElement('option');
+                option.value = pais;
+                option.textContent = pais;
+                paisSelector.appendChild(option);
+            });
+        }
     }
     
     loadProvincias() {
         const provinciaSelector = document.getElementById('provinciaSelector');
         const ciudadSelector = document.getElementById('ciudadSelector');
         
-        provinciaSelector.innerHTML = '<option value="">Todas las provincias</option>';
-        ciudadSelector.innerHTML = '<option value="">Todas las ciudades</option>';
+        if (provinciaSelector) {
+            provinciaSelector.innerHTML = '<option value="">Todas las provincias</option>';
+        }
+        if (ciudadSelector) {
+            ciudadSelector.innerHTML = '<option value="">Todas las ciudades</option>';
+        }
         
         if (this.filters.pais) {
             const provincias = [...new Set(
@@ -261,18 +364,22 @@ class CalendarioApp {
                     .filter(p => p)
             )].sort();
             
-            provincias.forEach(provincia => {
-                const option = document.createElement('option');
-                option.value = provincia;
-                option.textContent = provincia;
-                provinciaSelector.appendChild(option);
-            });
+            if (provinciaSelector) {
+                provincias.forEach(provincia => {
+                    const option = document.createElement('option');
+                    option.value = provincia;
+                    option.textContent = provincia;
+                    provinciaSelector.appendChild(option);
+                });
+            }
         }
     }
     
     loadCiudades() {
         const ciudadSelector = document.getElementById('ciudadSelector');
-        ciudadSelector.innerHTML = '<option value="">Todas las ciudades</option>';
+        if (ciudadSelector) {
+            ciudadSelector.innerHTML = '<option value="">Todas las ciudades</option>';
+        }
         
         if (this.filters.pais && this.filters.provincia) {
             const ciudades = [...new Set(
@@ -282,17 +389,26 @@ class CalendarioApp {
                     .filter(c => c)
             )].sort();
             
-            ciudades.forEach(ciudad => {
-                const option = document.createElement('option');
-                option.value = ciudad;
-                option.textContent = ciudad;
-                ciudadSelector.appendChild(option);
-            });
+            if (ciudadSelector) {
+                ciudades.forEach(ciudad => {
+                    const option = document.createElement('option');
+                    option.value = ciudad;
+                    option.textContent = ciudad;
+                    ciudadSelector.appendChild(option);
+                });
+            }
         }
     }
     
     renderAllEventos() {
         const container = document.getElementById('eventosContainer');
+        console.log('renderAllEventos called, container:', container);
+        console.log('eventos length:', this.eventos.length);
+        
+        if (!container) {
+            console.error('eventosContainer not found!');
+            return;
+        }
         
         if (!this.eventos || this.eventos.length === 0) {
             container.innerHTML = `
@@ -307,8 +423,17 @@ class CalendarioApp {
             return;
         }
 
-        container.innerHTML = this.eventos.map(evento => this.createEventoCard(evento)).join('');
+        const eventosHTML = this.eventos.map(evento => this.createEventoCard(evento)).join('');
+        console.log('Generated HTML length:', eventosHTML.length);
+        container.innerHTML = eventosHTML;
         this.updateResultCount();
+        
+        // Force hide loading
+        const loading = document.getElementById('loading');
+        if (loading) {
+            loading.style.display = 'none';
+            console.log('Loading manually hidden after render');
+        }
     }
     
     applyFilters() {
@@ -324,6 +449,8 @@ class CalendarioApp {
     
     renderFilteredEventos() {
         const container = document.getElementById('eventosContainer');
+        if (!container) return;
+        
         if (this.filteredEventos.length === 0) {
             container.innerHTML = `
                 <div class="col-12">
@@ -335,110 +462,41 @@ class CalendarioApp {
                 </div>
             `;
         } else {
-            if (this.currentView === 'grid') {
-                container.className = 'row';
-                container.innerHTML = this.filteredEventos.map(evento => this.createEventoGridCard(evento)).join('');
-            } else {
-                container.className = '';
-                container.innerHTML = this.filteredEventos.map(evento => this.createEventoCard(evento)).join('');
-            }
+            container.innerHTML = this.filteredEventos.map(evento => this.createEventoCard(evento)).join('');
         }
         
         this.updateResultCount();
+        
+        // Force hide loading
+        const loading = document.getElementById('loading');
+        if (loading) {
+            loading.style.display = 'none';
+        }
     }
     
     setViewMode(mode) {
         this.currentView = mode;
         
-        // Update active button
         document.querySelectorAll('.bt_filters').forEach(btn => btn.classList.remove('active'));
-        document.querySelector(`[data-view="${mode}"]`).classList.add('active');
+        const activeBtn = document.querySelector(`[data-view="${mode}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
         
         const mapContainer = document.getElementById('collapseMap');
         const eventosContainer = document.getElementById('eventosContainer');
         const mapButton = document.querySelector('.btn-success');
         
         if (mode === 'map') {
-            mapContainer.classList.add('show');
-            eventosContainer.style.display = 'none';
-            mapButton.innerHTML = '<i class="bi bi-list me-2"></i>Ver lista';
+            if (mapContainer) mapContainer.classList.add('show');
+            if (eventosContainer) eventosContainer.style.display = 'none';
+            if (mapButton) mapButton.innerHTML = '<i class="bi bi-list me-2"></i>Ver lista';
             this.mapVisible = true;
             setTimeout(() => this.initMap(), 100);
         } else {
-            mapContainer.classList.remove('show');
-            eventosContainer.style.display = 'block';
-            mapButton.innerHTML = '<i class="bi bi-map me-2"></i>Ver en mapa';
+            if (mapContainer) mapContainer.classList.remove('show');
+            if (eventosContainer) eventosContainer.style.display = 'block';
+            if (mapButton) mapButton.innerHTML = '<i class="bi bi-map me-2"></i>Ver en mapa';
             this.mapVisible = false;
             this.renderFilteredEventos();
-        }
-    }
-    
-    createEventoGridCard(evento) {
-        const fecha = new Date(evento.fecha_inicio);
-        const dia = fecha.toLocaleDateString('es-ES', { day: '2-digit' });
-        const mes = fecha.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase();
-        const imagenUrl = evento.imagen || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4=';
-        const destacadoBadge = evento.destacado ? '<span class="ribbon_3 popular">Destacado</span>' : '';
-        const precio = evento.precio ? `$${evento.precio}` : 'Gratis';
-
-        return `
-            <div class="col-md-6 col-lg-4 mb-4">
-                <div class="box_grid wow fadeIn" data-wow-delay="0.1s">
-                    ${destacadoBadge}
-                    <figure>
-                        <img src="${imagenUrl}" class="img-fluid" alt="${evento.titulo}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjMDA3YmZmIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkV2ZW50bzwvdGV4dD48L3N2Zz4='">
-                        <div class="evento-fecha-corner">
-                            <div class="fecha-dia">${dia}</div>
-                            <div class="fecha-mes">${mes}</div>
-                        </div>
-                    </figure>
-                    <div class="wrapper">
-                        <div class="cat_nav">
-                            <div class="cat_nav_item">
-                                <a href="#"><i class="bi bi-tag"></i> ${evento.categoria_nombre || 'Evento'}</a>
-                            </div>
-                        </div>
-                        <h3><a href="#" onclick="app.showEventoDetail(${evento.id})">${evento.titulo}</a></h3>
-                        <p>${evento.resumen ? this.truncateText(evento.resumen, 100) : 'Sin descripción disponible'}...</p>
-                        <span class="price"><i class="bi bi-geo-alt"></i> ${evento.ciudad || 'Ubicación no disponible'}</span>
-                    </div>
-                    <ul>
-                        <li><i class="bi bi-currency-dollar"></i> ${precio}</li>
-                        <li><div class="score"><span>Fecha<em>${fecha.toLocaleDateString('es-ES')}</em></span></div></li>
-                        ${evento.latitud && evento.longitud ? `<li><a href="#" class="btn btn-sm btn-outline-primary" onclick="viewEventOnMap(${evento.id})"><i class="bi bi-geo-alt"></i> Ver en mapa</a></li>` : ''}
-                    </ul>
-                </div>
-            </div>
-        `;
-    }
-    
-    async setDefaultCountry() {
-        try {
-            // Detectar país por IP
-            const response = await fetch('https://ipapi.co/json/');
-            const data = await response.json();
-            const userCountry = data.country_name;
-            console.log('User country detected:', userCountry);
-            
-            const paisSelector = document.getElementById('paisSelectorFilter');
-            if (paisSelector && this.eventos.length > 0) {
-                const paises = [...new Set(this.eventos.map(e => e.pais).filter(p => p))].sort();
-                console.log('Available countries:', paises);
-                
-                // Buscar coincidencia exacta o parcial
-                let detectedCountry = paises.find(p => p === userCountry) || 
-                                    paises.find(p => p.includes('Ecuador'));
-                
-                if (detectedCountry) {
-                    paisSelector.value = detectedCountry;
-                    this.filters.pais = detectedCountry;
-                    this.loadProvincias();
-                    this.applyFilters();
-                    console.log('Default country set:', detectedCountry);
-                }
-            }
-        } catch (error) {
-            console.log('Could not detect country, showing all events');
         }
     }
     
@@ -451,6 +509,8 @@ class CalendarioApp {
     }
     
     initMap() {
+        if (typeof L === 'undefined') return;
+        
         if (!this.map) {
             this.map = L.map('map').setView([-0.2201641, -78.5123274], 6);
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -458,11 +518,9 @@ class CalendarioApp {
             }).addTo(this.map);
         }
         
-        // Clear existing markers
         this.markers.forEach(marker => this.map.removeLayer(marker));
         this.markers = [];
         
-        // Add markers for filtered events
         const eventsToShow = this.filteredEventos.length > 0 ? this.filteredEventos : this.eventos;
         eventsToShow.forEach(evento => {
             const lat = parseFloat(evento.latitud);
@@ -488,7 +546,6 @@ class CalendarioApp {
             }
         });
         
-        // Fit map to markers
         if (this.markers.length > 0) {
             const group = new L.featureGroup(this.markers);
             this.map.fitBounds(group.getBounds().pad(0.1));
@@ -496,22 +553,21 @@ class CalendarioApp {
             this.map.setView([-0.2201641, -78.5123274], 6);
         }
     }
-
 }
 
-// Toggle map view function
 function toggleMapView() {
     const app = window.app;
-    if (app.mapVisible) {
+    if (app && app.mapVisible) {
         app.setViewMode('list');
-    } else {
+    } else if (app) {
         app.setViewMode('map');
     }
 }
 
-// View event on map function
 function viewEventOnMap(eventoId) {
     const app = window.app;
+    if (!app) return;
+    
     const evento = app.eventos.find(e => e.id == eventoId);
     
     if (!evento) {
@@ -527,15 +583,12 @@ function viewEventOnMap(eventoId) {
         return;
     }
     
-    // Switch to map view
     toggleMapView();
     
-    // Wait for map to initialize then focus on the specific event
     setTimeout(() => {
         if (app.map) {
             app.map.setView([lat, lng], 16);
             
-            // Find and open the popup for this event
             app.markers.forEach(marker => {
                 const markerLatLng = marker.getLatLng();
                 if (Math.abs(markerLatLng.lat - lat) < 0.0001 && Math.abs(markerLatLng.lng - lng) < 0.0001) {
@@ -546,8 +599,7 @@ function viewEventOnMap(eventoId) {
     }, 500);
 }
 
-// Inicializar aplicación cuando el DOM esté listo
-// Comentado para evitar doble inicialización con city-theme-enhanced.js
-// document.addEventListener('DOMContentLoaded', () => {
-//     window.app = new CalendarioApp();
-// });
+// Initialize app
+document.addEventListener('DOMContentLoaded', () => {
+    window.app = new CalendarioApp();
+});

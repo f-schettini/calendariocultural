@@ -18,15 +18,17 @@ class CityThemeEnhanced {
 
     // Preloader
     initPreloader() {
+        // Hide preloader immediately when DOM is ready
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+            preloader.style.display = 'none';
+        }
+        
+        // Also hide on window load as backup
         window.addEventListener('load', () => {
             const preloader = document.getElementById('preloader');
             if (preloader) {
-                setTimeout(() => {
-                    preloader.style.opacity = '0';
-                    setTimeout(() => {
-                        preloader.style.display = 'none';
-                    }, 300);
-                }, 500);
+                preloader.style.display = 'none';
             }
         });
     }
@@ -489,8 +491,8 @@ class CalendarioAppEnhanced extends CalendarioApp {
     }
 }
 
-// Initialize enhanced app when DOM is ready
-document.addEventListener('DOMContentLoaded', () => {
-    // Replace the original app with enhanced version
-    window.app = new CalendarioAppEnhanced();
-});
+// Initialize enhanced app when DOM is ready - DISABLED to prevent conflicts
+// document.addEventListener('DOMContentLoaded', () => {
+//     // Replace the original app with enhanced version
+//     window.app = new CalendarioAppEnhanced();
+// });

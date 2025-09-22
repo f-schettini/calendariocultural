@@ -34,6 +34,7 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo $basePath; ?>assets/js/preloader-fix.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo $basePath; ?>app.config.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo $basePath; ?>assets/js/config.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo $basePath; ?>admin/assets/js/calendariocultural-admin.js?v=<?php echo time(); ?>"></script>

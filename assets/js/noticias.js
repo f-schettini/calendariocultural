@@ -44,6 +44,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.getElementById('noticiasContainer');
         const loading = document.getElementById('loading');
         
+        console.log('loadNoticias called, container:', container, 'loading:', loading);
+        
         // Show loading
         if (loading) {
             loading.style.display = 'block';
@@ -54,14 +56,24 @@ document.addEventListener('DOMContentLoaded', () => {
         
         // Simulate loading delay
         setTimeout(() => {
-            if (container) {
-                container.innerHTML = mockNoticias.map(noticia => createNoticiaCard(noticia)).join('');
-                updateCounts(mockNoticias.length);
-                container.style.display = 'block';
-            }
-            
-            if (loading) {
-                loading.style.display = 'none';
+            try {
+                if (container) {
+                    container.innerHTML = mockNoticias.map(noticia => createNoticiaCard(noticia)).join('');
+                    updateCounts(mockNoticias.length);
+                    container.style.display = 'block';
+                    console.log('Noticias loaded successfully');
+                }
+                
+                if (loading) {
+                    loading.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading noticias:', error);
+                if (loading) loading.style.display = 'none';
+                if (container) {
+                    container.style.display = 'block';
+                    container.innerHTML = '<div class="col-12"><div class="alert alert-warning">Error al cargar las noticias</div></div>';
+                }
             }
         }, 500);
     }

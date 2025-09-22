@@ -8,8 +8,7 @@ $additionalCSS = [
 ];
 $additionalJS = [
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-    'assets/js/app.js',
-    'assets/js/city-theme-enhanced.js'
+    'assets/js/app-simple.js'
 ];
 
 include 'includes/header.php';
@@ -36,16 +35,15 @@ include 'includes/header.php';
 </div>
 
 <!-- Main Content -->
+
 <div class="container margin_60">
     <div class="row">
         <!-- Left Sidebar -->
         <aside class="col-lg-3">
             <!-- Location Filters -->
             <div id="filters_col">
-                <a data-bs-toggle="collapse" href="#collapseLocation" aria-expanded="true" aria-controls="collapseLocation" id="location_filter_bt">
-                    <i class="bi bi-geo-alt"></i>Ubicación
-                </a>
-                <div class="collapse show" id="collapseLocation">
+                <a data-bs-toggle="collapse" href="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters" id="filters_col_bt">Filtros <i class="bi bi-funnel"></i></a>
+                <div class="collapse show" id="collapseFilters">
                     <div class="filter_type">
                         <h6>País</h6>
                         <select id="paisSelectorFilter" class="form-select mb-3">
@@ -85,44 +83,50 @@ include 'includes/header.php';
                     <li><a href="#"><i class="bi bi-camera"></i>Fotografía <span>(0)</span></a></li>
                     <li><a href="#"><i class="bi bi-book"></i>Literatura <span>(0)</span></a></li>
                     <li><a href="#"><i class="bi bi-film"></i>Cine <span>(0)</span></a></li>
-                    <li><a href="#"><i class="bi bi-building"></i>Arquitectura <span>(0)</span></a></li>
                 </ul>
             </div>
-            
         </aside>
-
         <!-- Main Content -->
         <div class="col-lg-9">
             <!-- Map -->
             <div class="collapse" id="collapseMap">
-                <div id="map" class="map" style="height: 400px; border-radius: 8px; margin-bottom: 20px;"></div>
+                <div id="map" style="height: 400px; border-radius: 8px; margin-bottom: 20px;"></div>
             </div>
-
+            
             <!-- Tools -->
             <div id="tools">
                 <div class="row justify-content-between">
-                    <div class="col-md-3 col-sm-4">
+                    <div class="col-md-3 col-sm-3">
                         <a href="#" class="btn btn-success" onclick="toggleMapView()"><i class="bi bi-map me-2"></i>Ver en mapa</a>
                     </div>
-                    <div class="col-md-6 col-sm-4 d-none d-sm-block text-end">
+                    <div class="col-md-6 col-sm-6">
+                        <div class="search_bar_list">
+                            <input type="text" class="form-control" placeholder="Buscar eventos..." id="searchInput">
+                            <input type="submit" value="" id="searchBtn">
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-3">
                         <a href="#" class="bt_filters" data-view="grid"><i class="bi bi-grid"></i></a>
                         <a href="#" class="bt_filters active" data-view="list"><i class="bi bi-list"></i></a>
                     </div>
                 </div>
             </div>
-
             <!-- Loading -->
             <div id="loading" class="text-center py-5" style="display: none;">
                 <div class="spinner-border text-primary" role="status">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
             </div>
-
             <!-- Events Container -->
             <div id="eventosContainer">
-                <!-- Eventos cargados dinámicamente -->
+                <!-- Contenido inicial mientras carga JavaScript -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando eventos...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Cargando eventos culturales...</p>
+                </div>
             </div>
-
             <!-- Pagination -->
             <nav aria-label="Page navigation" class="mt-4" id="paginacionContainer" style="display: none;">
                 <ul class="pagination justify-content-center" id="paginacion">
