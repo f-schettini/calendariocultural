@@ -1,25 +1,21 @@
 RewriteEngine On
 
-# Skip rewrite for static files
+# Exclude static files from rewrite rules
+RewriteCond %{REQUEST_URI} \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ [NC]
+RewriteRule .* - [L]
+
+# Handle specific routes for SEO-friendly URLs
+RewriteRule ^centros-culturales/?$ centros-culturales.php [NC,L]
+RewriteRule ^noticias/?$ noticias.php [NC,L]
+RewriteRule ^eventos/?$ index.php [NC,L]
+
+# Redirect to remove .php extension (only for existing files)
+RewriteCond %{THE_REQUEST} /([^.]+)\.php [NC]
 RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^.*$ - [L]
+RewriteRule ^ /%1 [NC,L,R]
 
-# Skip rewrite for directories
-RewriteCond %{REQUEST_FILENAME} -d
-RewriteRule ^.*$ - [L]
-
-# Test rule
-RewriteRule ^test-rewrite/?$ test-rewrite-simple.php [L]
-
-# Main pages
-RewriteRule ^nosotros/?$ nosotros.php [L]
-RewriteRule ^centros-culturales/?$ centros-culturales.php [L]
-RewriteRule ^noticias/?$ noticias.php [L]
-RewriteRule ^publicidad/?$ publicidad.php [L]
-RewriteRule ^contacto/?$ contacto.php [L]
-RewriteRule ^eventos/?$ index.php [L]
-
-# Detail pages
-RewriteRule ^centros-culturales/([^/]+)/?$ centros-culturales/index.php [L]
-RewriteRule ^noticias/([^/]+)/?$ noticias/index.php [L]
-RewriteRule ^eventos/([^/]+)/?$ eventos/index.php [L]
+# Internally rewrite back to .php (exclude existing files and directories)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_URI} !\.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ [NC]
+RewriteRule ^([^.]*)$ $1.php [NC,L]

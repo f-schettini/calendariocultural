@@ -5,7 +5,10 @@ $pageKeywords = $pageKeywords ?? 'eventos culturales, centros culturales, arte, 
 $currentPage = $currentPage ?? '';
 
 // Configure base path for development and production
-$basePath = defined('BASE_PATH') ? BASE_PATH : '/calendario-cultural/';
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'];
+$scriptPath = dirname($_SERVER['SCRIPT_NAME']);
+$basePath = $protocol . '://' . $host . $scriptPath . '/';
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -42,7 +45,11 @@ $basePath = defined('BASE_PATH') ? BASE_PATH : '/calendario-cultural/';
     <?php endif; ?>
     <?php if (isset($additionalCSS)): ?>
         <?php foreach ($additionalCSS as $css): ?>
-            <link href="<?php echo $css; ?>" rel="stylesheet">
+            <?php if (strpos($css, 'http') === 0): ?>
+                <link href="<?php echo $css; ?>" rel="stylesheet">
+            <?php else: ?>
+                <link href="<?php echo $basePath . $css; ?>" rel="stylesheet">
+            <?php endif; ?>
         <?php endforeach; ?>
     <?php endif; ?>
 </head>

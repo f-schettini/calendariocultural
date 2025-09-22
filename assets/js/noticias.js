@@ -1,261 +1,218 @@
-// Noticias JavaScript
+// Noticias - Frontend
+
 class NoticiasApp {
     constructor() {
         this.currentPage = 1;
-        this.itemsPerPage = 6;
-        this.currentCategory = '';
-        this.searchTerm = '';
-        this.noticias = [];
-        this.categorias = [];
+        this.currentLimit = 12;
+        this.currentPais = null;
+        this.currentSearch = '';
+        this.currentFilters = {};
         
         this.init();
     }
 
     async init() {
-        console.log('Initializing NoticiasApp...');
-        this.showLoading();
+        await this.loadInitialData();
+        this.bindEvents();
         await this.loadNoticias();
-        this.setupEventListeners();
-        this.hideLoading();
+    }
+
+    async loadInitialData() {
+        try {
+            // Cargar países
+            const paisesResponse = await calendarioAPI.getPaises();
+            if (paisesResponse.success) {
+                this.populatePaisSelector(paisesResponse.data);
+            }
+        } catch (error) {
+            console.error('Error loading initial data:', error);
+        }
+    }
+
+    populatePaisSelector(paises) {
+        const selector = document.getElementById('paisSelector');
+        selector.innerHTML = '<option value="">Todos los países</option>';
+        
+        paises.forEach(pais => {
+            const option = document.createElement('option');
+            option.value = pais.id;
+            option.textContent = pais.nombre;
+            selector.appendChild(option);
+        });
+    }
+
+    bindEvents() {
+        // Selector de país
+        document.getElementById('paisSelector').addEventListener('change', (e) => {
+            this.currentPais = e.target.value || null;
+            this.currentPage = 1;
+            this.loadNoticias();
+        });
+
+        // Búsqueda
+        document.getElementById('btnBuscar').addEventListener('click', () => {
+            this.performSearch();
+        });
+
+        document.getElementById('buscarInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.performSearch();
+            }
+        });
+
+        // Filtro de fecha
+        document.getElementById('fechaFiltro').addEventListener('change', () => {
+            this.updateFilters();
+        });
+    }
+
+    performSearch() {
+        this.currentSearch = document.getElementById('buscarInput').value.trim();
+        this.currentPage = 1;
+        this.loadNoticias();
+    }
+
+    updateFilters() {
+        const fecha = document.getElementById('fechaFiltro').value;
+        
+        this.currentFilters = {
+            fecha: fecha || null
+        };
+        
+        this.currentPage = 1;
+        this.loadNoticias();
     }
 
     async loadNoticias() {
-        console.log('Loading noticias from API...');
+        this.showLoading(true);
         
         try {
-            const apiUrl = '/calendario-cultural/api/public';
-            const response = await fetch(`${apiUrl}/noticias?limit=50`);
-            
-            if (response.ok) {
-                const data = await response.json();
-                console.log('API Response:', data);
-                
-                if (data.success && data.data) {
-                    this.noticias = data.data.map(noticia => ({
-                        ...noticia,
-                        imagen_principal: noticia.imagen_destacada || 'https://via.placeholder.com/600x300/007bff/ffffff?text=Noticia',
-                        categoria_nombre: noticia.categoria_nombre || 'General',
-                        autor: noticia.autor_nombre || noticia.autor || 'Redacción',
-                        vistas: parseInt(noticia.vistas) || 0,
-                        ciudad_nombre: noticia.ciudad_nombre || noticia.ciudad || ''
-                    }));
-                    
-                    // Extract unique categories
-                    const uniqueCategories = [...new Set(this.noticias.map(n => n.categoria_nombre).filter(c => c))];
-                    this.categorias = uniqueCategories.map((nombre, index) => ({ id: index + 1, nombre }));
-                    
-                    console.log('Loaded noticias:', this.noticias.length);
-                } else {
-                    console.warn('No news data in response');
-                    this.noticias = [];
-                    this.categorias = [];
-                }
+            const params = {
+                page: this.currentPage,
+                limit: this.currentLimit
+            };
+
+            if (this.currentFilters.fecha) {
+                params.fecha = this.currentFilters.fecha;
+            }
+
+            let response;
+            if (this.currentSearch) {
+                response = await calendarioAPI.buscarNoticias(this.currentSearch, params);
             } else {
-                console.error('API response not ok:', response.status);
-                this.noticias = [];
-                this.categorias = [];
+                response = await calendarioAPI.getNoticias(params);
+            }
+
+            if (response.success) {
+                this.renderNoticias(response.data);
+            } else {
+                this.showError('Error al cargar noticias');
             }
         } catch (error) {
-            console.error('Error loading noticias from API:', error);
-            this.noticias = [];
-            this.categorias = [];
+            console.error('Error loading noticias:', error);
+            this.showError('Error de conexión');
+        } finally {
+            this.showLoading(false);
         }
-        
-        console.log('Rendering components...');
-        this.renderCategorias();
-        this.renderNoticias();
-        this.renderRecentNews(this.noticias.slice(0, 3));
-        console.log('Noticias loaded successfully');
     }
 
-    renderCategorias() {
-        const container = document.getElementById('categoriasList');
-        if (!container) return;
-
-        let html = '<li><a href="#" data-categoria="" class="active">Todas las categorías</a></li>';
-        
-        this.categorias.forEach(categoria => {
-            html += `<li><a href="#" data-categoria="${categoria.id}">${categoria.nombre}</a></li>`;
-        });
-
-        container.innerHTML = html;
-    }
-
-    renderNoticias() {
+    renderNoticias(noticias) {
         const container = document.getElementById('noticiasContainer');
-        if (!container) return;
-
-        if (this.noticias.length === 0) {
+        
+        if (!noticias || noticias.length === 0) {
             container.innerHTML = `
-                <div class="empty-state">
-                    <i class="bi bi-newspaper"></i>
-                    <h3>No se encontraron noticias</h3>
-                    <p>No hay noticias disponibles en este momento.</p>
+                <div class="col-12">
+                    <div class="empty-state">
+                        <i class="bi bi-newspaper"></i>
+                        <h4>No hay noticias disponibles</h4>
+                        <p>No se encontraron noticias que coincidan con los criterios seleccionados.</p>
+                    </div>
                 </div>
             `;
             return;
         }
 
-        let html = '';
-        this.noticias.forEach((noticia, index) => {
-            const fecha = new Date(noticia.fecha_publicacion).toLocaleDateString('es-ES', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric'
-            });
+        container.innerHTML = noticias.map(noticia => this.createNoticiaCard(noticia)).join('');
+        
+        document.getElementById('noticiasCount').textContent = noticias.length;
+        
+        container.querySelectorAll('.noticia-card').forEach((card, index) => {
+            setTimeout(() => {
+                card.classList.add('kt-animate');
+            }, index * 100);
+        });
+    }
 
-            const imagenUrl = noticia.imagen_principal || 'https://via.placeholder.com/600x300/007bff/ffffff?text=Noticia';
-            const resumen = noticia.resumen || 'Sin resumen disponible';
+    createNoticiaCard(noticia) {
+        const fecha = new Date(noticia.fecha_publicacion);
+        const fechaFormateada = fecha.toLocaleDateString('es-ES', {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric'
+        });
 
-            html += `
-                <div class="post">
-                    <a href="noticias/${noticia.meta_slug || noticia.slug}" title="${noticia.titulo}">
-                        <img src="${imagenUrl}" alt="${noticia.titulo}" class="img-fluid">
-                    </a>
-                    <div class="post_info clearfix">
-                        <div class="post-left">
-                            <ul>
-                                <li><i class="bi bi-calendar"></i> ${fecha}</li>
-                                ${noticia.categoria_nombre ? `<li><i class="bi bi-folder"></i> En <a href="#" data-categoria="${noticia.categoria_id || ''}">${noticia.categoria_nombre}</a></li>` : ''}
-                                ${noticia.ciudad_nombre ? `<li><i class="bi bi-geo-alt"></i> ${noticia.ciudad_nombre}</li>` : ''}
-                                ${noticia.autor ? `<li><i class="bi bi-person"></i> Por ${noticia.autor}</li>` : ''}
-                            </ul>
-                        </div>
-                        <div class="post-right">
-                            <i class="bi bi-eye"></i> ${noticia.vistas || 0} vistas
+        const imagenUrl = noticia.imagen_destacada 
+            ? `${APP_CONFIG.baseUrl}/${noticia.imagen_destacada}` 
+            : 'https://via.placeholder.com/300x200?text=Noticia';
+
+        return `
+            <div class="col-sm-6 col-lg-4 col-xl-3 mb-4">
+                <div class="noticia-card" onclick="app.showNoticiaDetail(${noticia.id})">
+                    <div class="noticia-image-container">
+                        <img src="${imagenUrl}" class="noticia-imagen" alt="${noticia.titulo}">
+                        <div class="noticia-fecha-corner">
+                            <div class="fecha-publicacion">${fechaFormateada}</div>
                         </div>
                     </div>
-                    <h2><a href="noticias/${noticia.meta_slug || noticia.slug}">${noticia.titulo}</a></h2>
-                    <p>${resumen}</p>
-                    <a href="noticias/${noticia.meta_slug || noticia.slug}" class="btn_1" title="${noticia.titulo}">Leer más</a>
+                    
+                    <div class="noticia-content">
+                        <div class="noticia-header">
+                            <h5 class="noticia-titulo">${noticia.titulo}</h5>
+                        </div>
+                        
+                        ${noticia.resumen ? `<p class="noticia-descripcion">${this.truncateText(noticia.resumen, 100)}</p>` : ''}
+                        
+                        <div class="noticia-footer">
+                            ${noticia.autor ? `
+                                <div class="noticia-autor">
+                                    <i class="bi bi-person me-1"></i>${noticia.autor}
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
                 </div>
-            `;
-
-            if (index < this.noticias.length - 1) {
-                html += '<hr>';
-            }
-        });
-
-        container.innerHTML = html;
+            </div>
+        `;
     }
 
-    renderRecentNews(noticias) {
-        const container = document.getElementById('recentNews');
-        if (!container) return;
-
-        let html = '';
-        noticias.forEach(noticia => {
-            const fecha = new Date(noticia.fecha_publicacion).toLocaleDateString('es-ES', {
-                day: 'numeric',
-                month: 'short',
-                year: 'numeric'
-            });
-
-            html += `
-                <li>
-                    <i class="bi bi-calendar"></i> ${fecha}
-                    <div><a href="noticias/${noticia.meta_slug || noticia.slug}">${noticia.titulo}</a></div>
-                </li>
-            `;
-        });
-
-        container.innerHTML = html;
+    showNoticiaDetail(noticiaId) {
+        console.log('Mostrar detalle de la noticia:', noticiaId);
     }
 
-    setupEventListeners() {
-        // Search functionality
-        const searchBtn = document.getElementById('searchBtn');
-        const searchInput = document.getElementById('searchInput');
-        
-        if (searchBtn) {
-            searchBtn.addEventListener('click', () => this.handleSearch());
-        }
-        
-        if (searchInput) {
-            searchInput.addEventListener('keypress', (e) => {
-                if (e.key === 'Enter') {
-                    this.handleSearch();
-                }
-            });
-        }
-
-        // Category filters
-        document.addEventListener('click', (e) => {
-            if (e.target.matches('#categoriasList a')) {
-                e.preventDefault();
-                this.handleCategoryFilter(e.target);
-            }
-        });
+    showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'block' : 'none';
+        document.getElementById('noticiasContainer').style.display = show ? 'none' : 'block';
     }
 
-    handleSearch() {
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) {
-            this.searchTerm = searchInput.value.trim().toLowerCase();
-            this.currentPage = 1;
-            this.currentCategory = ''; // Reset category when searching
-            // Update active category
-            document.querySelectorAll('#categoriasList a').forEach(a => a.classList.remove('active'));
-            document.querySelector('#categoriasList a[data-categoria=""]').classList.add('active');
-            this.filterAndRenderNoticias();
-        }
+    showError(message) {
+        const container = document.getElementById('noticiasContainer');
+        container.innerHTML = `
+            <div class="col-12">
+                <div class="alert alert-danger text-center">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <strong>Error:</strong> ${message}
+                </div>
+            </div>
+        `;
     }
 
-    handleCategoryFilter(element) {
-        // Update active state
-        document.querySelectorAll('#categoriasList a').forEach(a => a.classList.remove('active'));
-        element.classList.add('active');
-        
-        this.currentCategory = element.dataset.categoria;
-        this.currentPage = 1;
-        this.searchTerm = ''; // Reset search when filtering by category
-        const searchInput = document.getElementById('searchInput');
-        if (searchInput) searchInput.value = '';
-        this.filterAndRenderNoticias();
-    }
-
-    filterAndRenderNoticias() {
-        let filteredNoticias = [...this.noticias];
-        
-        // Apply search filter
-        if (this.searchTerm) {
-            filteredNoticias = filteredNoticias.filter(noticia => 
-                noticia.titulo.toLowerCase().includes(this.searchTerm) ||
-                noticia.resumen.toLowerCase().includes(this.searchTerm) ||
-                noticia.categoria_nombre.toLowerCase().includes(this.searchTerm)
-            );
-        }
-        
-        // Apply category filter
-        if (this.currentCategory) {
-            const categoryName = this.categorias.find(c => c.id == this.currentCategory)?.nombre;
-            if (categoryName) {
-                filteredNoticias = filteredNoticias.filter(noticia => 
-                    noticia.categoria_nombre === categoryName
-                );
-            }
-        }
-        
-        // Update noticias for rendering
-        const originalNoticias = this.noticias;
-        this.noticias = filteredNoticias;
-        this.renderNoticias();
-        this.noticias = originalNoticias; // Restore original data
-    }
-
-    showLoading() {
-        const loading = document.getElementById('loading');
-        if (loading) loading.style.display = 'block';
-    }
-
-    hideLoading() {
-        const loading = document.getElementById('loading');
-        if (loading) loading.style.display = 'none';
+    truncateText(text, maxLength) {
+        if (text.length <= maxLength) return text;
+        return text.substring(0, maxLength) + '...';
     }
 }
 
-// Initialize when DOM is loaded
+// Inicializar aplicación
 document.addEventListener('DOMContentLoaded', () => {
-    console.log('DOM loaded, initializing NoticiasApp...');
-    new NoticiasApp();
+    window.app = new NoticiasApp();
 });

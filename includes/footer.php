@@ -2,7 +2,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-md-4 col-sm-12">
-                    <p><img src="imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural" id="logo"></p>
+                    <p><img src="<?php echo $basePath; ?>imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural" id="logo"></p>
                     <p>Plataforma líder en la promoción y difusión de eventos culturales. Conectamos a las personas con la riqueza cultural de su región.</p>
                 </div>
                 <div class="col-md-4 col-sm-12">
@@ -34,15 +34,19 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="app.config.js"></script>
-    <script src="assets/js/config.js"></script>
-    <script src="admin/assets/js/calendariocultural-admin.js"></script>
-    <script src="assets/js/api.js"></script>
-    <script src="assets/js/responsive-menu.js"></script>
-    <script src="assets/js/city-header.js"></script>
+    <script src="<?php echo $basePath; ?>app.config.js"></script>
+    <script src="<?php echo $basePath; ?>assets/js/config.js"></script>
+    <script src="<?php echo $basePath; ?>admin/assets/js/calendariocultural-admin.js"></script>
+    <script src="<?php echo $basePath; ?>assets/js/api.js"></script>
+
+    <script src="<?php echo $basePath; ?>assets/js/city-header.js"></script>
     <?php if (isset($additionalJS)): ?>
         <?php foreach ($additionalJS as $js): ?>
-            <script src="<?php echo $js; ?>"></script>
+            <?php if (strpos($js, 'http') === 0): ?>
+                <script src="<?php echo $js; ?>"></script>
+            <?php else: ?>
+                <script src="<?php echo $basePath . $js; ?>"></script>
+            <?php endif; ?>
         <?php endforeach; ?>
     <?php endif; ?>
 </body>

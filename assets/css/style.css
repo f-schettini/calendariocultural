@@ -211,6 +211,179 @@ body {
     align-items: center;
 }
 
+/* Centro Cultural Cards */
+.centro-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.centro-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+
+.centro-image-container {
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+}
+
+.centro-imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.centro-card:hover .centro-imagen {
+    transform: scale(1.1);
+}
+
+.centro-content {
+    padding: 1.25rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.centro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    gap: 0.5rem;
+}
+
+.centro-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--kt-gray-900);
+    line-height: 1.3;
+    margin: 0;
+    flex-grow: 1;
+}
+
+.centro-tipo-badge {
+    background: linear-gradient(135deg, var(--kt-info) 0%, var(--kt-info-active) 100%);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+}
+
+.centro-descripcion {
+    color: var(--kt-gray-600);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+}
+
+.centro-footer {
+    margin-top: auto;
+}
+
+.centro-ubicacion, .centro-contacto {
+    color: var(--kt-gray-500);
+    font-size: 0.8rem;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+}
+
+/* Noticia Cards */
+.noticia-card {
+    background: white;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.noticia-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+}
+
+.noticia-image-container {
+    position: relative;
+    overflow: hidden;
+    height: 200px;
+}
+
+.noticia-imagen {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+}
+
+.noticia-card:hover .noticia-imagen {
+    transform: scale(1.1);
+}
+
+.noticia-fecha-corner {
+    position: absolute;
+    bottom: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.7rem;
+}
+
+.noticia-content {
+    padding: 1.25rem;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.noticia-header {
+    margin-bottom: 0.75rem;
+}
+
+.noticia-titulo {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--kt-gray-900);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.noticia-descripcion {
+    color: var(--kt-gray-600);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    flex-grow: 1;
+}
+
+.noticia-footer {
+    margin-top: auto;
+}
+
+.noticia-autor {
+    color: var(--kt-gray-500);
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+}
+
 .evento-destacado {
     position: absolute;
     top: 1rem;

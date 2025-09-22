@@ -95,6 +95,22 @@ class CalendarioAPI {
         return this.request(`/centros-culturales/destacados?limit=${limit}`);
     }
 
+    async getCentrosCulturalesPorPais(paisId, params = {}) {
+        const queryString = new URLSearchParams(params).toString();
+        const endpoint = `/centros-culturales/pais/${paisId}${queryString ? '?' + queryString : ''}`;
+        return this.request(endpoint);
+    }
+
+    async getTiposCentrosCulturales() {
+        return this.request('/tipos-centros-culturales');
+    }
+
+    async buscarCentrosCulturales(query, params = {}) {
+        const allParams = { q: query, ...params };
+        const queryString = new URLSearchParams(allParams).toString();
+        return this.request(`/centros-culturales/search?${queryString}`);
+    }
+
     // Noticias
     async getNoticias(params = {}) {
         const queryString = new URLSearchParams(params).toString();
@@ -104,6 +120,12 @@ class CalendarioAPI {
 
     async getNoticiasDestacadas(limit = 5) {
         return this.request(`/noticias/destacadas?limit=${limit}`);
+    }
+
+    async buscarNoticias(query, params = {}) {
+        const allParams = { q: query, ...params };
+        const queryString = new URLSearchParams(allParams).toString();
+        return this.request(`/noticias/search?${queryString}`);
     }
 
     // Health check
