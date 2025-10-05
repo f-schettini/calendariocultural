@@ -26,8 +26,19 @@ class EventoController {
             if (isset($_GET['pais_id'])) $filters['e.pais_id'] = $_GET['pais_id'];
             if (isset($_GET['estado'])) $filters['e.estado'] = $_GET['estado'];
             
+            // Debug para verificar parámetros
+            if (isset($_GET['debug'])) {
+                error_log("EventoController::index - Params: limit=$limit, page=$page, offset=$offset");
+                error_log("EventoController::index - Filters: " . json_encode($filters));
+            }
+            
             $eventos = $this->eventoModel->findAllWithDetails($limit, $offset, $filters);
             $total = $this->eventoModel->countWithFilters($filters);
+            
+            // Debug para verificar resultados
+            if (isset($_GET['debug'])) {
+                error_log("EventoController::index - Found " . count($eventos) . " eventos, total: $total");
+            }
             
             $pagination = [
                 'current_page' => $page,
@@ -40,7 +51,8 @@ class EventoController {
             
         } catch (Exception $e) {
             error_log("Error en index eventos: " . $e->getMessage());
-            Response::error('Error al obtener eventos');
+            error_log("Stack trace: " . $e->getTraceAsString());
+            Response::error('Error al obtener eventos: ' . $e->getMessage());
         }
     }
     

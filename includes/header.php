@@ -7,9 +7,14 @@ $currentPage = $currentPage ?? '';
 // Configure base path for development and production
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'];
-$scriptPath = dirname($_SERVER['SCRIPT_NAME']);
-// Fix double slash issue in production
-$basePath = $protocol . '://' . $host . rtrim($scriptPath, '/') . '/';
+$isProduction = !in_array($host, ['localhost', '127.0.0.1']);
+
+if ($isProduction) {
+    $basePath = $protocol . '://' . $host . '/';
+} else {
+    $scriptPath = dirname($_SERVER['SCRIPT_NAME']);
+    $basePath = $protocol . '://' . $host . rtrim($scriptPath, '/') . '/';
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -75,22 +80,22 @@ $basePath = $protocol . '://' . $host . rtrim($scriptPath, '/') . '/';
             <div class="row">
                 <div class="col-6">
                     <div id="logo_home">
-                        <a href="<?php echo $basePath; ?>" title="Calendario Cultural"><img src="<?php echo $basePath; ?>imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural" id="logo"></a>
+                        <a href="<?php echo rtrim($basePath, '/'); ?>/" title="Calendario Cultural"><img src="<?php echo rtrim($basePath, '/'); ?>/imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural" id="logo"></a>
                     </div>
                 </div>
                 <nav class="col-6">
                     <a class="cmn-toggle-switch cmn-toggle-switch__htx open_close" href="javascript:void(0);"><span>Menu mobile</span></a>
                     <div class="main-menu">
                         <div id="header_menu">
-                            <img src="<?php echo $basePath; ?>imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural">
+                            <img src="<?php echo rtrim($basePath, '/'); ?>/imgs/logo-260.png" width="160" height="34" alt="Calendario Cultural">
                         </div>
                         <a href="#" class="open_close" id="close_in"><i class="bi bi-x"></i></a>
                         <ul>
-                            <li><a href="<?php echo $basePath; ?>centros-culturales" class="<?php echo ($currentPage === 'centros-culturales') ? 'active' : ''; ?>">Centros Culturales</a></li>
-                            <li><a href="<?php echo $basePath; ?>noticias" class="<?php echo ($currentPage === 'noticias') ? 'active' : ''; ?>">Noticias</a></li>                            
-                            <li><a href="<?php echo $basePath; ?>nosotros" class="<?php echo ($currentPage === 'nosotros') ? 'active' : ''; ?>">Nosotros</a></li>
-                            <li><a href="<?php echo $basePath; ?>publicidad" class="<?php echo ($currentPage === 'publicidad') ? 'active' : ''; ?>">Publicidad</a></li>
-                            <li><a href="<?php echo $basePath; ?>contacto" class="<?php echo ($currentPage === 'contacto') ? 'active' : ''; ?>">Contacto</a></li>
+                            <li><a href="<?php echo rtrim($basePath, '/'); ?>/centros-culturales" class="<?php echo ($currentPage === 'centros-culturales') ? 'active' : ''; ?>">Centros Culturales</a></li>
+                            <li><a href="<?php echo rtrim($basePath, '/'); ?>/noticias" class="<?php echo ($currentPage === 'noticias') ? 'active' : ''; ?>">Noticias</a></li>                            
+                            <li><a href="<?php echo rtrim($basePath, '/'); ?>/nosotros" class="<?php echo ($currentPage === 'nosotros') ? 'active' : ''; ?>">Nosotros</a></li>
+                            <li><a href="<?php echo rtrim($basePath, '/'); ?>/publicidad" class="<?php echo ($currentPage === 'publicidad') ? 'active' : ''; ?>">Publicidad</a></li>
+                            <li><a href="<?php echo rtrim($basePath, '/'); ?>/contacto" class="<?php echo ($currentPage === 'contacto') ? 'active' : ''; ?>">Contacto</a></li>
                         </ul>
                     </div>
                 </nav>

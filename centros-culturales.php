@@ -28,7 +28,7 @@ include 'includes/header.php';
             <div class="col-md-6">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0 justify-content-md-end">
-                        <li class="breadcrumb-item"><a href="<?php echo $basePath; ?>">Inicio</a></li>
+                        <li class="breadcrumb-item"><a href="<?php echo rtrim($basePath, '/'); ?>/">Inicio</a></li>
                         <li class="breadcrumb-item active">Centros Culturales</li>
                     </ol>
                 </nav>

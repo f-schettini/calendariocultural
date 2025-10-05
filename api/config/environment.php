@@ -6,11 +6,20 @@ class Environment {
     
     private static function loadConfig() {
         if (self::$config === null) {
-            // Configuración por defecto para desarrollo
+            // Detectar si estamos en producción
+            $isProduction = !in_array($_SERVER['HTTP_HOST'], ['localhost', '127.0.0.1', 'localhost:8080']) && 
+                           !strpos($_SERVER['REQUEST_URI'], '/calendario-cultural/');
+            
             self::$config = [
-                'production' => false,
+                'production' => $isProduction,
                 'database' => [
                     'development' => [
+                        'host' => 'localhost',
+                        'name' => 'calendariocultural',
+                        'user' => 'root',
+                        'pass' => ''
+                    ],
+                    'production' => [
                         'host' => 'localhost',
                         'name' => 'calendariocultural',
                         'user' => 'root',
@@ -24,6 +33,13 @@ class Environment {
                         'api' => 'http://localhost/calendario-cultural/api',
                         'web' => 'http://localhost/calendario-cultural/web',
                         'react' => 'http://localhost:3000'
+                    ],
+                    'production' => [
+                        'base' => '',
+                        'admin' => '/admin',
+                        'api' => '/api',
+                        'web' => '/web',
+                        'react' => ''
                     ]
                 ],
                 'cors' => [
@@ -31,6 +47,9 @@ class Environment {
                         'http://localhost:3000',
                         'http://localhost/calendario-cultural',
                         'http://localhost'
+                    ],
+                    'production' => [
+                        '*'
                     ]
                 ],
                 'logs' => [

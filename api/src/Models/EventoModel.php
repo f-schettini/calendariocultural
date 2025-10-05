@@ -7,21 +7,35 @@ class EventoModel extends BaseModel {
     protected $table = 'eventos';
     
     public function findAllWithDetails($limit = 20, $offset = 0, $filters = []) {
-        $eventos = [];
-        
-        // Obtener eventos únicos
-        $eventos = array_merge($eventos, $this->getUniqueEvents());
-        
-        // Obtener eventos recurrentes expandidos
-        $eventos = array_merge($eventos, $this->getRecurrentEventsExpanded());
-        
-        // Ordenar por fecha
-        usort($eventos, function($a, $b) {
-            return strtotime($a['evento_fecha']) - strtotime($b['evento_fecha']);
-        });
-        
-        // Aplicar paginación
-        return array_slice($eventos, $offset, $limit);
+        try {
+            $eventos = [];
+            
+            // Obtener eventos únicos
+            $eventosUnicos = $this->getUniqueEvents();
+            if ($eventosUnicos) {
+                $eventos = array_merge($eventos, $eventosUnicos);
+            }
+            
+            // Obtener eventos recurrentes expandidos
+            $eventosRecurrentes = $this->getRecurrentEventsExpanded();
+            if ($eventosRecurrentes) {
+                $eventos = array_merge($eventos, $eventosRecurrentes);
+            }
+            
+            // Ordenar por fecha
+            if (!empty($eventos)) {
+                usort($eventos, function($a, $b) {
+                    return strtotime($a['evento_fecha']) - strtotime($b['evento_fecha']);
+                });
+            }
+            
+            // Aplicar paginación
+            return array_slice($eventos, $offset, $limit);
+            
+        } catch (Exception $e) {
+            error_log("Error en findAllWithDetails: " . $e->getMessage());
+            return [];
+        }
     }
     
     private function getUniqueEvents($destacados = false) {

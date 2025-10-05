@@ -86,7 +86,13 @@ class CalendarioAppEnhanced {
         console.log('Loading eventos...');
         
         try {
-            const response = await fetch(`${window.location.origin}/api/public/eventos?limit=50`);
+            // Detectar URL base correcta
+            const isProduction = !window.location.hostname.includes('localhost');
+            const baseUrl = isProduction ? '' : '/calendario-cultural';
+            const apiUrl = `${window.location.origin}${baseUrl}/api/public/eventos?limit=50`;
+            
+            console.log('API URL:', apiUrl);
+            const response = await fetch(apiUrl);
             
             if (response.ok) {
                 const data = await response.json();
@@ -102,12 +108,19 @@ class CalendarioAppEnhanced {
                     this.filteredEventos = [];
                 }
             } else {
-                console.error('API response not ok:', response.status);
+                console.error('API response not ok:', response.status, response.statusText);
+                const errorText = await response.text();
+                console.error('Error response:', errorText);
                 this.eventos = [];
                 this.filteredEventos = [];
             }
         } catch (error) {
             console.error('Error loading eventos:', error);
+            console.error('Error details:', {
+                message: error.message,
+                stack: error.stack,
+                apiUrl: apiUrl
+            });
             this.eventos = [];
             this.filteredEventos = [];
         }
@@ -622,12 +635,12 @@ class CalendarioAppEnhanced {
         
         // Create modal HTML
         const modalHTML = `
-            <div class="modal fade" id="eventoModal" tabindex="-1">
+            <div class="modal fade" id="eventoModal" tabindex="-1" style="z-index: 9999;">
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">${evento.titulo}</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="window.app.closeModal();"></button>
                         </div>
                         <div class="modal-body">
                             <div class="row">
@@ -650,8 +663,8 @@ class CalendarioAppEnhanced {
                             ${evento.descripcion ? `<div class="mt-3"><h6>Descripción</h6><div>${evento.descripcion}</div></div>` : ''}
                         </div>
                         <div class="modal-footer">
-                            ${evento.latitud && evento.longitud ? `<button type="button" class="btn btn-outline-info" onclick="app.viewEventOnMap(${evento.id}); bootstrap.Modal.getInstance(document.getElementById('eventoModal')).hide();">Ver en Mapa</button>` : ''}
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            ${evento.latitud && evento.longitud ? `<button type="button" class="btn btn-outline-info" onclick="app.viewEventOnMap(${evento.id}); app.closeModal();">Ver en Mapa</button>` : ''}
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="window.app.closeModal();">Cerrar</button>
                         </div>
                     </div>
                 </div>
@@ -668,13 +681,56 @@ class CalendarioAppEnhanced {
         document.body.insertAdjacentHTML('beforeend', modalHTML);
         
         // Show modal
-        const modal = new bootstrap.Modal(document.getElementById('eventoModal'));
-        modal.show();
+        setTimeout(() => {
+            if (typeof bootstrap !== 'undefined') {
+                const modal = new bootstrap.Modal(document.getElementById('eventoModal'));
+                modal.show();
+            } else {
+                // Fallback si Bootstrap no está disponible
+                const modal = document.getElementById('eventoModal');
+                modal.style.display = 'block';
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Agregar backdrop
+                const backdrop = document.createElement('div');
+                backdrop.className = 'modal-backdrop fade show';
+                backdrop.id = 'eventoModalBackdrop';
+                backdrop.onclick = () => this.closeModal();
+                document.body.appendChild(backdrop);
+                
+                // Cerrar con ESC
+                const escHandler = (e) => {
+                    if (e.key === 'Escape') {
+                        this.closeModal();
+                        document.removeEventListener('keydown', escHandler);
+                    }
+                };
+                document.addEventListener('keydown', escHandler);
+            }
+        }, 100);
     }
 
     truncateText(text, maxLength) {
         if (!text || text.length <= maxLength) return text || '';
         return text.substring(0, maxLength) + '...';
+    }
+
+    closeModal() {
+        const modal = document.getElementById('eventoModal');
+        if (modal) {
+            if (typeof bootstrap !== 'undefined') {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) bsModal.hide();
+            } else {
+                modal.style.display = 'none';
+                document.body.classList.remove('modal-open');
+                
+                // Remover backdrop
+                const backdrop = document.getElementById('eventoModalBackdrop');
+                if (backdrop) backdrop.remove();
+            }
+        }
     }
 
     showError() {

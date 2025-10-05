@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../Utils/Response.php';
+require_once __DIR__ . '/../Utils/Cache.php';
+
 class CentroCulturalController {
     private $db;
     
@@ -24,7 +27,7 @@ class CentroCulturalController {
             $params[] = $ciudad_id;
         }
         
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre,
                        m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM centros_culturales cc
@@ -40,15 +43,25 @@ class CentroCulturalController {
         $params[] = $limit;
         $params[] = $offset;
         
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-        $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute($params);
+            $centros = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            error_log("Error en CentroCulturalController::index: " . $e->getMessage());
+            Response::error('Error al obtener centros culturales');
+            return;
+        }
         
         // Contar total
-        $countSql = "SELECT COUNT(*) FROM centros_culturales cc $where";
-        $countStmt = $this->db->prepare($countSql);
-        $countStmt->execute(array_slice($params, 0, -2));
-        $total = $countStmt->fetchColumn();
+        try {
+            $countSql = "SELECT COUNT(*) FROM centros_culturales cc $where";
+            $countStmt = $this->db->prepare($countSql);
+            $countStmt->execute(array_slice($params, 0, -2));
+            $total = $countStmt->fetchColumn();
+        } catch (Exception $e) {
+            $total = count($centros);
+        }
         
         Response::success($centros, 'Centros culturales obtenidos exitosamente', [
             'current_page' => $page,
@@ -59,7 +72,7 @@ class CentroCulturalController {
     }
     
     public function show($id) {
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre,
                        m.titulo as meta_titulo, m.descripcion as meta_descripcion, m.keywords as meta_keywords, m.slug as meta_slug
                 FROM centros_culturales cc
@@ -70,9 +83,15 @@ class CentroCulturalController {
                 LEFT JOIN metatags m ON cc.id = m.entidad_id AND m.entidad_tipo = 'centro_cultural'
                 WHERE cc.id = ? AND cc.estado = 1";
         
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute([$id]);
-        $centro = $stmt->fetch(PDO::FETCH_ASSOC);
+        try {
+            $stmt = $this->db->prepare($sql);
+            $stmt->execute([$id]);
+            $centro = $stmt->fetch(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            error_log("Error en CentroCulturalController::show: " . $e->getMessage());
+            Response::error('Error al obtener centro cultural');
+            return;
+        }
         
         if (!$centro) {
             Response::error('Centro cultural no encontrado', 404);
@@ -87,7 +106,7 @@ class CentroCulturalController {
         $centros = Cache::get($cacheKey);
         
         if ($centros === null) {
-            $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+            $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                            pr.nombre as provincia_nombre, p.nombre as pais_nombre
                     FROM centros_culturales cc
                     LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
@@ -111,7 +130,7 @@ class CentroCulturalController {
     public function destacadosPorPais($paisId) {
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 10;
         
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
@@ -134,7 +153,7 @@ class CentroCulturalController {
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
         $offset = ($page - 1) * $limit;
         
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
@@ -157,7 +176,7 @@ class CentroCulturalController {
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
         $offset = ($page - 1) * $limit;
         
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id
@@ -180,7 +199,7 @@ class CentroCulturalController {
         $limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
         $offset = ($page - 1) * $limit;
         
-        $sql = "SELECT cc.*, tc.nombre as tipo_centro_nombre, c.nombre as ciudad_nombre, 
+        $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, 
                        pr.nombre as provincia_nombre, p.nombre as pais_nombre
                 FROM centros_culturales cc
                 LEFT JOIN tipos_centros tc ON cc.tipo_centro_id = tc.id

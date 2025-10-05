@@ -36,7 +36,13 @@ class CentrosCulturalesApp {
         container.style.display = 'none';
         
         try {
-            const response = await fetch(`${window.location.origin}/api/public/centros-culturales`);
+            // Detectar URL base correcta
+            const isProduction = !window.location.hostname.includes('localhost');
+            const baseUrl = isProduction ? '' : '/calendario-cultural';
+            const apiUrl = `${window.location.origin}${baseUrl}/api/public/centros-culturales`;
+            
+            console.log('API URL:', apiUrl);
+            const response = await fetch(apiUrl);
             if (response.ok) {
                 const data = await response.json();
                 if (data.success && data.data) {
@@ -300,6 +306,10 @@ class CentrosCulturalesApp {
                                 <small class="text-muted">${centro.telefono}</small>
                             </div>` : ''}
                         </div>
+                            <div class="mt-2">
+                                <button class="btn btn-primary btn-sm" onclick="centrosApp.showCentroDetail(${centro.id})">Ver Detalles</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -421,6 +431,9 @@ class CentrosCulturalesApp {
                             <p class="mb-1"><i class="bi bi-building"></i> ${centro.tipo_nombre || 'Centro Cultural'}</p>
                             ${centro.direccion ? `<p class="mb-1"><i class="bi bi-geo-alt"></i> ${centro.direccion}</p>` : ''}
                             <p class="mb-0"><i class="bi bi-map"></i> ${centro.ciudad_nombre}, ${centro.pais_nombre}</p>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-primary" onclick="centrosApp.showCentroDetail(${centro.id}); this.closest('.leaflet-popup').style.display='none';">Ver Detalles</button>
+                            </div>
                         </div>
                     `)
                     .addTo(this.map);
@@ -432,6 +445,100 @@ class CentrosCulturalesApp {
         if (this.markers.length > 0) {
             const group = new L.featureGroup(this.markers);
             this.map.fitBounds(group.getBounds().pad(0.1));
+        }
+    }
+
+    showCentroDetail(centroId) {
+        const centro = this.centros.find(c => c.id == centroId);
+        if (!centro) {
+            alert('Centro cultural no encontrado');
+            return;
+        }
+        
+        const imagenUrl = centro.logo 
+            ? `/calendario-cultural/${centro.logo}` 
+            : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNlbnRybyBDdWx0dXJhbDwvdGV4dD48L3N2Zz4=';
+        
+        // Create modal HTML
+        const modalHTML = `
+            <div class="modal fade" id="centroModal" tabindex="-1" style="z-index: 9999;">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">${centro.nombre}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" onclick="centrosApp.closeModal();"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <img src="${imagenUrl}" class="img-fluid rounded mb-3" alt="${centro.nombre}">
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <span class="badge bg-primary" style="font-size: 0.75rem;">${centro.tipo_nombre || 'Centro Cultural'}</span>
+                                    </div>
+                                    ${centro.direccion ? `<p><strong>Dirección:</strong> ${centro.direccion}</p>` : ''}
+                                    ${centro.ciudad_nombre ? `<p><strong>Ciudad:</strong> ${centro.ciudad_nombre}, ${centro.pais_nombre || ''}</p>` : ''}
+                                    ${centro.telefono ? `<p><strong>Teléfono:</strong> ${centro.telefono}</p>` : ''}
+                                    ${centro.email ? `<p><strong>Email:</strong> ${centro.email}</p>` : ''}
+                                    ${centro.sitio_web ? `<p><strong>Sitio Web:</strong> <a href="${centro.sitio_web}" target="_blank">${centro.sitio_web}</a></p>` : ''}
+                                </div>
+                            </div>
+                            ${centro.descripcion ? `<div class="mt-3"><h6>Descripción</h6><p>${centro.descripcion}</p></div>` : ''}
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" onclick="centrosApp.closeModal();">Cerrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove existing modal if any
+        const existingModal = document.getElementById('centroModal');
+        if (existingModal) {
+            existingModal.remove();
+        }
+        
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHTML);
+        
+        // Show modal
+        setTimeout(() => {
+            if (typeof bootstrap !== 'undefined') {
+                const modal = new bootstrap.Modal(document.getElementById('centroModal'));
+                modal.show();
+            } else {
+                // Fallback si Bootstrap no está disponible
+                const modal = document.getElementById('centroModal');
+                modal.style.display = 'block';
+                modal.classList.add('show');
+                document.body.classList.add('modal-open');
+                
+                // Agregar backdrop
+                const backdrop = document.createElement('div');
+                backdrop.className = 'modal-backdrop fade show';
+                backdrop.id = 'centroModalBackdrop';
+                backdrop.onclick = () => this.closeModal();
+                document.body.appendChild(backdrop);
+            }
+        }, 100);
+    }
+
+    closeModal() {
+        const modal = document.getElementById('centroModal');
+        if (modal) {
+            if (typeof bootstrap !== 'undefined') {
+                const bsModal = bootstrap.Modal.getInstance(modal);
+                if (bsModal) bsModal.hide();
+            } else {
+                modal.style.display = 'none';
+                document.body.classList.remove('modal-open');
+                
+                // Remover backdrop
+                const backdrop = document.getElementById('centroModalBackdrop');
+                if (backdrop) backdrop.remove();
+            }
         }
     }
 }
@@ -449,6 +556,12 @@ window.toggleViewMode = function(mode) {
 };
 
 // Initialize app
-document.addEventListener('DOMContentLoaded', () => {
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        console.log('DOM ready, initializing centros app...');
+        window.centrosApp = new CentrosCulturalesApp();
+    });
+} else {
+    console.log('DOM already ready, initializing centros app immediately...');
     window.centrosApp = new CentrosCulturalesApp();
-});
+}
