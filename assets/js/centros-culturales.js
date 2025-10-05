@@ -39,7 +39,7 @@ class CentrosCulturalesApp {
             // Detectar URL base correcta
             const isProduction = !window.location.hostname.includes('localhost');
             const baseUrl = isProduction ? '' : '/calendario-cultural';
-            const apiUrl = `${window.location.origin}${baseUrl}/api/public/centros-culturales`;
+            const apiUrl = `${window.location.origin}${baseUrl}/api/centros-culturales`;
             
             console.log('API URL:', apiUrl);
             const response = await fetch(apiUrl);

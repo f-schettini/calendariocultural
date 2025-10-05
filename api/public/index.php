@@ -58,6 +58,9 @@ class Router {
             $requestUri = str_replace('/calendario-cultural/api/public/index.php', '', $requestUri);
             $requestUri = str_replace('/calendario-cultural/api/public', '', $requestUri);
             $requestUri = str_replace('/calendario-cultural/api', '', $requestUri);
+            $requestUri = str_replace('/api/public/index.php', '', $requestUri);
+            $requestUri = str_replace('/api/public', '', $requestUri);
+            $requestUri = str_replace('/api', '', $requestUri);
             
             // Si la URI está vacía, establecer como raíz
             if (empty($requestUri) || $requestUri === '/') {
@@ -65,13 +68,18 @@ class Router {
             }
         }
         
+        // Debug automático para diagnosticar problemas
+        error_log("API Request - URI: $requestUri, Method: $requestMethod");
+        
         // Debug: mostrar rutas y URI procesada
-        if (isset($_GET['debug_routes'])) {
+        if (isset($_GET['debug_routes']) || isset($_GET['debug'])) {
             echo json_encode([
+                'original_uri' => $_SERVER['REQUEST_URI'],
                 'cleaned_uri' => $requestUri,
                 'method' => $requestMethod,
                 'routes_count' => count($this->routes),
-                'sample_routes' => array_slice($this->routes, 0, 3)
+                'centros_route_exists' => in_array('/centros-culturales', array_column($this->routes, 'pattern')),
+                'all_patterns' => array_column($this->routes, 'pattern')
             ], JSON_PRETTY_PRINT);
             exit;
         }

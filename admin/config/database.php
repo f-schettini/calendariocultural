@@ -1,34 +1,41 @@
 <?php
+require_once __DIR__ . '/../../app-config.php';
 
 class Database {
-    private static $instance = null;
-    private $connection;
+    private $host;
+    private $db_name;
+    private $username;
+    private $password;
+    private $conn;
     
-    private function __construct() {
+    public function __construct() {
+        $dbConfig = getDbConfig();
+        $this->host = $dbConfig['host'];
+        $this->db_name = $dbConfig['name'];
+        $this->username = $dbConfig['user'];
+        $this->password = $dbConfig['pass'];
+    }
+
+    public function getConnection() {
+        $this->conn = null;
+        
         try {
-            $this->connection = new PDO(
-                "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
-                DB_USER,
-                DB_PASS,
+            $this->conn = new PDO(
+                "mysql:host=" . $this->host . ";dbname=" . $this->db_name . ";charset=utf8mb4",
+                $this->username,
+                $this->password,
                 [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES => false
                 ]
             );
-        } catch (PDOException $e) {
-            die("Error de conexión: " . $e->getMessage());
+        } catch(PDOException $e) {
+            error_log("Connection error: " . $e->getMessage());
+            throw new Exception("Database connection failed: " . $e->getMessage());
         }
-    }
-    
-    public static function getInstance() {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
-    
-    public function getConnection() {
-        return $this->connection;
+        
+        return $this->conn;
     }
 }
+?>

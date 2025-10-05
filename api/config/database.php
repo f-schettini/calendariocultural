@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/environment.php';
+require_once __DIR__ . '/../../app-config.php';
 
 class Database {
     private $host;
@@ -10,11 +10,11 @@ class Database {
     private $conn;
     
     public function __construct() {
-        $dbConfig = Environment::db();
+        $dbConfig = getDbConfig();
         $this->host = $dbConfig['host'];
         $this->db_name = $dbConfig['name'];
-        $this->username = $dbConfig['user'] ?? $dbConfig['username'] ?? 'root';
-        $this->password = $dbConfig['pass'] ?? $dbConfig['password'] ?? '';
+        $this->username = $dbConfig['user'];
+        $this->password = $dbConfig['pass'];
     }
 
     public function getConnection() {
