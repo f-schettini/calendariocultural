@@ -36,7 +36,7 @@ class CentrosCulturalesApp {
         container.style.display = 'none';
         
         try {
-            const response = await fetch('/calendario-cultural/api/public/centros-culturales');
+            const response = await fetch(`${window.location.origin}/api/public/centros-culturales`);
             if (response.ok) {
                 const data = await response.json();
                 if (data.success && data.data) {

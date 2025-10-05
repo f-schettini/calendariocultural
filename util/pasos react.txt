@@ -1,5 +1,0 @@
-cd react
-npm install
-npm run dev
-
-https://signin.aws.amazon.com/signup?request_type=register

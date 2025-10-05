@@ -86,7 +86,7 @@ class CalendarioAppEnhanced {
         console.log('Loading eventos...');
         
         try {
-            const response = await fetch('/calendario-cultural/api/public/eventos?limit=50');
+            const response = await fetch(`${window.location.origin}/api/public/eventos?limit=50`);
             
             if (response.ok) {
                 const data = await response.json();

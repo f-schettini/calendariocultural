@@ -8,7 +8,8 @@ $currentPage = $currentPage ?? '';
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'];
 $scriptPath = dirname($_SERVER['SCRIPT_NAME']);
-$basePath = $protocol . '://' . $host . $scriptPath . '/';
+// Fix double slash issue in production
+$basePath = $protocol . '://' . $host . rtrim($scriptPath, '/') . '/';
 ?>
 <!DOCTYPE html>
 <html lang="es">
