@@ -4,7 +4,8 @@ $pageDescription = 'Mantente informado sobre las últimas noticias culturales, e
 $pageKeywords = 'noticias culturales, eventos, actividades, arte, cultura, actualidad cultural';
 $currentPage = 'noticias';
 $additionalCSS = [
-    'assets/css/noticias-page.css'
+    'assets/css/noticias-page.css',
+    'assets/css/fix-categories.css'
 ];
 $additionalJS = [
     'assets/js/noticias.js'
@@ -40,38 +41,46 @@ include 'includes/header.php';
                 <div class="widget">
                     <div class="input-group">
                         <input type="text" class="form-control" placeholder="Buscar noticias..." id="searchInput">
-                        <span class="input-group-btn">
-                            <button class="btn btn-default" type="button" id="searchBtn"><i class="bi bi-search"></i></button>
-                        </span>
+                        <input type="submit" value="" id="searchBtn">
                     </div>
                 </div>
 
                 <hr>
 
-                <div class="widget" id="cat_blog">
-                    <h4>Categorías</h4>
-                    <ul id="categoriasList">
-                        <li><a href="#" data-categoria="">Todas las categorías</a></li>
-                    </ul>
-                </div>
-
-                <hr>
-
-                <div class="widget">
-                    <h4>Noticias Recientes</h4>
-                    <ul class="recent_post" id="recentNews">
-                        <!-- Noticias recientes cargadas dinámicamente -->
-                    </ul>
-                </div>
-
-                <hr>
-
-                <div class="widget tags">
-                    <h4>Tags</h4>
-                    <div id="tagsList">
-                        <!-- Tags cargados dinámicamente -->
+                <!-- Location Filters -->
+                <div id="filters_col">
+                    <a data-bs-toggle="collapse" href="#collapseFilters" aria-expanded="false" aria-controls="collapseFilters" id="filters_col_bt">Filtros <i class="bi bi-funnel"></i></a>
+                    <div class="collapse show" id="collapseFilters">
+                        <div class="filter_type">
+                            <h6>País</h6>
+                            <select id="paisSelector" class="form-select mb-3">
+                                <option value="">Todos los países</option>
+                            </select>
+                            <h6>Provincia</h6>
+                            <select id="provinciaSelector" class="form-select mb-3">
+                                <option value="">Todas las provincias</option>
+                            </select>
+                            <h6>Ciudad</h6>
+                            <select id="ciudadSelector" class="form-select">
+                                <option value="">Todas las ciudades</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
+
+                <hr>
+
+                <!-- Categories -->
+                <div class="box_style_cat">
+                    <a data-bs-toggle="collapse" href="#collapseLocation" aria-expanded="true" aria-controls="collapseLocation" id="location_filter_bt">
+                        <i class="bi bi-funnel"></i>Categorías
+                    </a>
+                    <ul id="cat_nav">
+                        <li><a href="#" id="active" style="color: #333 !important;"><i class="bi bi-newspaper"></i>Todas las noticias <span id="totalNoticias">(0)</span></a></li>
+                    </ul>
+                </div>
+
+
             </aside>
 
             <div class="col-lg-9">

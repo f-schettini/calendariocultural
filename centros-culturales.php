@@ -6,7 +6,8 @@ $currentPage = 'centros-culturales';
 $additionalCSS = [
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
     'assets/css/centros-culturales-fixes.css',
-    'assets/css/minimal-header.css'
+    'assets/css/minimal-header.css',
+    'assets/css/fix-categories.css'
 ];
 $additionalJS = [
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
@@ -87,11 +88,6 @@ include 'includes/header.php';
             <!-- Tools -->
             <div id="tools">
                 <div class="row justify-content-between align-items-center">
-                    <div class="col-md-4 col-sm-4">
-                        <button type="button" class="btn btn-success btn-sm" id="btnToggleMap">
-                            <i class="bi bi-eye-slash me-2"></i>Ocultar mapa
-                        </button>
-                    </div>
                     <div class="col-md-4 col-sm-4 text-center">
                         <span class="results_found">Encontrados <strong id="resultCount">0</strong> centros culturales</span>
                     </div>
@@ -111,7 +107,13 @@ include 'includes/header.php';
 
             <!-- Centers Container -->
             <div id="centrosContainer">
-                <!-- Centros cargados dinámicamente -->
+                <!-- Contenido inicial mientras carga JavaScript -->
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Cargando centros culturales...</span>
+                    </div>
+                    <p class="mt-3 text-muted">Cargando centros culturales...</p>
+                </div>
             </div>
 
             <!-- Pagination -->
