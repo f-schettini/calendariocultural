@@ -1,103 +1,217 @@
 // Centros Culturales - Frontend
-document.addEventListener('DOMContentLoaded', () => {
-    console.log('Centros culturales page loaded');
-    
-    // Mock data
-    const mockCentros = [
-        {
-            id: 1,
-            nombre: 'Museo Nacional del Ecuador',
-            tipo_nombre: 'Museo',
-            descripcion: 'El museo más importante del país con colecciones arqueológicas y artísticas únicas.',
-            direccion: 'Av. Patria y 6 de Diciembre',
-            ciudad_nombre: 'Quito',
-            pais_nombre: 'Ecuador',
-            telefono: '+593 2 123-4567',
-            logo: null
-        },
-        {
-            id: 2,
-            nombre: 'Teatro Sucre',
-            tipo_nombre: 'Teatro',
-            descripcion: 'Teatro histórico con las mejores presentaciones artísticas de la ciudad.',
-            direccion: 'Plaza del Teatro',
-            ciudad_nombre: 'Quito',
-            pais_nombre: 'Ecuador',
-            telefono: '+593 2 987-6543',
-            logo: null
-        },
-        {
-            id: 3,
-            nombre: 'Biblioteca Nacional',
-            tipo_nombre: 'Biblioteca',
-            descripcion: 'La biblioteca más grande del país con millones de volúmenes.',
-            direccion: 'Av. 12 de Octubre',
-            ciudad_nombre: 'Quito',
-            pais_nombre: 'Ecuador',
-            telefono: '+593 2 555-0123',
-            logo: null
-        }
-    ];
-
-    // Initialize page
-    try {
-        loadCentros();
-        initializeFilters();
-        initializeMap();
-    } catch (error) {
-        console.error('Error initializing centros culturales:', error);
-        hideLoading();
+class CentrosCulturalesApp {
+    constructor() {
+        this.centros = [];
+        this.filteredCentros = [];
+        this.filters = { pais: '', provincia: '', ciudad: '' };
+        this.map = null;
+        this.markers = [];
+        this.init();
     }
 
-    function loadCentros() {
+    async init() {
+        console.log('CentrosCulturalesApp init started');
+        try {
+            await this.loadCentros();
+            await this.loadFilters();
+            this.initializeMap();
+            this.bindEvents();
+        } catch (error) {
+            console.error('Error initializing centros culturales:', error);
+            this.hideLoading();
+        }
+    }
+
+    async loadCentros() {
         const container = document.getElementById('centrosContainer');
         const loading = document.getElementById('loading');
-        
-        console.log('loadCentros called, container:', container, 'loading:', loading);
         
         if (!container) {
             console.error('centrosContainer not found');
             return;
         }
         
-        // Show loading
-        if (loading) {
-            loading.style.display = 'block';
-        }
+        if (loading) loading.style.display = 'block';
         container.style.display = 'none';
         
-        // Simulate loading delay
-        setTimeout(() => {
-            try {
-                container.innerHTML = mockCentros.map(centro => createCentroCard(centro)).join('');
-                updateCounts(mockCentros.length);
-                
-                // Hide loading
-                if (loading) {
-                    loading.style.display = 'none';
+        try {
+            const response = await fetch('/calendario-cultural/api/public/centros-culturales');
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.data) {
+                    this.centros = data.data;
+                    this.filteredCentros = [...this.centros];
+                    this.renderCentros();
+                } else {
+                    this.showError('No se encontraron centros culturales');
                 }
-                container.style.display = 'block';
-                console.log('Centros loaded successfully');
-            } catch (error) {
-                console.error('Error loading centros:', error);
-                hideLoading();
+            } else {
+                this.showError('Error al cargar centros culturales');
             }
-        }, 500);
+        } catch (error) {
+            console.error('Error loading centros:', error);
+            this.showError('Error de conexión');
+        } finally {
+            if (loading) loading.style.display = 'none';
+            container.style.display = 'block';
+        }
     }
-    
-    function hideLoading() {
+
+    async loadFilters() {
+        try {
+            // Load countries
+            const paisesResponse = await fetch('/calendario-cultural/api/public/paises');
+            if (paisesResponse.ok) {
+                const paisesData = await paisesResponse.json();
+                if (paisesData.success) {
+                    this.populateSelect('paisSelector', paisesData.data, 'Todos los países');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading filters:', error);
+        }
+    }
+
+    populateSelect(selectId, options, defaultText) {
+        const select = document.getElementById(selectId);
+        if (select) {
+            select.innerHTML = `<option value="">${defaultText}</option>`;
+            options.forEach(option => {
+                select.innerHTML += `<option value="${option.id}">${option.nombre}</option>`;
+            });
+        }
+    }
+
+    bindEvents() {
+        // Country filter
+        const paisSelector = document.getElementById('paisSelector');
+        if (paisSelector) {
+            paisSelector.addEventListener('change', (e) => {
+                this.filters.pais = e.target.value;
+                this.loadProvincias();
+                this.applyFilters();
+            });
+        }
+
+        // Province filter
+        const provinciaSelector = document.getElementById('provinciaSelector');
+        if (provinciaSelector) {
+            provinciaSelector.addEventListener('change', (e) => {
+                this.filters.provincia = e.target.value;
+                this.loadCiudades();
+                this.applyFilters();
+            });
+        }
+
+        // City filter
+        const ciudadSelector = document.getElementById('ciudadSelector');
+        if (ciudadSelector) {
+            ciudadSelector.addEventListener('change', (e) => {
+                this.filters.ciudad = e.target.value;
+                this.applyFilters();
+            });
+        }
+    }
+
+    async loadProvincias() {
+        if (!this.filters.pais) {
+            this.populateSelect('provinciaSelector', [], 'Todas las provincias');
+            this.populateSelect('ciudadSelector', [], 'Todas las ciudades');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/calendario-cultural/api/public/provincias?pais_id=${this.filters.pais}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    this.populateSelect('provinciaSelector', data.data, 'Todas las provincias');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading provincias:', error);
+        }
+        this.populateSelect('ciudadSelector', [], 'Todas las ciudades');
+    }
+
+    async loadCiudades() {
+        if (!this.filters.provincia) {
+            this.populateSelect('ciudadSelector', [], 'Todas las ciudades');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/calendario-cultural/api/public/ciudades?provincia_id=${this.filters.provincia}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success) {
+                    this.populateSelect('ciudadSelector', data.data, 'Todas las ciudades');
+                }
+            }
+        } catch (error) {
+            console.error('Error loading ciudades:', error);
+        }
+    }
+
+    applyFilters() {
+        this.filteredCentros = this.centros.filter(centro => {
+            if (this.filters.pais && centro.pais_id != this.filters.pais) return false;
+            if (this.filters.provincia && centro.provincia_id != this.filters.provincia) return false;
+            if (this.filters.ciudad && centro.ciudad_id != this.filters.ciudad) return false;
+            return true;
+        });
+        this.renderCentros();
+        this.updateMapMarkers();
+    }
+
+    renderCentros() {
+        const container = document.getElementById('centrosContainer');
+        if (!container) return;
+
+        if (this.filteredCentros.length === 0) {
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="bi bi-building" style="font-size: 3rem; color: #ccc;"></i>
+                        <h4 class="mt-3">No hay centros culturales</h4>
+                        <p class="text-muted">No se encontraron centros con los filtros seleccionados.</p>
+                    </div>
+                </div>
+            `;
+        } else {
+            container.innerHTML = this.filteredCentros.map(centro => this.createCentroCard(centro)).join('');
+        }
+        this.updateCounts(this.filteredCentros.length);
+    }
+
+    hideLoading() {
         const loading = document.getElementById('loading');
         const container = document.getElementById('centrosContainer');
         
         if (loading) loading.style.display = 'none';
+        if (container) container.style.display = 'block';
+    }
+
+    showError(message) {
+        const container = document.getElementById('centrosContainer');
         if (container) {
-            container.style.display = 'block';
-            container.innerHTML = '<div class="col-12"><div class="alert alert-warning">Error al cargar los centros culturales</div></div>';
+            container.innerHTML = `
+                <div class="col-12">
+                    <div class="text-center py-5">
+                        <i class="bi bi-exclamation-triangle" style="font-size: 3rem; color: #dc3545;"></i>
+                        <h4 class="mt-3">Error</h4>
+                        <p class="text-muted">${message}</p>
+                        <button class="btn btn-primary" onclick="location.reload()">Recargar</button>
+                    </div>
+                </div>
+            `;
         }
     }
 
-    function createCentroCard(centro) {
-        const imagenUrl = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNlbnRybyBDdWx0dXJhbDwvdGV4dD48L3N2Zz4=';
+    createCentroCard(centro) {
+        const imagenUrl = centro.logo 
+            ? `/calendario-cultural/${centro.logo}` 
+            : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZGRkIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNlbnRybyBDdWx0dXJhbDwvdGV4dD48L3N2Zz4=';
 
         return `
             <div class="col-sm-6 col-lg-4 col-xl-4 mb-4">
@@ -106,22 +220,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="card-body d-flex flex-column">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <h5 class="card-title mb-0">${centro.nombre}</h5>
-                            <span class="badge bg-primary">${centro.tipo_nombre}</span>
+                            <span class="badge bg-primary">${centro.tipo_nombre || 'Centro Cultural'}</span>
                         </div>
-                        <p class="card-text text-muted small flex-grow-1">${centro.descripcion}</p>
+                        <p class="card-text text-muted small flex-grow-1">${centro.descripcion || 'Descripción no disponible'}</p>
                         <div class="mt-auto">
+                            ${centro.direccion ? `
                             <div class="d-flex align-items-center mb-1">
                                 <i class="bi bi-geo-alt me-2 text-muted"></i>
                                 <small class="text-muted">${centro.direccion}</small>
-                            </div>
+                            </div>` : ''}
                             <div class="d-flex align-items-center mb-1">
                                 <i class="bi bi-map me-2 text-muted"></i>
-                                <small class="text-muted">${centro.ciudad_nombre}, ${centro.pais_nombre}</small>
+                                <small class="text-muted">${centro.ciudad_nombre || 'Ciudad'}, ${centro.pais_nombre || 'País'}</small>
                             </div>
+                            ${centro.telefono ? `
                             <div class="d-flex align-items-center">
                                 <i class="bi bi-telephone me-2 text-muted"></i>
                                 <small class="text-muted">${centro.telefono}</small>
-                            </div>
+                            </div>` : ''}
                         </div>
                     </div>
                 </div>
@@ -129,7 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    function updateCounts(count) {
+    updateCounts(count) {
         const totalCentros = document.getElementById('totalCentros');
         const resultCount = document.getElementById('resultCount');
         
@@ -137,73 +253,65 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resultCount) resultCount.textContent = count;
     }
 
-    function initializeFilters() {
-        // Country selector
-        const paisSelector = document.getElementById('paisSelector');
-        if (paisSelector) {
-            paisSelector.innerHTML = `
-                <option value="">Todos los países</option>
-                <option value="1">Ecuador</option>
-                <option value="2">Colombia</option>
-                <option value="3">Perú</option>
-            `;
-        }
-
-        // Province selector
-        const provinciaSelector = document.getElementById('provinciaSelector');
-        if (provinciaSelector) {
-            provinciaSelector.innerHTML = `
-                <option value="">Todas las provincias</option>
-                <option value="1">Pichincha</option>
-                <option value="2">Guayas</option>
-                <option value="3">Azuay</option>
-            `;
-        }
-
-        // City selector
-        const ciudadSelector = document.getElementById('ciudadSelector');
-        if (ciudadSelector) {
-            ciudadSelector.innerHTML = `
-                <option value="">Todas las ciudades</option>
-                <option value="1">Quito</option>
-                <option value="2">Guayaquil</option>
-                <option value="3">Cuenca</option>
-            `;
-        }
-    }
-
-    function initializeMap() {
+    initializeMap() {
         try {
             if (typeof L !== 'undefined') {
-                const map = L.map('map').setView([-0.2201641, -78.5123274], 6);
+                this.map = L.map('map').setView([-0.2201641, -78.5123274], 6);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '© OpenStreetMap contributors'
-                }).addTo(map);
-
-                // Add sample markers
-                mockCentros.forEach(centro => {
-                    const lat = -0.2201641 + (Math.random() - 0.5) * 2;
-                    const lng = -78.5123274 + (Math.random() - 0.5) * 2;
-                    
-                    L.marker([lat, lng])
-                        .bindPopup(`<strong>${centro.nombre}</strong><br>${centro.direccion}`)
-                        .addTo(map);
-                });
+                }).addTo(this.map);
+                this.updateMapMarkers();
             }
         } catch (error) {
             console.log('Map initialization failed:', error);
         }
     }
 
-    // Global functions
-    window.toggleViewMode = function(mode) {
-        const container = document.getElementById('centrosContainer');
-        const gridBtn = document.querySelector('[data-view="grid"]');
-        const listBtn = document.querySelector('[data-view="list"]');
+    updateMapMarkers() {
+        if (!this.map) return;
         
-        if (gridBtn && listBtn) {
-            gridBtn.classList.toggle('active', mode === 'grid');
-            listBtn.classList.toggle('active', mode === 'list');
+        // Clear existing markers
+        this.markers.forEach(marker => this.map.removeLayer(marker));
+        this.markers = [];
+        
+        // Add markers for filtered centros
+        this.filteredCentros.forEach(centro => {
+            if (centro.latitud && centro.longitud) {
+                const marker = L.marker([centro.latitud, centro.longitud])
+                    .bindPopup(`
+                        <div class="map-popup">
+                            <h6>${centro.nombre}</h6>
+                            <p class="mb-1"><i class="bi bi-building"></i> ${centro.tipo_nombre || 'Centro Cultural'}</p>
+                            ${centro.direccion ? `<p class="mb-1"><i class="bi bi-geo-alt"></i> ${centro.direccion}</p>` : ''}
+                            <p class="mb-0"><i class="bi bi-map"></i> ${centro.ciudad_nombre}, ${centro.pais_nombre}</p>
+                        </div>
+                    `)
+                    .addTo(this.map);
+                this.markers.push(marker);
+            }
+        });
+        
+        // Fit map to markers if any exist
+        if (this.markers.length > 0) {
+            const group = new L.featureGroup(this.markers);
+            this.map.fitBounds(group.getBounds().pad(0.1));
         }
-    };
+    }
+}
+
+// Global functions
+window.toggleViewMode = function(mode) {
+    const container = document.getElementById('centrosContainer');
+    const gridBtn = document.querySelector('[data-view="grid"]');
+    const listBtn = document.querySelector('[data-view="list"]');
+    
+    if (gridBtn && listBtn) {
+        gridBtn.classList.toggle('active', mode === 'grid');
+        listBtn.classList.toggle('active', mode === 'list');
+    }
+};
+
+// Initialize app
+document.addEventListener('DOMContentLoaded', () => {
+    window.centrosApp = new CentrosCulturalesApp();
 });

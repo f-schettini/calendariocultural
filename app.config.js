@@ -38,9 +38,9 @@ const APP_CONFIG = {
     },
     production: {
       host: "localhost",
-      name: "dbbcgpogfmjwew",
-      username: "uf5iqziku0okt",
-      password: "1joyuwhtbg7g"
+      name: "dbbpkilgtlussk",
+      username: "uotlhutztwbgj",
+      password: "xgxmhw4ijkgh"
     }
   },
   

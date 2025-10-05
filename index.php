@@ -4,11 +4,12 @@ $pageDescription = 'Descubre los mejores eventos culturales y centros de arte de
 $pageKeywords = 'eventos culturales, centros culturales, arte, cultura, música, teatro, exposiciones';
 $currentPage = 'inicio';
 $additionalCSS = [
-    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'
+    'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+    'assets/css/fix-categories.css'
 ];
 $additionalJS = [
     'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-    'assets/js/app-simple.js'
+    'assets/js/app-enhanced.js'
 ];
 
 include 'includes/header.php';
@@ -89,25 +90,23 @@ include 'includes/header.php';
         <!-- Main Content -->
         <div class="col-lg-9">
             <!-- Map -->
-            <div class="collapse" id="collapseMap">
+            <div class="collapse show" id="collapseMap">
                 <div id="map" style="height: 400px; border-radius: 8px; margin-bottom: 20px;"></div>
             </div>
             
             <!-- Tools -->
             <div id="tools">
-                <div class="row justify-content-between">
-                    <div class="col-md-3 col-sm-3">
-                        <a href="#" class="btn btn-success" onclick="toggleMapView()"><i class="bi bi-map me-2"></i>Ver en mapa</a>
-                    </div>
-                    <div class="col-md-6 col-sm-6">
+                <div class="row align-items-center">
+                    <div class="col-md-8 col-sm-8">
                         <div class="search_bar_list">
                             <input type="text" class="form-control" placeholder="Buscar eventos..." id="searchInput">
                             <input type="submit" value="" id="searchBtn">
                         </div>
                     </div>
-                    <div class="col-md-3 col-sm-3">
+                    <div class="col-md-4 col-sm-4 text-end">
                         <a href="#" class="bt_filters" data-view="grid"><i class="bi bi-grid"></i></a>
-                        <a href="#" class="bt_filters active" data-view="list"><i class="bi bi-list"></i></a>
+                        <a href="#" class="bt_filters" data-view="list"><i class="bi bi-list"></i></a>
+                        <a href="#" class="bt_filters active" data-view="map"><i class="bi bi-map"></i></a>
                     </div>
                 </div>
             </div>

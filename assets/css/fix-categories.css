@@ -1,0 +1,13 @@
+/* Fix for category navigation visibility */
+#cat_nav li a {
+    color: #333 !important;
+    background: transparent !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+#cat_nav li a#active {
+    color: #007bff !important;
+    background: #f8f9fa !important;
+}

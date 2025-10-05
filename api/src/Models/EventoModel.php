@@ -34,7 +34,8 @@ class EventoModel extends BaseModel {
         
         $query = "SELECT e.*, e.fecha_inicio as evento_fecha,
                          cc.nombre as centro_cultural_nombre,
-                         ce.nombre as categoria_nombre,
+                         cc.latitud, cc.longitud,
+                         ce.nombre as categoria_nombre, ce.color as categoria_color,
                          c.nombre as ciudad_nombre,
                          pr.nombre as provincia_nombre,
                          p.nombre as pais_nombre,
@@ -68,7 +69,8 @@ class EventoModel extends BaseModel {
         // Obtener eventos recurrentes
         $query = "SELECT e.*, 
                          cc.nombre as centro_cultural_nombre,
-                         ce.nombre as categoria_nombre,
+                         cc.latitud, cc.longitud,
+                         ce.nombre as categoria_nombre, ce.color as categoria_color,
                          c.nombre as ciudad_nombre,
                          pr.nombre as provincia_nombre,
                          p.nombre as pais_nombre,
