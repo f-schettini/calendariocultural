@@ -111,7 +111,7 @@ abstract class BaseController {
             'centrocultural' => 'centros',
             'usuariorol' => 'roles',
             'usuario' => 'usuarios',
-            'organizador' => 'organizadores',
+
             'noticia' => 'noticias',
             'categorianoticia' => 'categorias-noticias',
             'imagen' => 'imagenes',

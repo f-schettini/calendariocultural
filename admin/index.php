@@ -12,7 +12,7 @@ $routes = [
     'eventos' => 'EventoController',
     'noticias' => 'NoticiaController',
     'centros' => 'CentroCulturalController',
-    'organizadores' => 'OrganizadorController',
+
     'usuarios' => 'UsuarioController',
     'paises' => 'PaisController',
     'provincias' => 'ProvinciaController',

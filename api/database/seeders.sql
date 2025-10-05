@@ -243,11 +243,7 @@ INSERT INTO categorias_eventos (nombre, descripcion, categoria_padre_id, color) 
 ('Drama', 'Obras dramáticas', 3, '#55C7E1'),
 ('Comedia', 'Obras de comedia', 3, '#65D7F1');
 
--- Insertar organizadores
-INSERT INTO organizadores (nombre, descripcion, contacto, telefono, email, ciudad_id, provincia_id, pais_id) VALUES
-('Fundación Arte Vivo', 'Organización dedicada a promover el arte contemporáneo', 'María González', '+54-11-1234-5678', 'info@artevivo.org', 1, 1, 1),
-('Teatro Nacional', 'Compañía teatral nacional', 'Carlos Rodríguez', '+56-2-8765-4321', 'contacto@teatronacional.cl', 4, 3, 2),
-('Colectivo Musical', 'Grupo promotor de música independiente', 'Ana Martínez', '+57-1-9876-5432', 'hola@colectivomusical.co', 6, 5, 3);
+
 
 -- Insertar centros culturales
 INSERT INTO centros_culturales (nombre, descripcion, direccion, telefono, email, latitud, longitud, tipo_centro_id, ciudad_id, provincia_id, pais_id) VALUES
@@ -274,10 +270,10 @@ INSERT INTO tags (nombre) VALUES
 ('conferencia');
 
 -- Insertar eventos de ejemplo
-INSERT INTO eventos (titulo, resumen, descripcion, fecha_inicio, fecha_fin, precio, destacado, organizador_id, centro_cultural_id, categoria_id, ciudad_id, pais_id) VALUES
-('Exposición: Arte Contemporáneo Argentino', 'Muestra de los mejores artistas contemporáneos del país', 'Una exposición que reúne obras de más de 50 artistas argentinos contemporáneos, mostrando la diversidad y riqueza del arte actual.', '2024-02-15 10:00:00', '2024-03-15 18:00:00', 0.00, TRUE, 1, 2, 1, 1, 1),
-('Concierto de Jazz en Vivo', 'Noche de jazz con músicos locales', 'Una velada especial con los mejores exponentes del jazz nacional e internacional.', '2024-02-20 21:00:00', '2024-02-20 23:30:00', 25.00, TRUE, 3, 1, 4, 1, 1),
-('Obra: Hamlet', 'La clásica obra de Shakespeare', 'Una nueva interpretación de la obra maestra de William Shakespeare, dirigida por reconocidos directores nacionales.', '2024-02-25 20:00:00', '2024-02-25 22:00:00', 35.00, FALSE, 2, 3, 3, 1, 1);
+INSERT INTO eventos (titulo, resumen, descripcion, fecha_inicio, fecha_fin, precio, destacado, centro_cultural_id, categoria_id, ciudad_id, pais_id) VALUES
+('Exposición: Arte Contemporáneo Argentino', 'Muestra de los mejores artistas contemporáneos del país', 'Una exposición que reúne obras de más de 50 artistas argentinos contemporáneos, mostrando la diversidad y riqueza del arte actual.', '2024-02-15 10:00:00', '2024-03-15 18:00:00', 0.00, TRUE, 2, 1, 1, 1),
+('Concierto de Jazz en Vivo', 'Noche de jazz con músicos locales', 'Una velada especial con los mejores exponentes del jazz nacional e internacional.', '2024-02-20 21:00:00', '2024-02-20 23:30:00', 25.00, TRUE, 1, 4, 1, 1),
+('Obra: Hamlet', 'La clásica obra de Shakespeare', 'Una nueva interpretación de la obra maestra de William Shakespeare, dirigida por reconocidos directores nacionales.', '2024-02-25 20:00:00', '2024-02-25 22:00:00', 35.00, FALSE, 3, 3, 1, 1);
 
 -- Insertar noticias de ejemplo
 INSERT INTO noticias (titulo, resumen, contenido, categoria_id, ciudad_id, pais_id, estado, destacado, autor_id, fecha_publicacion) VALUES

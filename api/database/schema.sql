@@ -64,28 +64,7 @@ CREATE TABLE ciudades (
     FOREIGN KEY (usuario_modifica) REFERENCES usuarios(id) ON DELETE SET NULL
 );
 
--- Tabla de organizadores
-CREATE TABLE organizadores (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    nombre VARCHAR(150) NOT NULL,
-    descripcion TEXT,
-    contacto VARCHAR(100),
-    telefono VARCHAR(20),
-    email VARCHAR(100),
-    sitio_web VARCHAR(200),
-    imagen VARCHAR(255),
-    ciudad_id INT,
-    provincia_id INT,
-    pais_id INT,
-    estado TINYINT DEFAULT 1,
-    fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    usuario_modifica INT,
-    FOREIGN KEY (ciudad_id) REFERENCES ciudades(id),
-    FOREIGN KEY (provincia_id) REFERENCES provincias(id),
-    FOREIGN KEY (pais_id) REFERENCES paises(id),
-    FOREIGN KEY (usuario_modifica) REFERENCES usuarios(id) ON DELETE SET NULL
-);
+
 
 -- Tabla de tipos de centros culturales
 CREATE TABLE tipos_centros (
@@ -156,15 +135,13 @@ CREATE TABLE eventos (
     capacidad_maxima INT,
     estado TINYINT DEFAULT 1,
     destacado BOOLEAN DEFAULT FALSE,
-    organizador_id INT,
     centro_cultural_id INT,
-    categoria_id INT NOT NULL,
+    categoria_id INT,
     ciudad_id INT NOT NULL,
     pais_id INT NOT NULL,
     fecha_creacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     usuario_modifica INT,
-    FOREIGN KEY (organizador_id) REFERENCES organizadores(id),
     FOREIGN KEY (centro_cultural_id) REFERENCES centros_culturales(id),
     FOREIGN KEY (categoria_id) REFERENCES categorias_eventos(id),
     FOREIGN KEY (ciudad_id) REFERENCES ciudades(id),
@@ -193,7 +170,7 @@ CREATE TABLE imagenes (
     id INT PRIMARY KEY AUTO_INCREMENT,
     nombre_archivo VARCHAR(255) NOT NULL,
     ruta_archivo VARCHAR(500) NOT NULL,
-    tipo_entidad ENUM('evento', 'organizador', 'centro_cultural', 'noticia') NOT NULL,
+    tipo_entidad ENUM('evento', 'centro_cultural', 'noticia') NOT NULL,
     entidad_id INT NOT NULL,
     orden INT DEFAULT 0,
     es_principal BOOLEAN DEFAULT FALSE,
