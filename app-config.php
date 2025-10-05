@@ -61,9 +61,34 @@ function getBaseUrl() {
     return $config['urls'][$env]['base'];
 }
 
+// Función para limpiar cache de SiteGround
+function clearSiteGroundCache() {
+    if (isProduction() && function_exists('sg_cachepress_purge_cache')) {
+        sg_cachepress_purge_cache();
+        return true;
+    }
+    return false;
+}
+
+// Auto-limpiar cache en producción cuando se actualiza contenido
+if (isProduction() && ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'PUT' || $_SERVER['REQUEST_METHOD'] === 'DELETE')) {
+    clearSiteGroundCache();
+}
+
 // Definir constantes globales
 define('IS_PRODUCTION', $config['production']);
 define('BASE_URL', $config['urls'][$config['production'] ? 'production' : 'development']['base']);
+
+// Endpoint para limpiar cache manualmente
+if (isset($_GET['clear_cache'])) {
+    $result = clearSiteGroundCache();
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => $result,
+        'message' => $result ? 'Cache limpiado exitosamente' : 'No se pudo limpiar el cache'
+    ]);
+    exit;
+}
 
 // Exportar configuración para JavaScript
 if (isset($_GET['js_config'])) {
