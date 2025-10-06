@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login - Calendario Cultural</title>
-    <link rel="stylesheet" href="<?= ASSETS_URL ?>css/login.css">
-    <link rel="icon" href="<?= LOGO_URL ?>favicon.ico">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/login.css">
+    <link rel="icon" href="<?= BASE_URL ?>assets/images/favicon.ico">
     <style>
         /* CSS inline como fallback */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -40,7 +40,7 @@
     <div class="auth-container">
         <!-- Aside izquierdo -->
         <div class="auth-aside">
-            <img src="<?= LOGO_URL ?>logo-260.png" alt="Logo" class="auth-logo-img">
+            <div style="width: 120px; height: 120px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 30px; font-size: 48px; font-weight: bold;">CC</div>
             <h2 class="auth-title">Panel de Administración<br>Calendario Cultural</h2>
         </div>
         

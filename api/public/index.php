@@ -50,21 +50,29 @@ class Router {
         $requestMethod = $_SERVER['REQUEST_METHOD'];
         $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         
-        // Obtener PATH_INFO si existe, sino procesar la URI
+        // Simplificar procesamiento de URI para producción
         if (isset($_SERVER['PATH_INFO'])) {
             $requestUri = $_SERVER['PATH_INFO'];
         } else {
-            // Limpiar la URI para obtener solo la ruta del endpoint
-            $requestUri = str_replace('/calendario-cultural/api/public/index.php', '', $requestUri);
-            $requestUri = str_replace('/calendario-cultural/api/public', '', $requestUri);
-            $requestUri = str_replace('/calendario-cultural/api', '', $requestUri);
-            $requestUri = str_replace('/api/public/index.php', '', $requestUri);
-            $requestUri = str_replace('/api/public', '', $requestUri);
-            $requestUri = str_replace('/api', '', $requestUri);
+            // Remover prefijos comunes
+            $prefixes = [
+                '/api/public/index.php',
+                '/api/public',
+                '/calendario-cultural/api/public/index.php',
+                '/calendario-cultural/api/public',
+                '/calendario-cultural/api'
+            ];
             
-            // Si la URI está vacía, establecer como raíz
-            if (empty($requestUri) || $requestUri === '/') {
-                $requestUri = '/';
+            foreach ($prefixes as $prefix) {
+                if (strpos($requestUri, $prefix) === 0) {
+                    $requestUri = substr($requestUri, strlen($prefix));
+                    break;
+                }
+            }
+            
+            // Asegurar que empiece con /
+            if (empty($requestUri) || $requestUri[0] !== '/') {
+                $requestUri = '/' . ltrim($requestUri, '/');
             }
         }
         
