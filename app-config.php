@@ -1,6 +1,7 @@
 <?php
 // Configuración global mínima
-$isProduction = $_SERVER['HTTP_HOST'] === 'calendariocultural.org' || $_SERVER['HTTP_HOST'] === 'www.calendariocultural.org';
+$httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$isProduction = $httpHost === 'calendariocultural.org' || $httpHost === 'www.calendariocultural.org';
 
 $config = [
     'production' => $isProduction,
@@ -22,6 +23,14 @@ $config = [
 
 function getDbConfig() {
     global $config;
+    if (!isset($config) || !isset($config['database'])) {
+        return [
+            'host' => 'localhost',
+            'name' => 'calendariocultural',
+            'user' => 'root',
+            'pass' => ''
+        ];
+    }
     return $config['database'][$config['production'] ? 'production' : 'development'];
 }
 

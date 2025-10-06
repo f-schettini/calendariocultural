@@ -126,7 +126,7 @@ class CalendarioAppEnhanced {
             console.error('Error details:', {
                 message: error.message,
                 stack: error.stack,
-                apiUrl: apiUrl
+                apiUrl: typeof apiUrl !== 'undefined' ? apiUrl : 'undefined'
             });
             this.eventos = [];
             this.filteredEventos = [];

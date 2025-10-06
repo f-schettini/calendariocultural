@@ -58,7 +58,7 @@ if ($isProduction) {
             <?php endif; ?>
         <?php endforeach; ?>
     <?php endif; ?>
-    <script src="<?php echo $basePath; ?>debug.js?v=<?php echo time(); ?>"></script>
+
 </head>
 <body>
     <div id="preloader">

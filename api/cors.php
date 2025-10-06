@@ -1,9 +1,9 @@
 <?php
 // Archivo dedicado para manejar CORS
-require_once __DIR__ . '/config/environment.php';
+require_once __DIR__ . '/config/config.php';
 
 function handleCORS() {
-    $allowed_origins = Environment::corsOrigins();
+    $allowed_origins = CORS_ALLOWED_ORIGINS;
     
     // Asegurar que $allowed_origins es un array
     if (!is_array($allowed_origins)) {
