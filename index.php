@@ -1,4 +1,13 @@
 <?php
+require_once 'app-config.php';
+
+// Add cache busting for production
+if (IS_PRODUCTION) {
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
+
 $pageTitle = 'Calendario Cultural - Eventos y Centros Culturales';
 $pageDescription = 'Descubre los mejores eventos culturales y centros de arte de tu región. Conectamos a las personas con la riqueza cultural.';
 $pageKeywords = 'eventos culturales, centros culturales, arte, cultura, música, teatro, exposiciones';

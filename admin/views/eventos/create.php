@@ -68,7 +68,7 @@
                         <label for="centro_cultural_id" class="form-label fw-semibold">Centro Cultural</label>
                         <select class="form-select" id="centro_cultural_id" name="centro_cultural_id">
                             <option value="">Seleccionar centro...</option>
-                            <?php foreach ($this->centros as $centro): ?>
+                            <?php foreach ($centros as $centro): ?>
                                 <option value="<?= $centro['id'] ?>" 
                                         <?= ($data['centro_cultural_id'] ?? '') == $centro['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($centro['nombre']) ?>
@@ -217,7 +217,7 @@
                         <label for="categoria_id" class="form-label fw-semibold">Categoría</label>
                         <select class="form-select" id="categoria_id" name="categoria_id">
                             <option value="">Sin categoría</option>
-                            <?php foreach ($this->categorias as $categoria): ?>
+                            <?php foreach ($categorias as $categoria): ?>
                                 <option value="<?= $categoria['id'] ?>" 
                                         <?= ($data['categoria_id'] ?? '') == $categoria['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($categoria['nombre']) ?>
@@ -230,7 +230,7 @@
                         <label for="pais_id" class="form-label fw-semibold">País</label>
                         <select class="form-select" id="pais_id" name="pais_id">
                             <option value="">Seleccionar país...</option>
-                            <?php foreach ($this->paises as $pais): ?>
+                            <?php foreach ($paises as $pais): ?>
                                 <option value="<?= $pais['id'] ?>" 
                                         <?= ($data['pais_id'] ?? '') == $pais['id'] ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($pais['nombre']) ?>
@@ -300,7 +300,9 @@
                         <select class="form-select" id="imagen_destacada" name="imagen_destacada">
                             <option value="">Sin imagen...</option>
                             <?php 
-                            $db = Database::getInstance()->getConnection();
+                            require_once __DIR__ . '/../../config/database.php';
+                            $database = new Database();
+                            $db = $database->getConnection();
                             $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'evento' ORDER BY nombre_archivo");
                             $imagenes = $stmt->fetchAll();
                             foreach ($imagenes as $img): ?>
@@ -402,7 +404,7 @@ paisSelect.addEventListener('change', function() {
         return;
     }
     
-    fetch(`<?= BASE_URL ?>ajax/get-provincias.php?pais_id=${paisId}`)
+    fetch(`<?= AJAX_URL ?>get-provincias.php?pais_id=${paisId}`)
         .then(response => response.json())
         .then(provincias => {
             provinciaSelect.innerHTML = '<option value="">Seleccionar provincia...</option>';
@@ -435,7 +437,7 @@ provinciaSelect.addEventListener('change', function() {
         return;
     }
     
-    fetch(`<?= BASE_URL ?>ajax/get-ciudades.php?provincia_id=${provinciaId}`)
+    fetch(`<?= AJAX_URL ?>get-ciudades.php?provincia_id=${provinciaId}`)
         .then(response => response.json())
         .then(ciudades => {
             ciudadSelect.innerHTML = '<option value="">Seleccionar ciudad...</option>';
@@ -466,7 +468,7 @@ centroSelect.addEventListener('change', function() {
         return;
     }
     
-    fetch(`<?= BASE_URL ?>ajax/get-centro-cultural.php?centro_id=${centroId}`)
+    fetch(`<?= AJAX_URL ?>get-centro-cultural.php?centro_id=${centroId}`)
         .then(response => response.json())
         .then(centro => {
             if (centro.error) {

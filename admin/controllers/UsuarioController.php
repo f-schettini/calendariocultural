@@ -57,7 +57,9 @@ class UsuarioController extends BaseController {
     }
     
     private function getRoles() {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         $stmt = $db->query("SELECT * FROM usuarios_roles ORDER BY nombre");
         return $stmt->fetchAll();
     }

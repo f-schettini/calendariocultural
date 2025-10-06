@@ -1,14 +1,9 @@
 <?php
-// Configuración global de la aplicación
-// Este archivo es usado por admin, api y frontend
+// Configuración global mínima
+$isProduction = $_SERVER['HTTP_HOST'] === 'calendariocultural.org' || $_SERVER['HTTP_HOST'] === 'www.calendariocultural.org';
 
-// Detectar ambiente automáticamente
-$isProduction = !in_array($_SERVER['HTTP_HOST'], ['localhost', '127.0.0.1', 'localhost:8080']);
-
-// Configuración por ambiente
 $config = [
     'production' => $isProduction,
-    
     'database' => [
         'development' => [
             'host' => 'localhost',
@@ -22,82 +17,62 @@ $config = [
             'user' => 'uotlhutztwbgj',
             'pass' => 'xgxmhw4ijkgh'
         ]
-    ],
-    
-    'urls' => [
-        'development' => [
-            'base' => '/calendario-cultural',
-            'admin' => '/calendario-cultural/admin',
-            'api' => '/calendario-cultural/api'
-        ],
-        'production' => [
-            'base' => '',
-            'admin' => '/admin',
-            'api' => '/api'
-        ]
     ]
 ];
 
-// Funciones helper
-function getConfig() {
-    global $config;
-    return $config;
-}
-
-function isProduction() {
-    global $config;
-    return $config['production'];
-}
-
 function getDbConfig() {
     global $config;
-    $env = $config['production'] ? 'production' : 'development';
-    return $config['database'][$env];
+    return $config['database'][$config['production'] ? 'production' : 'development'];
 }
 
-function getBaseUrl() {
-    global $config;
-    $env = $config['production'] ? 'production' : 'development';
-    return $config['urls'][$env]['base'];
+if (!defined('IS_PRODUCTION')) {
+    define('IS_PRODUCTION', $isProduction);
+}
+if (!defined('BASE_URL')) {
+    define('BASE_URL', $isProduction ? '/admin/' : '/calendario-cultural/admin/');
+}
+if (!defined('AJAX_URL')) {
+    define('AJAX_URL', $isProduction ? '/admin/ajax/' : '/calendario-cultural/admin/ajax/');
 }
 
-// Función para limpiar cache de SiteGround
+// SiteGround Cache Management
 function clearSiteGroundCache() {
-    if (isProduction() && function_exists('sg_cachepress_purge_cache')) {
-        sg_cachepress_purge_cache();
+    if (!IS_PRODUCTION) return false;
+    
+    try {
+        // Method 1: SiteGround Optimizer plugin hook
+        if (function_exists('sg_cachepress_purge_cache')) {
+            sg_cachepress_purge_cache();
+            return true;
+        }
+        
+        // Method 2: Direct file system cache clear
+        $cacheDir = $_SERVER['DOCUMENT_ROOT'] . '/cache';
+        if (is_dir($cacheDir)) {
+            $files = glob($cacheDir . '/*');
+            foreach ($files as $file) {
+                if (is_file($file)) unlink($file);
+            }
+        }
+        
+        // Method 3: HTTP headers to bypass cache
+        if (!headers_sent()) {
+            header('Cache-Control: no-cache, no-store, must-revalidate');
+            header('Pragma: no-cache');
+            header('Expires: 0');
+        }
+        
         return true;
+    } catch (Exception $e) {
+        error_log('Cache clear error: ' . $e->getMessage());
+        return false;
     }
-    return false;
 }
 
-// Auto-limpiar cache en producción cuando se actualiza contenido
-if (isProduction() && ($_SERVER['REQUEST_METHOD'] === 'POST' || $_SERVER['REQUEST_METHOD'] === 'PUT' || $_SERVER['REQUEST_METHOD'] === 'DELETE')) {
-    clearSiteGroundCache();
-}
-
-// Definir constantes globales
-define('IS_PRODUCTION', $config['production']);
-define('BASE_URL', $config['urls'][$config['production'] ? 'production' : 'development']['base']);
-
-// Endpoint para limpiar cache manualmente
-if (isset($_GET['clear_cache'])) {
-    $result = clearSiteGroundCache();
-    header('Content-Type: application/json');
-    echo json_encode([
-        'success' => $result,
-        'message' => $result ? 'Cache limpiado exitosamente' : 'No se pudo limpiar el cache'
-    ]);
-    exit;
-}
-
-// Exportar configuración para JavaScript
-if (isset($_GET['js_config'])) {
-    header('Content-Type: application/javascript');
-    echo "window.APP_CONFIG = " . json_encode([
-        'isProduction' => $config['production'],
-        'baseUrl' => BASE_URL,
-        'apiUrl' => BASE_URL . '/api'
-    ]) . ";";
-    exit;
+// Auto-clear cache on data changes
+function autoClearCache($operation = 'update') {
+    if (IS_PRODUCTION && in_array($operation, ['create', 'update', 'delete'])) {
+        clearSiteGroundCache();
+    }
 }
 ?>

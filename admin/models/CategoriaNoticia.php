@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/BaseModel.php';
 
 class CategoriaNoticia extends BaseModel {
     protected $table = 'categorias_noticias';

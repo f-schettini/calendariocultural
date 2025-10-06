@@ -1,6 +1,13 @@
 <?php
-require_once 'config/config.php';
+require_once __DIR__ . '/../app-config.php';
 require_once 'config/database.php';
+
+// Clear cache headers for admin
+if (IS_PRODUCTION) {
+    header('Cache-Control: no-cache, no-store, must-revalidate');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+}
 
 // Router mejorado
 $request = $_GET['page'] ?? null;

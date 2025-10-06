@@ -17,7 +17,9 @@ class AuthController {
                 // Intentar autenticar con la base de datos
                 try {
                     // Verificar conexión a BD
-                    $db = Database::getInstance()->getConnection();
+                    require_once __DIR__ . '/../config/database.php';
+                    $database = new Database();
+                    $db = $database->getConnection();
                     
                     require_once __DIR__ . '/../models/Usuario.php';
                     $usuario = new Usuario();
@@ -34,8 +36,6 @@ class AuthController {
                     } else {
                         $error = 'Email o contraseña incorrectos';
                     }
-                } catch (PDOException $e) {
-                    $error = 'Error de base de datos: ' . $e->getMessage();
                 } catch (Exception $e) {
                     // Fallback para desarrollo si hay error de BD
                     if ($email === 'admin@test.com' && $password === 'password') {

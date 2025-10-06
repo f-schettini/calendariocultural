@@ -120,7 +120,9 @@ class NoticiaController extends BaseController {
     }
     
     private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         
         $stmt = $db->query("SELECT * FROM categorias_noticias ORDER BY nombre");
         $this->categorias = $stmt->fetchAll();

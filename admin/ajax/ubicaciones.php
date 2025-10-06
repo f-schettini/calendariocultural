@@ -1,12 +1,13 @@
 <?php
-require_once '../config/config.php';
+require_once '../config/database.php';
 
 header('Content-Type: application/json');
 
 $action = $_GET['action'] ?? '';
 
 try {
-    $db = Database::getInstance()->getConnection();
+    $database = new Database();
+    $db = $database->getConnection();
     
     switch ($action) {
         case 'provincias':

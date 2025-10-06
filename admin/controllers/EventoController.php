@@ -30,6 +30,7 @@ class EventoController extends BaseController {
                 ];
                 $metatagModel->createOrUpdate('evento', $id, $metatagData);
                 
+                autoClearCache('create');
                 header('Location: ' . BASE_URL . '?page=eventos&success=created');
                 exit;
             } catch (Exception $e) {
@@ -44,6 +45,14 @@ class EventoController extends BaseController {
         
         $this->loadFormData();
         $metatags = []; // Metatags vacíos para nuevo evento
+        
+        // Pasar datos a la vista
+        $categorias = $this->categorias ?? [];
+        $centros = $this->centros ?? [];
+        $paises = $this->paises ?? [];
+        $provincias = $this->provincias ?? [];
+        $ciudades = $this->ciudades ?? [];
+        
         include __DIR__ . '/../views/eventos/create.php';
     }
     
@@ -63,6 +72,7 @@ class EventoController extends BaseController {
                 ];
                 $metatagModel->createOrUpdate('evento', $id, $metatagData);
                 
+                autoClearCache('update');
                 header('Location: ' . BASE_URL . '?page=eventos&success=updated');
                 exit;
             } catch (Exception $e) {
@@ -122,6 +132,7 @@ class EventoController extends BaseController {
                 $metatagModel->createOrUpdate('evento', $newId, $metatagData);
             }
             
+            autoClearCache('create');
             header('Location: ' . BASE_URL . '?page=eventos&action=edit&id=' . $newId . '&success=duplicated');
             exit;
         } catch (Exception $e) {
@@ -138,6 +149,7 @@ class EventoController extends BaseController {
         
         try {
             $this->model->delete($id);
+            autoClearCache('delete');
             header('Location: ' . BASE_URL . '?page=eventos&success=deleted');
             exit;
         } catch (Exception $e) {
@@ -221,7 +233,9 @@ class EventoController extends BaseController {
     }
     
     private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         
         $stmt = $db->query("SELECT * FROM categorias_eventos WHERE estado = 1 ORDER BY nombre");
         $this->categorias = $stmt->fetchAll();

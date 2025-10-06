@@ -1,5 +1,4 @@
 <?php
-require_once '../config/config.php';
 require_once '../config/database.php';
 
 header('Content-Type: application/json');
@@ -11,7 +10,8 @@ $limit = (int)($_GET['limit'] ?? 10);
 $search = $_GET['search'] ?? '';
 
 try {
-    $db = Database::getInstance()->getConnection();
+    $database = new Database();
+    $db = $database->getConnection();
     
     if ($action === 'list') {
         $offset = ($page - 1) * $limit;

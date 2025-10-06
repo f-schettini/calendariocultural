@@ -5,7 +5,9 @@ class BaseModel {
     protected $table;
     
     public function __construct() {
-        $this->db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $this->db = $database->getConnection();
     }
     
     public function getAll($limit = null, $offset = 0) {
@@ -87,6 +89,7 @@ class BaseModel {
         $stmt = $this->db->prepare($sql);
         
         if ($stmt->execute(array_values($data))) {
+            autoClearCache('create');
             return $this->db->lastInsertId();
         }
         return false;
@@ -114,13 +117,21 @@ class BaseModel {
         $set = implode(', ', $setParts);
         $sql = "UPDATE {$this->table} SET $set WHERE id = ?";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([...array_values($data), $id]);
+        $result = $stmt->execute([...array_values($data), $id]);
+        if ($result) {
+            autoClearCache('update');
+        }
+        return $result;
     }
     
     public function delete($id) {
         $sql = "DELETE FROM {$this->table} WHERE id = ?";
         $stmt = $this->db->prepare($sql);
-        return $stmt->execute([$id]);
+        $result = $stmt->execute([$id]);
+        if ($result) {
+            autoClearCache('delete');
+        }
+        return $result;
     }
     
     public function hasColumn($columnName) {

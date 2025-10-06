@@ -231,7 +231,7 @@ class EventoController {
                 Response::error('Error al crear el evento');
             }
             
-
+            autoClearCache('create');
             
             $evento = $this->eventoModel->findByIdWithDetails($eventoId);
             
@@ -291,7 +291,7 @@ class EventoController {
                 Response::error('Error al actualizar el evento');
             }
             
-
+            autoClearCache('update');
             
             $eventoActualizado = $this->eventoModel->findByIdWithDetails($id);
             
@@ -318,7 +318,7 @@ class EventoController {
                 Response::error('Error al eliminar el evento');
             }
             
-
+            autoClearCache('delete');
             
             Response::success(null, 'Evento eliminado exitosamente');
             

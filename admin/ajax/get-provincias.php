@@ -1,6 +1,5 @@
 <?php
-require_once '../config/config.php';
-require_once '../config/Database.php';
+require_once '../config/database.php';
 
 header('Content-Type: application/json');
 
@@ -12,7 +11,8 @@ try {
         exit;
     }
     
-    $db = Database::getInstance()->getConnection();
+    $database = new Database();
+    $db = $database->getConnection();
     $stmt = $db->prepare("SELECT id, nombre FROM provincias WHERE pais_id = ? ORDER BY nombre");
     $stmt->execute([$paisId]);
     $provincias = $stmt->fetchAll(PDO::FETCH_ASSOC);

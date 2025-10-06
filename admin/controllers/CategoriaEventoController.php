@@ -73,7 +73,9 @@ class CategoriaEventoController extends BaseController {
     }
     
     private function loadFormData($excludeId = null) {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         
         // Cargar categorías padre (solo las que no tienen padre y excluir la actual en edición)
         $sql = "SELECT * FROM categorias_eventos WHERE categoria_padre_id IS NULL";

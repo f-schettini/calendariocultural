@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/BaseModel.php';
 
 class Metatag extends BaseModel {
     protected $table = 'metatags';

@@ -25,7 +25,9 @@
                 <i class="bi bi-calendar-event fs-2x mb-3 d-block"></i>
                 <div class="kt-stats-number">
                     <?php
-                    $db = Database::getInstance()->getConnection();
+                    require_once __DIR__ . '/../config/database.php';
+                    $database = new Database();
+                    $db = $database->getConnection();
                     $stmt = $db->query("SELECT COUNT(*) FROM eventos");
                     echo $stmt->fetchColumn();
                     ?>

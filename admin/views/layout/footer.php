@@ -2,7 +2,7 @@
     
     <!-- Footer -->
     <footer class="text-center py-3 mt-4 border-top">
-        <small class="text-muted"><?= SITE_NAME ?> &copy; <?= date('Y') ?></small>
+        <small class="text-muted">Calendario Cultural &copy; <?= date('Y') ?></small>
     </footer>
     
     <!-- Debug Panel -->

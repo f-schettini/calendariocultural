@@ -1,23 +1,38 @@
 <?php
 
+require_once __DIR__ . '/../Utils/Response.php';
+
 class CacheController {
     
-    public function flush() {
-        $result = Cache::flush();
-        
-        if ($result) {
-            Response::success(null, 'Cache limpiado exitosamente');
-        } else {
-            Response::error('Error al limpiar cache o Redis no disponible');
+    public function clear() {
+        try {
+            $cleared = clearSiteGroundCache();
+            
+            if ($cleared) {
+                Response::success(null, 'Cache cleared successfully');
+            } else {
+                Response::success(null, 'Cache clear attempted (may not be in production)');
+            }
+            
+        } catch (Exception $e) {
+            error_log("Error clearing cache: " . $e->getMessage());
+            Response::error('Error clearing cache');
         }
     }
     
     public function status() {
-        $status = [
-            'redis_available' => extension_loaded('redis'),
-            'cache_enabled' => Cache::get('test') !== null || Cache::set('test', 'ok', 1)
-        ];
-        
-        Response::success($status, 'Estado del cache');
+        try {
+            $status = [
+                'environment' => IS_PRODUCTION ? 'production' : 'development',
+                'cache_enabled' => IS_PRODUCTION,
+                'timestamp' => date('Y-m-d H:i:s')
+            ];
+            
+            Response::success($status, 'Cache status retrieved');
+            
+        } catch (Exception $e) {
+            error_log("Error getting cache status: " . $e->getMessage());
+            Response::error('Error getting cache status');
+        }
     }
 }

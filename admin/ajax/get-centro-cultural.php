@@ -1,6 +1,5 @@
 <?php
-require_once '../config/config.php';
-require_once '../config/Database.php';
+require_once '../config/database.php';
 
 header('Content-Type: application/json');
 
@@ -10,7 +9,8 @@ if (!isset($_GET['centro_id']) || empty($_GET['centro_id'])) {
 }
 
 try {
-    $db = Database::getInstance()->getConnection();
+    $database = new Database();
+    $db = $database->getConnection();
     
     $sql = "SELECT cc.*, tc.nombre as tipo_nombre, c.nombre as ciudad_nombre, p.nombre as provincia_nombre, pa.nombre as pais_nombre
             FROM centros_culturales cc

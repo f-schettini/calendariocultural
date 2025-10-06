@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/BaseModel.php';
 
 class UsuarioRol extends BaseModel {
     protected $table = 'usuarios_roles';

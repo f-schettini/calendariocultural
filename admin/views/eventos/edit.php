@@ -308,7 +308,9 @@
                         <select class="form-select" id="imagen_destacada" name="imagen_destacada">
                             <option value="">Sin imagen...</option>
                             <?php 
-                            $db = Database::getInstance()->getConnection();
+                            require_once __DIR__ . '/../../config/database.php';
+                            $database = new Database();
+                            $db = $database->getConnection();
                             $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'evento' ORDER BY nombre_archivo");
                             $imagenes = $stmt->fetchAll();
                             foreach ($imagenes as $img): ?>

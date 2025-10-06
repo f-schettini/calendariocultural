@@ -136,7 +136,9 @@
                         <select class="form-select" id="logo" name="logo">
                             <option value="">Sin logo...</option>
                             <?php 
-                            $db = Database::getInstance()->getConnection();
+                            require_once __DIR__ . '/../../config/database.php';
+                            $database = new Database();
+                            $db = $database->getConnection();
                             $stmt = $db->query("SELECT * FROM imagenes WHERE tipo_entidad = 'centro_cultural' ORDER BY nombre_archivo");
                             $imagenes = $stmt->fetchAll();
                             foreach ($imagenes as $img): ?>

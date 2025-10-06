@@ -11,7 +11,9 @@ class ProvinciaController extends BaseController {
     public function index() {
         try {
             // Get provinces with country info, ordered hierarchically
-            $db = Database::getInstance()->getConnection();
+            require_once __DIR__ . '/../config/database.php';
+            $database = new Database();
+            $db = $database->getConnection();
             $sql = "SELECT p.*, pa.nombre as pais_nombre 
                     FROM provincias p 
                     LEFT JOIN paises pa ON p.pais_id = pa.id 
@@ -86,7 +88,9 @@ class ProvinciaController extends BaseController {
     }
     
     private function getPaises() {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         $stmt = $db->query("SELECT * FROM paises ORDER BY nombre");
         return $stmt->fetchAll();
     }

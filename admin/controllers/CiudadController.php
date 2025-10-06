@@ -64,7 +64,9 @@ class CiudadController extends BaseController {
     
     private function renderForm($view, $data = []) {
         $paises = $this->paisModel->getAll();
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         $stmt = $db->query("SELECT * FROM provincias ORDER BY nombre");
         $provincias = $stmt->fetchAll();
         $this->render($view, array_merge(compact('paises', 'provincias'), $data));
@@ -73,7 +75,9 @@ class CiudadController extends BaseController {
     public function index() {
         try {
             // Get cities with province and country info, ordered hierarchically
-            $db = Database::getInstance()->getConnection();
+            require_once __DIR__ . '/../config/database.php';
+            $database = new Database();
+            $db = $database->getConnection();
             $sql = "SELECT c.*, p.nombre as provincia_nombre, pa.nombre as pais_nombre 
                     FROM ciudades c 
                     LEFT JOIN provincias p ON c.provincia_id = p.id 
@@ -115,7 +119,9 @@ class CiudadController extends BaseController {
                 exit;
             }
             
-            $db = Database::getInstance()->getConnection();
+            require_once __DIR__ . '/../config/database.php';
+            $database = new Database();
+            $db = $database->getConnection();
             $stmt = $db->prepare("SELECT id, nombre FROM provincias WHERE pais_id = ? ORDER BY nombre");
             $stmt->execute([$paisId]);
             $provincias = $stmt->fetchAll(PDO::FETCH_ASSOC);

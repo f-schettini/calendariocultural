@@ -18,6 +18,7 @@ class CentroCulturalController extends BaseController {
             try {
                 $data = $this->validateInput($_POST);
                 $id = $this->model->create($data);
+                autoClearCache('create');
                 header('Location: ' . BASE_URL . '?page=centros&success=created');
                 exit;
             } catch (Exception $e) {
@@ -36,6 +37,7 @@ class CentroCulturalController extends BaseController {
             try {
                 $data = $this->validateInput($_POST);
                 $this->model->update($id, $data);
+                autoClearCache('update');
                 header('Location: ' . BASE_URL . '?page=centros&success=updated');
                 exit;
             } catch (Exception $e) {
@@ -64,6 +66,7 @@ class CentroCulturalController extends BaseController {
         
         try {
             $this->model->delete($id);
+            autoClearCache('delete');
             header('Location: ' . BASE_URL . '?page=centros&success=deleted');
             exit;
         } catch (Exception $e) {
@@ -73,7 +76,9 @@ class CentroCulturalController extends BaseController {
     }
     
     private function loadFormData() {
-        $db = Database::getInstance()->getConnection();
+        require_once __DIR__ . '/../config/database.php';
+        $database = new Database();
+        $db = $database->getConnection();
         
         $stmt = $db->query("SELECT * FROM tipos_centros ORDER BY nombre");
         $this->tipos_centros = $stmt->fetchAll();
