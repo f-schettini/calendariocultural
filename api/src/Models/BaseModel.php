@@ -1,13 +1,13 @@
 <?php
 
-require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../config/db-connection.php';
 
 abstract class BaseModel {
     protected $db;
     protected $table;
     
     public function __construct() {
-        $database = new Database();
+        $database = new DbConnection();
         $this->db = $database->getConnection();
     }
     

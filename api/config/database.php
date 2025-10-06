@@ -1,21 +1,11 @@
 <?php
 
-require_once __DIR__ . '/../../app-config.php';
-
-class Database {
-    private $host;
-    private $db_name;
-    private $username;
-    private $password;
+class DatabaseProd {
+    private $host = 'localhost';
+    private $db_name = 'dbbpkilgtlussk';
+    private $username = 'uotlhutztwbgj';
+    private $password = 'xgxmhw4ijkgh';
     private $conn;
-    
-    public function __construct() {
-        $dbConfig = getDbConfig();
-        $this->host = $dbConfig['host'];
-        $this->db_name = $dbConfig['name'];
-        $this->username = $dbConfig['user'];
-        $this->password = $dbConfig['pass'];
-    }
 
     public function getConnection() {
         $this->conn = null;
@@ -32,8 +22,7 @@ class Database {
                 ]
             );
         } catch(PDOException $e) {
-            error_log("Connection error: " . $e->getMessage());
-            throw new Exception("Database connection failed");
+            throw new Exception("Database connection failed: " . $e->getMessage());
         }
         
         return $this->conn;

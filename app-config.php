@@ -24,6 +24,7 @@ $config = [
 function getDbConfig() {
     global $config;
     if (!isset($config) || !isset($config['database'])) {
+        error_log('Config not set, using defaults');
         return [
             'host' => 'localhost',
             'name' => 'calendariocultural',
@@ -31,7 +32,9 @@ function getDbConfig() {
             'pass' => ''
         ];
     }
-    return $config['database'][$config['production'] ? 'production' : 'development'];
+    $env = $config['production'] ? 'production' : 'development';
+    error_log('Using ' . $env . ' database config');
+    return $config['database'][$env];
 }
 
 if (!defined('IS_PRODUCTION')) {
